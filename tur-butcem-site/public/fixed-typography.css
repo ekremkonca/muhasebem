@@ -87,11 +87,11 @@ body,#root{font-size:var(--ui-text);line-height:1.45}
 }
 /* Shared responsive category navigation placement. */
 html body #root .v7-header .global-category-nav-host{position:absolute!important;top:auto!important;bottom:8px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:120!important}
-@media(max-width:980px){
+@media(max-width:980px) and (min-width:761px){
   html body #root .v7-header{padding-bottom:72px!important}
   html body #root .v7-header .global-category-nav-host{width:calc(100% - 24px)!important;max-width:none!important;padding:0!important}
-  html body #root .v7-header .global-category-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));height:54px!important;padding:4px!important;gap:4px!important}
-  html body #root .v7-header .global-category-nav a{min-width:0!important;height:44px!important;padding:0 6px!important;font-size:13px!important}
+  html body #root .v7-header .global-category-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));height:54px!important;padding:4px!important;gap:4px!important}
+  html body #root .v7-header .global-category-nav a{min-width:0!important;height:44px!important;padding:0 6px!important;font-size:12px!important}
 }
 
 /* Unified settings palette: eight equal, theme-aware controls in a 4 x 2 grid. */
@@ -242,8 +242,8 @@ html body #root .v7-header .header-actions{
   }
   html body>.global-category-nav-host .global-category-nav{
     display:grid!important;
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    gap:6px!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:4px!important;
     width:100%!important;
     height:auto!important;
     padding:0!important;
@@ -253,15 +253,17 @@ html body #root .v7-header .header-actions{
   }
   html body>.global-category-nav-host .global-category-nav a{
     display:flex!important;
+    flex-direction:column!important;
     align-items:center!important;
     justify-content:center!important;
+    gap:3px!important;
     min-width:0!important;
-    height:48px!important;
-    padding:0 5px!important;
+    height:54px!important;
+    padding:4px 2px!important;
     border:1px solid transparent!important;
-    border-radius:13px!important;
+    border-radius:12px!important;
     color:var(--muted)!important;
-    font-size:12px!important;
+    font-size:10px!important;
     font-weight:850!important;
     text-decoration:none!important;
   }

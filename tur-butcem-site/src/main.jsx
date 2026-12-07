@@ -15,7 +15,7 @@ import './styles/gentelella-refresh.css';
 import './styles/ui-polish-v9.css';
 import { SITE_NAV_EVENT } from './navigation.js';
 
-const PUBLIC_ASSET_VERSION='20261016-calendar-agenda-v1';
+const PUBLIC_ASSET_VERSION='20261207-ui-polish-v9';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
