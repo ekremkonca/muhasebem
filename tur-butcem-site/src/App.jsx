@@ -1817,6 +1817,39 @@ function Dashboard({ onSignedOut }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tur, misafir, acenta, gemi veya not ara..."
             />
+            {search && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={() => setSearch("")}
+                aria-label="Aramayı temizle"
+                title="Temizle"
+              >
+                ×
+              </button>
+            )}
+          </div>
+          <div className="filterbar-actions">
+            <div className="quick-filter-pills" role="group" aria-label="Hızlı tür filtresi">
+              {["Tümü", ...TYPES].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={typeFilter === item ? "active" : ""}
+                  onClick={() => setTypeFilter(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn primary quick-add-btn"
+              onClick={() => setModal({ currency })}
+            >
+              <Icon name="plus" size={15} />
+              <span>Yeni kayıt</span>
+            </button>
           </div>
         </section>
         <div className="v7-layout unified-accounting-layout">

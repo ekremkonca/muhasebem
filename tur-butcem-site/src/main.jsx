@@ -12,6 +12,7 @@ import './styles/mobile.css';
 import './styles/premium-visuals.css';
 import './styles/budget-track-refresh.css';
 import './styles/gentelella-refresh.css';
+import './styles/ui-polish-v9.css';
 import { SITE_NAV_EVENT } from './navigation.js';
 
 const PUBLIC_ASSET_VERSION='20261016-calendar-agenda-v1';
