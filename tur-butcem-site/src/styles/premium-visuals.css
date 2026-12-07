@@ -328,3 +328,51 @@ html[data-mode="dark"] body{background:radial-gradient(circle at 8% 5%,color-mix
   margin-top:2px!important;
   white-space:nowrap!important;
 }
+
+/* Accessibility, mobile ergonomics, and print-ready report polish. */
+#root button:focus-visible,
+#root a:focus-visible,
+#root input:focus-visible,
+#root select:focus-visible,
+#root textarea:focus-visible{
+  outline:2px solid var(--accent,#08b981);
+  outline-offset:2px;
+}
+
+@media(max-width:720px){
+  #root .records-tools .filter,
+  #root .records-tools .entry-date-filter,
+  #root .records-tools>.btn{
+    min-height:38px!important;
+    height:auto!important;
+    padding:6px 10px!important;
+  }
+  #root .header-actions .btn,
+  #root .v7-nav button,
+  #root .v7-nav a{
+    min-height:40px;
+  }
+}
+
+@media print{
+  #root .v7-header,
+  #root .market-ticker,
+  #root .scroll-top-btn,
+  #root .records-tools,
+  #root .header-actions{
+    display:none!important;
+  }
+  #root body,
+  #root .main-dashboard{
+    background:#fff!important;
+    color:#111!important;
+    box-shadow:none!important;
+  }
+  #root .summary-card,
+  #root .v8-card,
+  #root .records{
+    box-shadow:none!important;
+    border:1px solid #d1d5db!important;
+    break-inside:avoid;
+  }
+}
