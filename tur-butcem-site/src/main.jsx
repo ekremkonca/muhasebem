@@ -18,6 +18,19 @@ import { SITE_NAV_EVENT } from './navigation.js';
 
 const PUBLIC_ASSET_VERSION='20261208-agency-fx-v1';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
+// Android app: keep the system status/navigation bars in step with the light/dark theme.
+if (window.AndroidAuth?.setSystemBars) {
+  let lastMode = '';
+  const syncBars = () => {
+    const dark = document.documentElement.dataset.mode === 'dark';
+    const mode = dark ? 'dark' : 'light';
+    if (mode === lastMode) return;
+    lastMode = mode;
+    try { window.AndroidAuth.setSystemBars(dark ? '#0b0b0c' : '#f3f4f6', dark); } catch {}
+  };
+  syncBars();
+  new MutationObserver(syncBars).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+}
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
 try{

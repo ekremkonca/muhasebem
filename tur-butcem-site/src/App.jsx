@@ -1853,11 +1853,15 @@ function Dashboard({ onSignedOut }) {
     onSignedOut();
   };
   const sharePdf = ({ text, month: reportMonth, print } = {}) => {
+    if (print) {
+      print();
+      return;
+    }
     if (window.AndroidAuth?.sharePdfText) {
       window.AndroidAuth.sharePdfText(`Muhasebe-${reportMonth || today()}`, text || "Muhasebe raporu");
       return;
     }
-    if (print) print(); else window.print();
+    window.print();
   };
   const shareWhatsApp = ({ text } = {}) => {
     const message = text || "Rehberlik Muhasebe raporu";

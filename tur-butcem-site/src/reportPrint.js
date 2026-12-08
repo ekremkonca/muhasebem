@@ -6,6 +6,41 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "
 const compact = (n) => new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
 // Same validated categorical order as the dashboard.
+const BASE_CSS = `
+  @page{size:A4;margin:14mm}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Inter","Segoe UI",system-ui,sans-serif;color:#111827;font-size:11.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,#0f7fb0,#1ea4dc 60%,#5cc8f0);color:#fff}
+  .head small{display:block;letter-spacing:.14em;font-size:9.5px;font-weight:700;opacity:.85}
+  .head h1{margin:4px 0 0;font-size:24px;letter-spacing:-.02em}
+  .head .meta{text-align:right;font-size:10.5px;opacity:.9;line-height:1.5}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .kpi{border:1px solid #e9ebef;border-radius:12px;padding:10px 12px}
+  .kpi span{display:block;color:#6b7280;font-size:10px;font-weight:600}
+  .kpi b{display:block;margin-top:4px;font-size:16px;letter-spacing:-.01em}
+  .kpi.net{background:#f0f9ff;border-color:#bae6fd}.kpi.net b{color:#0369a1}
+  .kpi em{font-style:normal;font-size:9.5px;color:#6b7280}
+  .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:10px}
+  .card{border:1px solid #e9ebef;border-radius:12px;padding:12px}
+  .card h2{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280}
+  .chart{width:100%;height:auto}.grid{stroke:#eef0f3}.axis{fill:#6b7280;font-size:9px}
+  .legend{display:flex;gap:14px;font-size:10px;color:#374151;margin-top:4px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .donut{display:flex;align-items:center;gap:10px}.donut svg{width:120px;flex:0 0 120px}
+  .dk{font-size:9px;fill:#6b7280}.dv{font-size:15px;font-weight:700;fill:#111827}
+  .donut ul{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:6px}
+  .donut li{display:grid;grid-template-columns:9px 1fr auto 30px;align-items:center;gap:6px;font-size:10.5px}
+  .donut li i{width:9px;height:9px;border-radius:3px}.donut li b{font-weight:700}.donut li em{font-style:normal;color:#6b7280;text-align:right}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:10.5px}
+  th{text-align:left;font-size:9.5px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;padding:7px 6px;border-bottom:1.5px solid #e5e7eb}
+  td{padding:7px 6px;border-bottom:1px solid #f1f2f4}.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  tr:nth-child(even) td{background:#fafbfc}
+  .pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:600}
+  .pill.ok{background:#e7f7ee;color:#15803d}.pill.wait{background:#fff4e5;color:#b45309}
+  .foot{margin-top:14px;display:flex;justify-content:space-between;color:#9ca3af;font-size:9.5px}
+  .empty{color:#6b7280;padding:16px;text-align:center}
+  .section{margin-top:10px;break-inside:avoid}
+`;
+
 const CAT = { income: "#1ea4dc", tips: "#e0900b", commission: "#7c5cf0", expense: "#e0457b" };
 
 function dailyBars(daily, money, currency) {
@@ -65,40 +100,7 @@ export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate
   const printed = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
   const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Rehberlik Muhasebe — ${esc(monthLabel)}</title>
-<style>
-  @page{size:A4;margin:14mm}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:"Inter","Segoe UI",system-ui,sans-serif;color:#111827;font-size:11.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .head{display:flex;justify-content:space-between;align-items:flex-end;padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,#0f7fb0,#1ea4dc 60%,#5cc8f0);color:#fff}
-  .head small{display:block;letter-spacing:.14em;font-size:9.5px;font-weight:700;opacity:.85}
-  .head h1{margin:4px 0 0;font-size:24px;letter-spacing:-.02em}
-  .head .meta{text-align:right;font-size:10.5px;opacity:.9;line-height:1.5}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-  .kpi{border:1px solid #e9ebef;border-radius:12px;padding:10px 12px}
-  .kpi span{display:block;color:#6b7280;font-size:10px;font-weight:600}
-  .kpi b{display:block;margin-top:4px;font-size:16px;letter-spacing:-.01em}
-  .kpi.net{background:#f0f9ff;border-color:#bae6fd}.kpi.net b{color:#0369a1}
-  .kpi em{font-style:normal;font-size:9.5px;color:#6b7280}
-  .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:10px}
-  .card{border:1px solid #e9ebef;border-radius:12px;padding:12px}
-  .card h2{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6b7280}
-  .chart{width:100%;height:auto}.grid{stroke:#eef0f3}.axis{fill:#6b7280;font-size:9px}
-  .legend{display:flex;gap:14px;font-size:10px;color:#374151;margin-top:4px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
-  .donut{display:flex;align-items:center;gap:10px}.donut svg{width:120px;flex:0 0 120px}
-  .dk{font-size:9px;fill:#6b7280}.dv{font-size:15px;font-weight:700;fill:#111827}
-  .donut ul{list-style:none;margin:0;padding:0;flex:1;display:grid;gap:6px}
-  .donut li{display:grid;grid-template-columns:9px 1fr auto 30px;align-items:center;gap:6px;font-size:10.5px}
-  .donut li i{width:9px;height:9px;border-radius:3px}.donut li b{font-weight:700}.donut li em{font-style:normal;color:#6b7280;text-align:right}
-  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:10.5px}
-  th{text-align:left;font-size:9.5px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;padding:7px 6px;border-bottom:1.5px solid #e5e7eb}
-  td{padding:7px 6px;border-bottom:1px solid #f1f2f4}.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-  tr:nth-child(even) td{background:#fafbfc}
-  .pill{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:600}
-  .pill.ok{background:#e7f7ee;color:#15803d}.pill.wait{background:#fff4e5;color:#b45309}
-  .foot{margin-top:14px;display:flex;justify-content:space-between;color:#9ca3af;font-size:9.5px}
-  .empty{color:#6b7280;padding:16px;text-align:center}
-  .section{margin-top:10px;break-inside:avoid}
-</style></head><body>
+<style>${BASE_CSS}</style></head><body>
   <div class="head"><div><small>REHBERLİK MUHASEBE · AYLIK RAPOR</small><h1>${esc(monthLabel)}</h1></div>
   <div class="meta">${tourCount} tur · ${rows.length} kayıt<br>Para birimi: ${esc(currency)}</div></div>
   <div class="kpis">
@@ -118,6 +120,18 @@ export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate
   <div class="foot"><span>Rehberlik Muhasebe</span><span>Oluşturulma: ${esc(printed)}</span></div>
 </body></html>`;
 
+  printHtml(html, `Muhasebe-${month}`);
+}
+
+/**
+ * Prints a complete HTML document. In the Android app the native bridge renders
+ * it with the system print service (Save as PDF / share); in browsers a hidden
+ * iframe opens the print dialog.
+ */
+export function printHtml(html, title = "Rapor") {
+  if (window.AndroidAuth?.printHtml) {
+    try { window.AndroidAuth.printHtml(String(title), html); return; } catch { /* fall back to the browser path */ }
+  }
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   Object.assign(frame.style, { position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0" });
@@ -130,4 +144,133 @@ export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate
     try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { window.print(); }
     setTimeout(() => frame.isConnected && frame.remove(), 60000);
   }, 250);
+}
+
+const ASSET = { deposit: "#1ea4dc", fund: "#7c5cf0", earned: "#1ea4dc", left: "#7c5cf0", tax: "#e0457b" };
+const ASSET_CSS = `
+  .head.assets{background:linear-gradient(135deg,#3b2fa8,#7c5cf0 55%,#1ea4dc)}
+  .grid2.even{grid-template-columns:1fr 1fr}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0}
+  .facts div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #f1f2f4}
+  .facts dt{color:#6b7280;font-size:10px}.facts dd{margin:0;font-weight:700;font-size:10.5px;text-align:right;font-variant-numeric:tabular-nums}
+  .bank{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .bank b{font-size:14px}.bank span{color:#6b7280;font-size:10px}
+  .progress{height:7px;border-radius:99px;background:#eef0f3;overflow:hidden;margin:6px 0 4px}
+  .progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1ea4dc,#16a34a)}
+  .muted{color:#6b7280;font-size:9.5px}
+  .donut li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .up{color:#15803d}.down{color:#b91c1c}
+  .pill.buy{background:#e7f7ee;color:#15803d}.pill.sell{background:#fdecef;color:#b91c1c}.pill.adj{background:#eef0f3;color:#374151}
+`;
+
+function accrualBars(deposit, money) {
+  const days = Number(deposit.days) || 0;
+  if (!days || !deposit.startDate) return `<p class="empty">Vade bilgisi yok.</p>`;
+  const step = days <= 120 ? 7 : 30, list = [];
+  for (let end = Math.min(step, days); ; end = Math.min(end + step, days)) { list.push(end); if (end >= days) break; }
+  const w = 330, h = 150, padL = 40, padB = 20, padT = 10, innerW = w - padL - 6, innerH = h - padB - padT;
+  const max = (deposit.dailyNet * days) * 1.1 || 1, slot = innerW / list.length, bw = Math.max(4, Math.min(26, slot * 0.6));
+  const y = (v) => padT + innerH - (v / max) * innerH;
+  let out = `<svg viewBox="0 0 ${w} ${h}" class="chart">`;
+  [0, 0.5, 1].forEach((f) => { const v = (max / 1.1) * f; out += `<line x1="${padL}" x2="${w - 6}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${padL - 5}" y="${y(v) + 3}" text-anchor="end" class="axis">${esc(compact(v))}</text>`; });
+  const every = Math.max(1, Math.ceil(list.length / 6));
+  list.forEach((end, i) => {
+    const v = deposit.dailyNet * end, cx = padL + slot * (i + 0.5), future = end - step >= deposit.elapsedDays;
+    out += `<rect x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${padT + innerH - y(v)}" rx="2" fill="${ASSET.deposit}" fill-opacity="${future ? 0.25 : 0.95}"><title>${esc(money(v))}</title></rect>`;
+    if (i % every === 0 || i === list.length - 1) {
+      const [yy, mm, dd] = String(deposit.startDate).split("-").map(Number);
+      const d = new Date(yy, mm - 1, dd + end);
+      out += `<text x="${cx}" y="${h - 5}" text-anchor="middle" class="axis">${esc(d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }))}</text>`;
+    }
+  });
+  return `${out}</svg><div class="legend"><span><i style="background:${ASSET.deposit}"></i>Gerçekleşen</span><span><i style="background:${ASSET.deposit};opacity:.3"></i>Tahmini</span></div>`;
+}
+
+function plainDonut(parts, money, centerLabel) {
+  const total = parts.reduce((s, p) => s + Math.max(0, p.value), 0);
+  const r = 52, C = 2 * Math.PI * r;
+  let offset = 0, arcs = "";
+  parts.forEach((p) => {
+    if (!total || p.value <= 0) return;
+    const len = (p.value / total) * C;
+    arcs += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${p.color}" stroke-width="18" stroke-dasharray="${Math.max(0.01, len - 2)} ${C}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"/>`;
+    offset += len;
+  });
+  const lead = parts.reduce((a, b) => (b.value > a.value ? b : a), parts[0]);
+  const legend = parts.map((p) => `<li><i style="background:${p.color}"></i><span>${p.emoji} ${esc(p.label)}</span><b>${esc(money(p.value))}</b><em>${total ? Math.round((p.value / total) * 100) : 0}%</em></li>`).join("");
+  return `<div class="donut"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#eef0f3" stroke-width="18"/>${arcs}<text x="70" y="66" text-anchor="middle" class="dk">${esc(centerLabel || lead.label)}</text><text x="70" y="84" text-anchor="middle" class="dv">%${total ? Math.round((lead.value / total) * 100) : 0}</text></svg><ul>${legend}</ul></div>`;
+}
+
+/**
+ * Varlıklar monthly report (A4). deposit = deriveDeposit() output,
+ * fund = applyFundTransactions() output, fundTotal = current fund value (TL).
+ */
+export function printAssetReport({ month, monthLabel, deposit, fund, fundTotal, transactions, bought, sold, money, num, fmtDate }) {
+  const fundCost = fund.units * fund.averagePrice;
+  const fundValue = Number.isFinite(fundTotal) && fundTotal > 0 ? fundTotal : fundCost;
+  const fundProfit = fundValue - fundCost;
+  const fundReturn = fundCost ? (fundProfit / fundCost) * 100 : 0;
+  const total = deposit.currentTotal + fundValue;
+  const progress = deposit.days ? Math.min(100, (deposit.elapsedDays / deposit.days) * 100) : 0;
+  const daysLeft = Math.max(0, deposit.days - deposit.elapsedDays);
+  const sign = (v) => (v >= 0 ? "+" : "");
+  const printed = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const typeName = (t) => (t === "buy" ? "Alım" : t === "sell" ? "Satım" : "Portföy ayarı");
+  const typeClass = (t) => (t === "buy" ? "buy" : t === "sell" ? "sell" : "adj");
+  const rows = [...transactions].sort((a, b) => String(a.date).localeCompare(String(b.date))).map((r) => {
+    const units = Number(r.units) || 0, price = Number(r.price) || 0;
+    return `<tr><td>${esc(fmtDate(r.date))}</td><td><span class="pill ${typeClass(r.type)}">${typeName(r.type)}</span></td><td class="num">${esc(num(units, 3))}</td><td class="num">${esc(num(price, 6))} TL</td><td class="num">${esc(money(units * price))}</td></tr>`;
+  }).join("");
+
+  const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Varlık raporu — ${esc(monthLabel)}</title>
+<style>${BASE_CSS}${ASSET_CSS}</style></head><body>
+  <div class="head assets"><div><small>REHBERLİK MUHASEBE · VARLIK RAPORU</small><h1>${esc(monthLabel)}</h1></div>
+  <div class="meta">Mevduat + fon<br>${esc(deposit.bank || "")} · ${esc(fund.fundCode || "ALE")}</div></div>
+  <div class="kpis">
+    <div class="kpi net"><span>💰 Toplam varlık</span><b>${esc(money(total))}</b><em>Bugünkü değer</em></div>
+    <div class="kpi"><span>🏦 Mevduat</span><b>${esc(money(deposit.currentTotal))}</b><em>+${esc(money(deposit.accruedNet))} birikmiş</em></div>
+    <div class="kpi"><span>📈 Fon</span><b>${esc(money(fundValue))}</b><em>${esc(num(fund.units, 3))} adet</em></div>
+    <div class="kpi"><span>${fundProfit >= 0 ? "✅" : "🔻"} Fon kâr / zarar</span><b class="${fundProfit >= 0 ? "up" : "down"}">${sign(fundProfit)}${esc(money(fundProfit))}</b><em>Maliyete göre ${sign(fundReturn)}%${esc(num(fundReturn, 2))}</em></div>
+  </div>
+  <div class="grid2 even section">
+    <div class="card"><h2>Varlık dağılımı</h2>${plainDonut([
+      { label: "Mevduat", emoji: "🏦", value: deposit.currentTotal, color: ASSET.deposit },
+      { label: "Fon", emoji: "📈", value: fundValue, color: ASSET.fund },
+    ], money)}</div>
+    <div class="card"><h2>Faiz dağılımı</h2>${plainDonut([
+      { label: "Kazanılan", emoji: "✅", value: Math.max(0, deposit.accruedNet), color: ASSET.earned },
+      { label: "Kalan", emoji: "⏳", value: Math.max(0, deposit.netInterest - deposit.accruedNet), color: ASSET.left },
+      { label: "Stopaj", emoji: "🧾", value: Math.max(0, deposit.withholding), color: ASSET.tax },
+    ], money, "Kazanılan")}</div>
+  </div>
+  <div class="grid2 even section">
+    <div class="card"><h2>Mevduat</h2>
+      <div class="bank"><b>${esc(deposit.bank || "Mevduat")}</b><span>%${esc(num(deposit.annualRate, 2))} yıllık brüt</span></div>
+      <div class="progress"><i style="width:${progress.toFixed(1)}%"></i></div>
+      <div class="muted">${esc(fmtDate(deposit.startDate))} – ${esc(fmtDate(deposit.endDate))} · ${deposit.elapsedDays}/${deposit.days} gün · ${daysLeft ? `${daysLeft} gün kaldı` : "vade doldu"}</div>
+      <dl class="facts" style="margin-top:8px">
+        <div><dt>Ana para</dt><dd>${esc(money(deposit.principal))}</dd></div>
+        <div><dt>Günlük net faiz</dt><dd>${esc(money(deposit.dailyNet))}</dd></div>
+        <div><dt>Birikmiş net faiz</dt><dd class="up">+${esc(money(deposit.accruedNet))}</dd></div>
+        <div><dt>Vade sonu net faiz</dt><dd>${esc(money(deposit.netInterest))}</dd></div>
+        <div><dt>Stopaj</dt><dd>${esc(money(deposit.withholding))} · %${esc(num(deposit.withholdingRate, 1))}</dd></div>
+        <div><dt>Net vade sonu</dt><dd>${esc(money(deposit.netEnd))}</dd></div>
+      </dl></div>
+    <div class="card"><h2>Birikim takvimi</h2>${accrualBars(deposit, money)}</div>
+  </div>
+  <div class="card section"><h2>Fon pozisyonu · ${esc(fund.fundCode || "ALE")}</h2>
+    <dl class="facts">
+      <div><dt>Fon adedi</dt><dd>${esc(num(fund.units, 3))}</dd></div>
+      <div><dt>Ortalama maliyet</dt><dd>${esc(num(fund.averagePrice, 6))} TL</dd></div>
+      <div><dt>Toplam maliyet</dt><dd>${esc(money(fundCost))}</dd></div>
+      <div><dt>Güncel değer</dt><dd>${esc(money(fundValue))}</dd></div>
+      <div><dt>Bu ay alım</dt><dd>${esc(money(bought))}</dd></div>
+      <div><dt>Bu ay satım</dt><dd>${esc(money(sold))}</dd></div>
+    </dl></div>
+  <div class="card section"><h2>${esc(monthLabel)} fon hareketleri</h2>
+    ${rows ? `<table><thead><tr><th>Tarih</th><th>İşlem</th><th class="num">Adet</th><th class="num">Fiyat</th><th class="num">Tutar</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">Bu ay fon hareketi yok.</p>`}
+  </div>
+  <div class="foot"><span>Rehberlik Muhasebe · Varlıklar</span><span>Oluşturulma: ${esc(printed)}</span></div>
+</body></html>`;
+  printHtml(html, `Varliklar-${month}`);
 }
