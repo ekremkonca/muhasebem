@@ -46,9 +46,9 @@ jobs:
         run: |
           set -euo pipefail
           APK="mobile-android/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="mobile-v1.0.0"
+          TAG="mobile-v1.1.0"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK#RehberlikMuhasebe.apk" --clobber
           else
-            gh release create "$TAG" "$APK#RehberlikMuhasebe.apk" --target "${GITHUB_SHA}" --title "Rehberlik Muhasebe Android v1.0.0" --notes "Android APK. Canlı rehberlikmuhasebe.pages.dev sitesini kullanır; web ve APK aynı D1 veritabanını görür."
+            gh release create "$TAG" "$APK#RehberlikMuhasebe.apk" --target "${GITHUB_SHA}" --title "Rehberlik Muhasebe Android v1.1.0" --notes "Android APK v1.1.0: parmak izi girişi, tasarımlı PDF raporlar, dosya paylaşımı, koyu tema uyumu. Canlı rehberlikmuhasebe.pages.dev sitesini kullanır; web ve APK aynı D1 veritabanını görür."
           fi

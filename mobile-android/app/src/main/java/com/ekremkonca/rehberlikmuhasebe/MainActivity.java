@@ -1,14 +1,30 @@
 package com.ekremkonca.rehberlikmuhasebe;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -17,18 +33,45 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://rehberlikmuhasebe.pages.dev/";
     private static final String APP_HOST = "rehberlikmuhasebe.pages.dev";
+    private static final String KEY_ALIAS = "rehberlik_muhasebe_pin";
+    private static final String PREFS = "native_auth";
+    private static final String PREF_PIN = "pin_cipher";
+    private static final String PREF_IV = "pin_iv";
+    private static final String OFFLINE_HTML =
+        "<!DOCTYPE html><html lang='tr'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        + "<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:sans-serif;background:#f3f4f6;color:#111827;text-align:center}"
+        + "div{padding:28px}h1{font-size:20px;margin:12px 0 6px}p{color:#6b7280;font-size:14px;margin:0 0 20px}"
+        + "button{border:0;border-radius:12px;padding:12px 22px;background:#1ea4dc;color:#fff;font-size:15px;font-weight:700}"
+        + "@media (prefers-color-scheme:dark){body{background:#0b0b0c;color:#f4f4f5}p{color:#a1a1aa}}</style></head>"
+        + "<body><div><div style='font-size:42px'>📡</div><h1>Bağlantı yok</h1><p>İnternet bağlantını kontrol edip tekrar dene.</p>"
+        + "<button onclick=\"location.href='" + APP_URL + "'\">Tekrar dene</button></div></body></html>";
+
     private WebView webView;
+    private WebView printView;
     private ProgressBar progressBar;
+    private FrameLayout root;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(243, 246, 243));
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(243, 244, 246));
 
         webView = new WebView(this);
         root.addView(webView, new FrameLayout.LayoutParams(
@@ -45,6 +88,7 @@ public class MainActivity extends Activity {
         root.addView(progressBar, progressParams);
 
         setContentView(root);
+        applySystemBars(Color.rgb(243, 244, 246), false);
         configureWebView();
 
         if (savedInstanceState == null) {
@@ -65,26 +109,40 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        settings.setTextZoom(100);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.1");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
 
+        webView.addJavascriptInterface(new NativeBridge(), "AndroidAuth");
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equalsIgnoreCase(uri.getScheme()) && APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                if (isAppUri(uri)) {
                     return false;
                 }
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Exception ignored) {
-                    Toast.makeText(MainActivity.this, "Bağlantı açılamadı.", Toast.LENGTH_SHORT).show();
-                }
+                openExternal(uri);
                 return true;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    view.loadDataWithBaseURL(APP_URL, OFFLINE_HTML, "text/html", "utf-8", APP_URL);
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                CookieManager.getInstance().flush();
             }
         });
 
@@ -95,7 +153,285 @@ public class MainActivity extends Activity {
                 progressBar.setVisibility(newProgress >= 100 ? ProgressBar.GONE : ProgressBar.VISIBLE);
             }
         });
+
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            Uri uri = Uri.parse(url);
+            if ("https".equalsIgnoreCase(uri.getScheme())) {
+                openExternal(uri);
+            }
+        });
     }
+
+    private static boolean isAppUri(Uri uri) {
+        return uri != null && "https".equalsIgnoreCase(uri.getScheme()) && APP_HOST.equalsIgnoreCase(uri.getHost());
+    }
+
+    /** The bridge only acts for pages of the app itself. */
+    private boolean onAppPage() {
+        String url = webView == null ? null : webView.getUrl();
+        return url != null && isAppUri(Uri.parse(url));
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception ignored) {
+            toast("Bağlantı açılamadı.");
+        }
+    }
+
+    private void toast(String message) {
+        Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    // ---- System bars -------------------------------------------------------
+
+    @SuppressWarnings("deprecation")
+    private void applySystemBars(int color, boolean dark) {
+        Window window = getWindow();
+        window.setStatusBarColor(color);
+        window.setNavigationBarColor(color);
+        root.setBackgroundColor(color);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(dark ? 0 : light, light);
+            }
+        } else {
+            View decor = window.getDecorView();
+            int flags = decor.getSystemUiVisibility();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                light |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            decor.setSystemUiVisibility(dark ? (flags & ~light) : (flags | light));
+        }
+    }
+
+    // ---- PIN storage (Android Keystore, AES-GCM) ---------------------------
+
+    private SecretKey pinKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+        keyStore.load(null);
+        if (keyStore.containsAlias(KEY_ALIAS)) {
+            return ((KeyStore.SecretKeyEntry) keyStore.getEntry(KEY_ALIAS, null)).getSecretKey();
+        }
+        KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+        generator.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .build());
+        return generator.generateKey();
+    }
+
+    private void storePin(String pin) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, pinKey());
+        byte[] encrypted = cipher.doFinal(pin.getBytes(StandardCharsets.UTF_8));
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(PREF_PIN, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            .putString(PREF_IV, Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
+            .apply();
+    }
+
+    private String readPin() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String data = prefs.getString(PREF_PIN, null), iv = prefs.getString(PREF_IV, null);
+        if (data == null || iv == null) return null;
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, pinKey(), new GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)));
+            return new String(cipher.doFinal(Base64.decode(data, Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void forgetPin() {
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+    }
+
+    // ---- Biometric login ---------------------------------------------------
+
+    @SuppressWarnings("deprecation")
+    private void startBiometric() {
+        final String pin = readPin();
+        if (pin == null) {
+            toast("Önce bir kez PIN ile giriş yap.");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            toast("Parmak izi girişi bu Android sürümünde desteklenmiyor.");
+            return;
+        }
+        BiometricPrompt.Builder builder = new BiometricPrompt.Builder(this)
+            .setTitle("Rehberlik Muhasebe")
+            .setSubtitle("Parmak izi ile giriş");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK
+                | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            builder.setDeviceCredentialAllowed(true);
+        } else {
+            builder.setNegativeButton("İptal", getMainExecutor(), (dialog, which) -> { });
+        }
+        builder.build().authenticate(new CancellationSignal(), getMainExecutor(),
+            new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    loginWithPin(pin);
+                }
+
+                @Override
+                public void onAuthenticationError(int errorCode, CharSequence errString) {
+                    if (errString != null && errString.length() > 0) toast(errString.toString());
+                }
+            });
+    }
+
+    private void loginWithPin(String pin) {
+        if (!onAppPage()) return;
+        String script = "(function(){fetch('/api/auth',{method:'POST',credentials:'same-origin',cache:'no-store',"
+            + "headers:{'content-type':'application/json',accept:'application/json'},"
+            + "body:JSON.stringify({action:'login',pin:" + JSONObject.quote(pin) + "})})"
+            + ".then(function(r){if(r.ok){location.reload();}else{alert('Kayıtlı PIN geçersiz. Lütfen PIN ile giriş yap.');}})"
+            + ".catch(function(){alert('Bağlantı hatası.');});})();";
+        webView.evaluateJavascript(script, null);
+    }
+
+    // ---- Sharing & printing ------------------------------------------------
+
+    private void shareTextNow(String text) {
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        try {
+            startActivity(Intent.createChooser(send, "Paylaş"));
+        } catch (Exception e) {
+            toast("Paylaşım açılamadı.");
+        }
+    }
+
+    private void shareFileNow(String fileName, String mime, String base64) {
+        try {
+            String safeName = new File(fileName == null || fileName.isEmpty() ? "dosya" : fileName).getName();
+            File dir = new File(getCacheDir(), SharedFileProvider.DIR);
+            if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("cache");
+            File file = new File(dir, safeName);
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+            }
+            Uri uri = SharedFileProvider.uriFor(this, safeName);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(send, "Dosyayı paylaş"));
+        } catch (Exception e) {
+            toast("Dosya paylaşılamadı.");
+        }
+    }
+
+    /** Renders a full HTML report off-screen and hands it to the system print service (Save as PDF). */
+    private void printHtmlNow(final String title, String html) {
+        final String jobName = (title == null || title.isEmpty()) ? "Rehberlik Muhasebe" : title;
+        final WebView view = new WebView(this);
+        view.getSettings().setJavaScriptEnabled(false);
+        view.getSettings().setAllowFileAccess(false);
+        view.getSettings().setAllowContentAccess(false);
+        view.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (manager == null) {
+                    toast("Yazdırma hizmeti bulunamadı.");
+                    return;
+                }
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                    .build();
+                manager.print(jobName, v.createPrintDocumentAdapter(jobName), attributes);
+            }
+        });
+        printView = view; // keep a reference until printing is set up
+        view.loadDataWithBaseURL(APP_URL, html, "text/html", "utf-8", null);
+    }
+
+    private final class NativeBridge {
+        @JavascriptInterface
+        public void savePin(final String pin) {
+            runOnUiThread(() -> {
+                if (!onAppPage() || pin == null || !pin.matches("\\d{4,8}")) return;
+                try {
+                    storePin(pin);
+                } catch (Exception ignored) {
+                    // Biometric login simply stays unavailable.
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void clearPin() {
+            runOnUiThread(() -> {
+                if (onAppPage()) forgetPin();
+            });
+        }
+
+        @JavascriptInterface
+        public void authenticate() {
+            runOnUiThread(() -> {
+                if (onAppPage()) startBiometric();
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(() -> {
+                if (onAppPage()) shareTextNow(text == null ? "" : text);
+            });
+        }
+
+        @JavascriptInterface
+        public void sharePdfText(final String title, final String text) {
+            shareText(text);
+        }
+
+        @JavascriptInterface
+        public void shareFileBase64(final String fileName, final String mime, final String base64) {
+            runOnUiThread(() -> {
+                if (onAppPage() && base64 != null) shareFileNow(fileName, mime, base64);
+            });
+        }
+
+        @JavascriptInterface
+        public void printHtml(final String title, final String html) {
+            runOnUiThread(() -> {
+                if (onAppPage() && html != null) printHtmlNow(title, html);
+            });
+        }
+
+        @JavascriptInterface
+        public void setSystemBars(final String color, final boolean dark) {
+            runOnUiThread(() -> {
+                try {
+                    applySystemBars(Color.parseColor(color), dark);
+                } catch (Exception ignored) {
+                    // Invalid colour: keep the current bars.
+                }
+            });
+        }
+    }
+
+    // ---- Lifecycle ---------------------------------------------------------
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
@@ -104,6 +440,20 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) webView.onPause();
+        CookieManager.getInstance().flush();
+        super.onPause();
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
@@ -114,6 +464,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (printView != null) {
+            printView.destroy();
+            printView = null;
+        }
         if (webView != null) {
             webView.destroy();
         }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 15: keep the classic layout so the web header is never drawn under the status bar. -->
+    <style name="Theme.RehberlikMuhasebe" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F3F4F6</item>
+        <item name="android:navigationBarColor">#F3F4F6</item>
+        <item name="android:windowBackground">#F3F4F6</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
