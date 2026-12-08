@@ -4,8 +4,7 @@ import "./styles/finance-saas-shell.css";
 
 const NAV = [
   { group: "GENEL", items: [
-    { label: "Genel Bakış", href: "/muhasebe/", icon: "◫", match: ["/muhasebe"] },
-    { label: "Muhasebe Girdileri", href: "/muhasebe/", icon: "↗", match: ["/muhasebe"] },
+    { label: "Genel Bakış ve Girdiler", href: "/muhasebe/", icon: "◫", match: ["/muhasebe"] },
     { label: "Varlıklar ve Fonlar", href: "/varliklar/", icon: "▤", match: ["/varliklar"] },
   ]},
   { group: "PLANLAMA", items: [
