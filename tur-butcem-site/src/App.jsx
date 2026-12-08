@@ -1030,7 +1030,7 @@ function FinanceAnalyticsDashboard({ rows, currency, convert }) {
     date.setMonth(date.getMonth() - 5 + index);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     const monthRows = rows.filter(row => String(row.date || "").startsWith(key) && row.status !== "İade edildi");
-    const paidValue = row => Math.max(0, Number(row.paid_amount ?? (row.status === "Ödendi" ? row.amount : 0)));
+    const paidValue = row => Math.max(0, Number(row.status === "Ödendi" ? row.amount : row.paid_amount || 0));
     const income = monthRows.filter(row => isIncome(row)).reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0);
     const expense = monthRows.filter(row => isExpense(row)).reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0);
     return { key, label: date.toLocaleDateString("tr-TR", { month: "short" }), income, expense };
@@ -1042,7 +1042,7 @@ function FinanceAnalyticsDashboard({ rows, currency, convert }) {
   const totals = ["Tur Geliri", "Tur Masrafı", "Bahşiş", "Komisyon"].map(type => ({
     type,
     value: rows.filter(row => normalizeType(row.type) === type && row.status !== "İade edildi")
-      .reduce((sum, row) => sum + convert({ ...row, amount: Math.max(0, Number(row.paid_amount ?? (row.status === "Ödendi" ? row.amount : 0))) }), 0)
+      .reduce((sum, row) => sum + convert({ ...row, amount: Math.max(0, Number(row.status === "Ödendi" ? row.amount : row.paid_amount || 0)) }), 0)
   }));
   const categoryTotal = totals.reduce((sum, item) => sum + item.value, 0);
   const colors = ["#3868e8", "#f19a55", "#27b58a", "#8b78df"];
