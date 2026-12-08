@@ -279,6 +279,7 @@ export async function ensureSchema(db) {
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
   await db.prepare("CREATE INDEX IF NOT EXISTS idx_season_archives_dates ON season_archives(end_date DESC, created_at DESC)").run();
+  await ensureColumn(db, "season_archives", "deleted_at", "TEXT DEFAULT NULL");
 
   const movementSeeded=await db.prepare("SELECT value FROM settings WHERE key='cash_movements_seeded_v1'").first();
   if(!movementSeeded){
