@@ -1031,6 +1031,7 @@ function FinanceAnalyticsDashboard({ rows, currency, convert }) {
   else if (period === "90D") { start.setDate(1); start.setMonth(start.getMonth() - 2); }
   else if (period === "6M") { start.setDate(1); start.setMonth(start.getMonth() - 5); }
   else { start.setDate(1); start.setMonth(start.getMonth() - 11); }
+  start.setHours(0, 0, 0, 0);
   const monthKey = date => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
   const buckets = period === "30D"
     ? Array.from({ length: 5 }, (_, index) => {
@@ -1965,7 +1966,6 @@ function Dashboard({ onSignedOut }) {
             </button>
           </div>
         </section>
-        <FinanceAnalyticsDashboard rows={seasonRows} currency={currency} convert={accountingValue} />
         <div className="v7-layout unified-accounting-layout">
           <div className="v7-left">
         <div className="accounting-overview-row">
@@ -2000,6 +2000,7 @@ function Dashboard({ onSignedOut }) {
         </div>
           </div>
         </div>
+            <FinanceAnalyticsDashboard rows={seasonRows} currency={currency} convert={accountingValue} />
             <section className="records workspace-records">
               <div className="records-head">
                 <div>
