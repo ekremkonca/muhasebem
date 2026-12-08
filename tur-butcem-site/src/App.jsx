@@ -1022,6 +1022,120 @@ function MonthlySummary({ rows, currency, convert }) {
   );
 }
 
+
+function FinanceAnalyticsDashboard({ rows, currency, convert }) {
+  const [period, setPeriod] = useState("6M");
+  const now = new Date();
+  const start = new Date(now);
+  if (period === "30D") start.setDate(start.getDate() - 29);
+  else if (period === "90D") { start.setDate(1); start.setMonth(start.getMonth() - 2); }
+  else if (period === "6M") { start.setDate(1); start.setMonth(start.getMonth() - 5); }
+  else { start.setDate(1); start.setMonth(start.getMonth() - 11); }
+  start.setHours(0, 0, 0, 0);
+  const monthKey = date => date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+  const buckets = period === "30D"
+    ? Array.from({ length: 5 }, (_, index) => {
+        const date = new Date(start); date.setDate(start.getDate() + index * 7);
+        return { key: "w" + index, label: date.toLocaleDateString("tr-TR", { day: "2-digit", month: "short" }), start: new Date(date), end: new Date(date.getTime() + 7 * 86400000) };
+      })
+    : Array.from({ length: period === "90D" ? 3 : period === "6M" ? 6 : 12 }, (_, index) => {
+        const date = new Date(start); date.setMonth(start.getMonth() + index);
+        const end = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+        return { key: monthKey(date), label: date.toLocaleDateString("tr-TR", { month: "short" }), start: date, end };
+      });
+  const inPeriod = rows.filter(row => {
+    if (!row.date || row.status === "İade edildi") return false;
+    const date = new Date(String(row.date).slice(0, 10) + "T12:00:00");
+    return date >= start && date <= now;
+  });
+  const paidValue = row => Math.max(0, Number(row.status === "Ödendi" ? row.amount : row.paid_amount || 0));
+  const chartRows = buckets.map(bucket => {
+    const included = inPeriod.filter(row => {
+      const date = new Date(String(row.date).slice(0, 10) + "T12:00:00");
+      return date >= bucket.start && date < bucket.end && date <= now;
+    });
+    const total = predicate => included.filter(predicate).reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0);
+    return { ...bucket, income: total(isIncome), expense: total(isExpense), count: included.length };
+  });
+  const maxValue = Math.max(1, ...chartRows.flatMap(item => [item.income, item.expense]));
+  const chartX = index => chartRows.length === 1 ? 350 : 34 + index * (632 / (chartRows.length - 1));
+  const chartY = value => 190 - (value / maxValue) * 150;
+  const linePoints = key => chartRows.map((item, index) => chartX(index) + "," + chartY(item[key])).join(" ");
+  const areaPoints = key => "34,190 " + linePoints(key) + " " + chartX(chartRows.length - 1) + ",190";
+  const totals = ["Tur Geliri", "Tur Masrafı", "Bahşiş", "Komisyon"].map(type => ({
+    type,
+    value: inPeriod.filter(row => normalizeType(row.type) === type)
+      .reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0)
+  }));
+  const categoryTotal = totals.reduce((sum, item) => sum + item.value, 0);
+  const colors = ["#4778ed", "#f29a62", "#35b58b", "#9678df"];
+  let offset = 0;
+  const gradient = totals.map((item, index) => {
+    const from = offset;
+    offset += categoryTotal > 0 ? item.value / categoryTotal * 100 : 0;
+    return colors[index] + " " + from + "% " + offset + "%";
+  }).join(", ");
+  const format = value => money(value, currency);
+  const shortMoney = value => new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  const totalIncome = chartRows.reduce((sum, item) => sum + item.income, 0);
+  const totalExpense = chartRows.reduce((sum, item) => sum + item.expense, 0);
+  const hasData = inPeriod.length > 0;
+  const periodLabel = ({ "30D": "Son 30 gün", "90D": "Son 90 gün", "6M": "Son 6 ay", "1Y": "Son 12 ay" })[period];
+  return <section className="finance-analytics" aria-label="Finansal analiz">
+    <div className="finance-analytics-heading">
+      <div><span className="eyebrow">FİNANSAL ANALİZ</span><h2>Gelir ve gider performansı</h2><p>Defterdeki tahsilat ve ödeme hareketlerinin dönemsel görünümü.</p></div>
+      <div className="finance-analytics-periods" role="group" aria-label="Grafik dönemi">
+        {["30D", "90D", "6M", "1Y"].map(value => <button type="button" key={value} className={period === value ? "active" : ""} aria-pressed={period === value} onClick={() => setPeriod(value)}>{value}</button>)}
+      </div>
+    </div>
+    <div className="finance-analytics-grid">
+      <article className="finance-analytics-card finance-trend-card">
+        <header><div><h3>Nakit akışı</h3><p>{periodLabel} · {currency}</p></div><div className="finance-chart-legend"><span><i className="legend-income"/>Gelir</span><span><i className="legend-expense"/>Gider</span></div></header>
+        {hasData ? <>
+          <div className="finance-line-chart-wrap">
+            <svg className="finance-line-chart" viewBox="0 0 700 238" role="img" aria-label={periodLabel + " gelir ve gider grafiği"}>
+              <defs>
+                <linearGradient id="financeIncomeFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#4778ed" stopOpacity=".18"/><stop offset="100%" stopColor="#4778ed" stopOpacity="0"/></linearGradient>
+                <linearGradient id="financeExpenseFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#f29a62" stopOpacity=".12"/><stop offset="100%" stopColor="#f29a62" stopOpacity="0"/></linearGradient>
+              </defs>
+              {[40,78,116,154,190].map((y,index) => <g key={y}><line x1="34" x2="666" y1={y} y2={y} className="finance-chart-gridline"/><text x="25" y={y+4} textAnchor="end" className="finance-chart-y-label">{shortMoney(maxValue * (4-index) / 4)}</text></g>)}
+              <polygon points={areaPoints("income")} fill="url(#financeIncomeFill)"/>
+              <polygon points={areaPoints("expense")} fill="url(#financeExpenseFill)"/>
+              <polyline points={linePoints("income")} className="finance-chart-line income-line"/>
+              <polyline points={linePoints("expense")} className="finance-chart-line expense-line"/>
+              {chartRows.map((item,index)=><g key={item.key}>
+                <circle cx={chartX(index)} cy={chartY(item.income)} r="4.5" className="finance-chart-point income-point"><title>{item.label}: gelir {format(item.income)}</title></circle>
+                <circle cx={chartX(index)} cy={chartY(item.expense)} r="4.5" className="finance-chart-point expense-point"><title>{item.label}: gider {format(item.expense)}</title></circle>
+                <text x={chartX(index)} y="222" textAnchor="middle" className="finance-chart-month">{item.label}</text>
+              </g>)}
+            </svg>
+          </div>
+          <div className="finance-chart-summary">
+            <div><span>Toplam gelir</span><strong>{format(totalIncome)}</strong></div>
+            <div><span>Toplam gider</span><strong>{format(totalExpense)}</strong></div>
+            <div><span>Net nakit akışı</span><strong className={totalIncome-totalExpense>=0?"positive":"negative"}>{format(totalIncome-totalExpense)}</strong></div>
+          </div>
+        </> : <div className="finance-analytics-empty"><span>₺</span><strong>Bu dönemde hareket yok</strong><p>Seçilen tarih aralığında tahsilat veya ödeme kaydı bulunmuyor.</p></div>}
+      </article>
+      <article className="finance-analytics-card finance-category-card">
+        <header><div><h3>İşlem dağılımı</h3><p>{periodLabel} · {inPeriod.length} kayıt</p></div></header>
+        {hasData ? <div className="finance-donut-layout">
+          <div className="finance-donut" style={{background: categoryTotal ? "conic-gradient(" + gradient + ")" : "#edf1f7"}}><div><strong>{format(categoryTotal)}</strong><small>Toplam hacim</small></div></div>
+          <div className="finance-donut-legend">{totals.map((item,index)=><div key={item.type}><i style={{background:colors[index]}}/><span>{item.type}</span><strong>{format(item.value)}</strong></div>)}</div>
+        </div> : <div className="finance-analytics-empty compact"><span>◌</span><strong>Henüz veri yok</strong><p>İlk hareket eklendiğinde dağılım burada oluşur.</p></div>}
+        <div className="finance-category-foot"><span>İşlem adedi</span><strong>{inPeriod.length}</strong></div>
+      </article>
+    </div>
+    {hasData && <div className="finance-monthly-bars" aria-label="Dönemsel gelir gider karşılaştırması">
+      {chartRows.map(item=><div key={item.key} className="finance-month-bar">
+        <div className="finance-month-bar-values"><span>{shortMoney(item.income)}</span><span>{shortMoney(item.expense)}</span></div>
+        <div className="finance-month-bar-track"><i style={{height:Math.max(2,item.income/maxValue*100)+"%"}}/><b style={{height:Math.max(2,item.expense/maxValue*100)+"%"}}/></div>
+        <small>{item.label}</small>
+      </div>)}
+    </div>}
+  </section>;
+}
+
 function DailyGreeting({rows,currency,convert}){
  const now=new Date(),hour=now.getHours(),greeting=hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar',todayKey=localISO(now),todayRows=rows.filter(r=>r.date===todayKey&&r.status==='Ödendi');
  const todayIncome=todayRows.filter(isIncome).reduce((s,r)=>s+convert(r),0),todayTours=todayRows.filter(r=>normalizeType(r.type)==='Tur Geliri').length;
@@ -1886,6 +2000,7 @@ function Dashboard({ onSignedOut }) {
         </div>
           </div>
         </div>
+            <FinanceAnalyticsDashboard rows={seasonRows} currency={currency} convert={accountingValue} />
             <section className="records workspace-records">
               <div className="records-head">
                 <div>
