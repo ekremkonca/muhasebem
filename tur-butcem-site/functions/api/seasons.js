@@ -85,11 +85,17 @@ export async function onRequestPost(context){
       const sameRange=await db.prepare('SELECT id FROM season_archives WHERE start_date=? AND end_date=?').bind(startDate,endDate).first();
       if(sameRange)return json({error:'Bu tarih aralığı zaten arşivlenmiş.'},409);
     }
+    const closingQuery=historical
+      ?'SELECT * FROM month_closings WHERE month BETWEEN ? AND ? AND month < ? ORDER BY month'
+      :'SELECT * FROM month_closings WHERE month BETWEEN ? AND ? ORDER BY month';
+    const closingStatement=historical
+      ?db.prepare(closingQuery).bind(startDate.slice(0,7),endDate.slice(0,7),activeStart.slice(0,7))
+      :db.prepare(closingQuery).bind(startDate.slice(0,7),endDate.slice(0,7));
     const [recordsResult,eventsResult,movementsResult,closingsResult,rates]=await Promise.all([
       db.prepare('SELECT * FROM records WHERE deleted_at IS NULL AND date BETWEEN ? AND ? ORDER BY date,created_at').bind(startDate,endDate).all(),
       db.prepare('SELECT * FROM calendar_events WHERE date BETWEEN ? AND ? ORDER BY date,time,created_at').bind(startDate,endDate).all(),
       db.prepare('SELECT * FROM cash_movements WHERE date BETWEEN ? AND ? ORDER BY date,created_at').bind(startDate,endDate).all(),
-      db.prepare('SELECT * FROM month_closings WHERE month BETWEEN ? AND ? ORDER BY month').bind(startDate.slice(0,7),endDate.slice(0,7)).all(),
+      closingStatement.all(),
       ratesFrom(db),
     ]);
     const records=recordsResult.results||[],events=eventsResult.results||[],movements=movementsResult.results||[],closings=closingsResult.results||[];
@@ -115,7 +121,9 @@ export async function onRequestPost(context){
       db.prepare('DELETE FROM calendar_events WHERE date BETWEEN ? AND ?').bind(startDate,endDate),
       db.prepare('DELETE FROM records WHERE deleted_at IS NULL AND date BETWEEN ? AND ?').bind(startDate,endDate),
       db.prepare('DELETE FROM cash_movements WHERE date BETWEEN ? AND ?').bind(startDate,endDate),
-      db.prepare('DELETE FROM month_closings WHERE month BETWEEN ? AND ?').bind(startDate.slice(0,7),endDate.slice(0,7)),
+      historical
+        ?db.prepare('DELETE FROM month_closings WHERE month BETWEEN ? AND ? AND month < ?').bind(startDate.slice(0,7),endDate.slice(0,7),activeStart.slice(0,7))
+        :db.prepare('DELETE FROM month_closings WHERE month BETWEEN ? AND ?').bind(startDate.slice(0,7),endDate.slice(0,7)),
     ];
     if(!historical){
       statements.push(
