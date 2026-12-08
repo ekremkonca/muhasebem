@@ -1340,3 +1340,53 @@ html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-grid dd.do
 }
 html.ab-ui body:not(.ab-off) #root .combined-currency-panel{min-height:0!important;height:auto!important;grid-template-rows:auto!important;grid-auto-rows:auto!important;align-content:start!important}
 html.ab-ui body:not(.ab-off) #root .ab-asset-stats>div>*{text-align:left!important;align-self:stretch!important}
+
+/* ---------- 28. Varlıklar detail cards: donuts, candles, accrual bars ---- */
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card{container-type:inline-size}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz{display:grid;grid-template-columns:minmax(230px,.85fr) minmax(0,1.6fr);gap:12px;margin:4px 0 14px}
+html.ab-ui body:not(.ab-off) #root .ab-viz-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:13px 14px 10px;border-radius:14px;background:var(--ab-soft);border:1px solid var(--ab-line)}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-height:30px}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head h4{margin:0;font:700 13.5px/1.2 var(--ab-font);color:var(--ab-ink)}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head small{font:500 11.5px/1.2 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc{flex-direction:column;align-items:stretch;gap:10px}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-ring{align-self:center}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend{min-width:0;gap:2px}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend li{padding:6px 8px}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend li.on,
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend li:hover{background:var(--ab-card)}
+html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-track{stroke:var(--ab-soft-2)}
+html.ab-ui body:not(.ab-off) #root .ab-viz-card .ab-chart-key{margin-top:0}
+html.ab-ui body:not(.ab-off) #root .ab-viz-empty{display:grid;place-items:center;min-height:180px;font:500 12.5px/1.4 var(--ab-font);color:var(--ab-muted);text-align:center}
+
+/* Candles */
+html.ab-ui body:not(.ab-off) #root .ab-candle-hit{fill:transparent;cursor:crosshair}
+html.ab-ui body:not(.ab-off) #root .ab-candle line{stroke-width:1.4;pointer-events:none}
+html.ab-ui body:not(.ab-off) #root .ab-candle rect:not(.ab-candle-hit){pointer-events:none;stroke-width:1}
+html.ab-ui body:not(.ab-off) #root .ab-candle.up line{stroke:var(--ab-green)}
+html.ab-ui body:not(.ab-off) #root .ab-candle.up rect:not(.ab-candle-hit){fill:var(--ab-green);stroke:var(--ab-green)}
+html.ab-ui body:not(.ab-off) #root .ab-candle.down line{stroke:var(--ab-red)}
+html.ab-ui body:not(.ab-off) #root .ab-candle.down rect:not(.ab-candle-hit){fill:var(--ab-red);stroke:var(--ab-red)}
+html.ab-ui body:not(.ab-off) #root .ab-candle.on .ab-candle-hit{fill:color-mix(in srgb,var(--ab-ink) 6%,transparent)}
+html.ab-ui body:not(.ab-off) #root .ab-candle.dim,
+html.ab-ui body:not(.ab-off) #root .ab-col.dim{opacity:.45}
+html.ab-ui body:not(.ab-off) #root :is(.ab-candle,.ab-col){transition:opacity .15s ease}
+
+/* Accrual columns */
+html.ab-ui body:not(.ab-off) #root .ab-col path{pointer-events:none;stroke-width:0;fill-opacity:.9}
+html.ab-ui body:not(.ab-off) #root .ab-col.current path{fill-opacity:.6;stroke-width:1.5}
+html.ab-ui body:not(.ab-off) #root .ab-col.future path{fill-opacity:.16;stroke-width:1.2;stroke-dasharray:3 3}
+html.ab-ui body:not(.ab-off) #root .ab-col.on .ab-candle-hit{fill:color-mix(in srgb,var(--ab-ink) 6%,transparent)}
+
+/* Tooltips sit beside the crosshair inside the plot, never over the card header */
+html.ab-ui body:not(.ab-off) #root .ab-lc-tip{top:8px!important;transform:none!important;margin-left:12px}
+html.ab-ui body:not(.ab-off) #root .ab-lc-tip.l{transform:translateX(-100%)!important;margin-left:-12px}
+html.ab-ui body:not(.ab-off) #root .ab-lc-tip .ab-ohlc{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:4px 0 0;padding-top:5px;border-top:1px solid rgba(255,255,255,.18)}
+html.ab-ui body:not(.ab-off) #root .ab-lc-tip .ab-ohlc dt{margin:0;opacity:.7;font-weight:500;color:inherit!important}
+html.ab-ui body:not(.ab-off) #root .ab-lc-tip .ab-ohlc dd{margin:0;text-align:right;font-weight:700;color:inherit!important;font-variant-numeric:tabular-nums}
+html.ab-ui:not([data-mode="dark"]) body:not(.ab-off) #root .ab-lc-tip .ab-ohlc{border-top-color:rgba(255,255,255,.2)}
+
+@container (max-width:600px){
+  html.ab-ui body:not(.ab-off) #root .ab-detail-viz{grid-template-columns:1fr}
+  html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center}
+  html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend{flex:1 1 200px}
+}
