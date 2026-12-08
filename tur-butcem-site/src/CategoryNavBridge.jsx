@@ -11,11 +11,11 @@ const NavIcon=({name})=>{
 };
 
 const LINKS=[
-  {href:'/muhasebe/',label:'Muhasebe'},
-  {href:'/varliklar/',label:'Varlıklar'},
-  {href:'/takvim/',label:'Takvim'},
-  {href:'/rota/',label:'Rotalar'},
-  {href:'/arsiv/',label:'Arşiv'}
+  {href:'/muhasebe/',label:'Muhasebe',title:'Muhasebe'},
+  {href:'/varliklar/',label:'Varlıklar',title:'Varlıklar'},
+  {href:'/takvim/',label:'Takvim',title:'Takvim'},
+  {href:'/rota/',label:'Rotalar',title:'Rota Defteri'},
+  {href:'/arsiv/',label:'Arşiv',title:'Sezon Arşivi'}
 ];
 const pageKey=()=>{
   const path=(location.pathname||'/').replace(/^\/+|\/+$/g,'');
@@ -26,10 +26,26 @@ const pageKey=()=>{
   return'Muhasebe';
 };
 
+// Sidebar is used on wide screens; narrower screens keep the established
+// header / bottom navigation so mobile behaviour does not change.
+const SIDEBAR_QUERY='(min-width:1100px)';
+
+// The sidebar's sign-out simply presses the page's own sign-out button, so the
+// exact existing logic (session cleanup, Android PIN clearing, redirect) runs.
+const signOut=()=>{
+  const button=document.querySelector('.v7-header [aria-label="Çıkış yap"]');
+  if(button){button.click();return}
+  window.location.replace('/muhasebe/');
+};
+
+function LogoutIcon(){return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg>}
+
 export default function CategoryNavBridge(){
   const[active,setActive]=useState(pageKey);
   const[header,setHeader]=useState(null);
   const[mobile,setMobile]=useState(()=>window.matchMedia('(max-width:760px)').matches);
+  const[wide,setWide]=useState(()=>window.matchMedia(SIDEBAR_QUERY).matches);
+  const[hasHeader,setHasHeader]=useState(false);
   useEffect(()=>{
     const sync=()=>setActive(pageKey());
     window.addEventListener('popstate',sync);
@@ -37,23 +53,44 @@ export default function CategoryNavBridge(){
     return()=>{window.removeEventListener('popstate',sync);window.removeEventListener(SITE_NAV_EVENT,sync)};
   },[]);
   useEffect(()=>{
-    const sync=()=>setHeader(document.querySelector('.v7-header'));
+    const sync=()=>{const el=document.querySelector('.v7-header');setHeader(el);setHasHeader(Boolean(el))};
     sync();
     const observer=new MutationObserver(sync);
     observer.observe(document.getElementById('root'),{childList:true,subtree:true});
     return()=>observer.disconnect();
   },[]);
   useEffect(()=>{
-    const query=window.matchMedia('(max-width:760px)');
-    const sync=()=>setMobile(query.matches);
-    sync();
-    query.addEventListener('change',sync);
-    return()=>query.removeEventListener('change',sync);
+    const queries=[[window.matchMedia('(max-width:760px)'),setMobile],[window.matchMedia(SIDEBAR_QUERY),setWide]];
+    const handlers=queries.map(([query,set])=>{const h=()=>set(query.matches);h();query.addEventListener('change',h);return[query,h]});
+    return()=>handlers.forEach(([query,h])=>query.removeEventListener('change',h));
   },[]);
+  // Shell class only while a signed-in page header exists, so the PIN screens stay full width.
+  useEffect(()=>{
+    const on=wide&&hasHeader;
+    document.documentElement.classList.toggle('ab-has-sidebar',on);
+    return()=>document.documentElement.classList.remove('ab-has-sidebar');
+  },[wide,hasHeader]);
   const go=(event,href)=>{
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();navigateTo(href);
   };
+  const links=LINKS.map(({href,label})=><a key={label} href={href} className={active===label?'active':''} aria-current={active===label?'page':undefined} onClick={event=>go(event,href)} title={label}><NavIcon name={label}/><span className="nav-label">{label}</span></a>);
+  const current=LINKS.find(link=>link.label===active)||LINKS[0];
+
+  if(wide){
+    if(!hasHeader)return null;
+    return <>
+      {createPortal(<aside className="ab-sidebar" aria-label="Kenar menüsü">
+        <a className="ab-brand" href="/muhasebe/" onClick={event=>go(event,'/muhasebe/')}>
+          <span className="ab-brand-mark"><img src="/ek-logo-clean.png" alt="" /></span>
+          <span className="ab-brand-name">Rehberlik<small>Muhasebe</small></span>
+        </a>
+        <nav className="global-category-nav ab-nav" aria-label="Ana sayfalar">{links}</nav>
+        <button type="button" className="ab-logout" onClick={signOut}><LogoutIcon/><span className="nav-label">Çıkış</span></button>
+      </aside>,document.body)}
+      {header&&createPortal(<h1 className="ab-page-title">{current.title}</h1>,header)}
+    </>;
+  }
   const target=mobile?document.body:header;
-  return target?createPortal(<div className="global-category-nav-host"><nav className="global-category-nav" aria-label="Ana sayfalar">{LINKS.map(({href,label})=><a key={label} href={href} className={active===label?'active':''} aria-current={active===label?'page':undefined} onClick={event=>go(event,href)}><NavIcon name={label}/><span className="nav-label">{label}</span></a>)}</nav></div>,target):null;
+  return target?createPortal(<div className="global-category-nav-host"><nav className="global-category-nav" aria-label="Ana sayfalar">{links}</nav></div>,target):null;
 }

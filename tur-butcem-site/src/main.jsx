@@ -15,7 +15,7 @@ import './styles/gentelella-refresh.css';
 import './styles/ui-polish-v9.css';
 import { SITE_NAV_EVENT } from './navigation.js';
 
-const PUBLIC_ASSET_VERSION='20261208-modern-overhaul-v1';
+const PUBLIC_ASSET_VERSION='20261208-agency-ui-v1';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
@@ -40,7 +40,10 @@ const loadStyle = href => {
   link.rel = 'stylesheet';
   link.href = versioned(href);
   link.dataset.lazyStyle = href;
-  document.head.appendChild(link);
+  // Page styles load on navigation; keep the design layer last in the cascade.
+  const designLayer = document.querySelector('link[data-agency-ui]');
+  if (designLayer) document.head.insertBefore(link, designLayer);
+  else document.head.appendChild(link);
 };
 const loadScript = src => {
   if (document.querySelector(`script[data-lazy-script="${src}"]`)) return;
@@ -78,6 +81,15 @@ const interactiveThemeHover = document.createElement('link');
 interactiveThemeHover.rel = 'stylesheet';
 interactiveThemeHover.href = versioned('/interactive-theme-hover.css');
 document.head.appendChild(interactiveThemeHover);
+
+// Design layer (Agency UI): loaded last so it is the final word on visuals.
+// It only restyles; it never changes markup that the app logic relies on.
+const agencyUi = document.createElement('link');
+agencyUi.rel = 'stylesheet';
+agencyUi.href = versioned('/agency-ui.css');
+agencyUi.dataset.agencyUi = '1';
+document.head.appendChild(agencyUi);
+document.documentElement.classList.add('ab-ui');
 
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');

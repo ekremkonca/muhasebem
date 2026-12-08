@@ -23,7 +23,7 @@ const MONEY_RE=/-?(?:(?:₺|\$|€|£)\s*\d[\d.\u00a0\u202f ]*(?:,\d{1,6})?|\d[\
 let privacyObserver=null;
 const originals=new Map();
 
-const getInitialTheme=()=>{try{const saved=localStorage.getItem(THEME_KEY);return THEMES.some(([id])=>id===saved)?saved:'emerald'}catch{return'emerald'}};
+const getInitialTheme=()=>{try{const saved=localStorage.getItem(THEME_KEY);return THEMES.some(([id])=>id===saved)?saved:'ocean'}catch{return'ocean'}};
 const getInitialMode=()=>{try{return localStorage.getItem(MODE_KEY)==='dark'?'dark':'light'}catch{return'light'}};
 const skipped=node=>Boolean(node?.parentElement?.closest('script,style,input,textarea,select,option,.privacy-trigger'));
 const hasMoney=text=>{MONEY_RE.lastIndex=0;return MONEY_RE.test(text||'')};

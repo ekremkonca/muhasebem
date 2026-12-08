@@ -1,0 +1,949 @@
+/* ==========================================================================
+   AGENCY UI — final design layer
+   Loaded last (see src/main.jsx). Restyles only; no markup the app logic
+   depends on is changed. Selectors are prefixed with `html.ab-ui` so they win
+   over the legacy !important layers without touching them.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+html.ab-ui,
+html.ab-ui[data-theme]{
+  --ab-accent:#1ea4dc;
+  --ab-bg:#f3f4f6;
+  --ab-card:#ffffff;
+  --ab-soft:#f5f6f8;
+  --ab-soft-2:#eef0f3;
+  --ab-line:#e9ebef;
+  --ab-ink:#111827;
+  --ab-ink-2:#374151;
+  --ab-muted:#6b7280;
+  --ab-blue:#1ea4dc;
+  --ab-green:#20b15a;
+  --ab-orange:#f5891f;
+  --ab-red:#ef4444;
+  --ab-gray:#6b7280;
+  --ab-radius:18px;
+  --ab-radius-sm:12px;
+  --ab-shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
+  --ab-shadow-pop:0 24px 60px rgba(16,24,40,.16),0 4px 14px rgba(16,24,40,.06);
+  --ab-side-w:248px;
+  --ab-gap:18px;
+  --ab-font:"Inter","DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+html.ab-ui[data-theme="emerald"]{--ab-accent:#12a46c}
+html.ab-ui[data-theme="ocean"]{--ab-accent:#1ea4dc}
+html.ab-ui[data-theme="royal"]{--ab-accent:#4f6bed}
+html.ab-ui[data-theme="violet"]{--ab-accent:#8b5cf6}
+html.ab-ui[data-theme="fuchsia"]{--ab-accent:#e04592}
+html.ab-ui[data-theme="coral"]{--ab-accent:#f06a4c}
+html.ab-ui[data-theme="sunset"]{--ab-accent:#ec8a12}
+html.ab-ui[data-theme="pearl"]{--ab-accent:#64748b}
+html.ab-ui[data-theme="neon"]{--ab-accent:#06b6d4}
+
+html.ab-ui[data-mode="dark"],
+html.ab-ui[data-mode="dark"][data-theme]{
+  --ab-bg:#0b0b0c;
+  --ab-card:#18181a;
+  --ab-soft:#212124;
+  --ab-soft-2:#29292d;
+  --ab-line:#2a2a2e;
+  --ab-ink:#f4f4f5;
+  --ab-ink-2:#d4d4d8;
+  --ab-muted:#9b9ba4;
+  --ab-shadow:none;
+  --ab-shadow-pop:0 28px 70px rgba(0,0,0,.55);
+}
+
+/* Map the legacy variables onto the new tokens so every older layer follows. */
+html.ab-ui,
+html.ab-ui[data-theme],
+html.ab-ui[data-mode="dark"],
+html.ab-ui[data-mode="dark"][data-theme]{
+  --ab-accent-soft:color-mix(in srgb,var(--ab-accent) 13%,var(--ab-card));
+  --ab-blue-soft:color-mix(in srgb,var(--ab-blue) 13%,var(--ab-card));
+  --ab-green-soft:color-mix(in srgb,var(--ab-green) 13%,var(--ab-card));
+  --ab-orange-soft:color-mix(in srgb,var(--ab-orange) 14%,var(--ab-card));
+  --ab-red-soft:color-mix(in srgb,var(--ab-red) 13%,var(--ab-card));
+  --ab-gray-soft:var(--ab-soft-2);
+  --ink:var(--ab-ink);
+  --muted:var(--ab-muted);
+  --line:var(--ab-line);
+  --paper:var(--ab-card);
+  --surface:var(--ab-card);
+  --bg:var(--ab-bg);
+  --soft:var(--ab-soft);
+  --mint:var(--ab-accent-soft);
+  --green:var(--ab-accent);
+  --green2:color-mix(in srgb,var(--ab-accent) 80%,#fff);
+  --primary:var(--ab-accent);
+  --accent:var(--ab-accent);
+  --amber:var(--ab-orange);
+  --amber-bg:var(--ab-orange-soft);
+  --red:var(--ab-red);
+  --shadow:var(--ab-shadow);
+  --gt-canvas:var(--ab-bg);
+  --gt-card:var(--ab-card);
+  --gt-line:var(--ab-line);
+  --gt-muted:var(--ab-muted);
+  --gt-blue:var(--ab-accent);
+  --mo-bg:var(--ab-bg);
+  --mo-paper:var(--ab-card);
+  --mo-ink:var(--ab-ink);
+  --mo-muted:var(--ab-muted);
+  --mo-line:var(--ab-line);
+  --mo-green:var(--ab-accent);
+  --mo-green-dark:var(--ab-accent);
+  --mo-green-soft:var(--ab-accent-soft);
+  --mo-shadow:var(--ab-shadow);
+  --mo-radius:var(--ab-radius);
+  --theme-hover-bg:var(--ab-card);
+  --theme-hover-bg-strong:var(--ab-soft);
+  --theme-hover-border:color-mix(in srgb,var(--ab-accent) 45%,var(--ab-line));
+  --theme-hover-shadow:0 8px 24px rgba(16,24,40,.07);
+  --theme-hover-shadow-soft:0 6px 16px rgba(16,24,40,.05);
+  --app-font-family:var(--ab-font);
+  color-scheme:light;
+}
+html.ab-ui[data-mode="dark"]{color-scheme:dark}
+html.ab-ui[data-mode="dark"],
+html.ab-ui[data-mode="dark"][data-theme]{
+  --theme-hover-shadow:0 10px 28px rgba(0,0,0,.4);
+  --theme-hover-shadow-soft:0 6px 18px rgba(0,0,0,.3);
+}
+
+/* ---------- 2. Base ------------------------------------------------------ */
+html.ab-ui body,
+html.ab-ui[data-mode="dark"] body{
+  background:var(--ab-bg)!important;
+  background-image:none!important;
+  color:var(--ab-ink)!important;
+}
+html.ab-ui body::before,
+html.ab-ui body::after{display:none!important}
+html.ab-ui body:not(.ab-off) #root .home-page-shell,
+html.ab-ui body:not(.ab-off) #root .takvim-page-shell{background:transparent!important}
+html.ab-ui body:not(.ab-off) #root ::selection{background:color-mix(in srgb,var(--ab-accent) 25%,transparent)}
+
+/* ---------- 3. Sidebar (wide screens) ----------------------------------- */
+html.ab-ui body .ab-sidebar{
+  position:fixed;z-index:60;top:16px;bottom:16px;left:16px;
+  width:var(--ab-side-w);
+  display:flex;flex-direction:column;gap:6px;
+  padding:18px 14px;
+  background:var(--ab-card);
+  border:1px solid var(--ab-line);
+  border-radius:22px;
+  box-shadow:var(--ab-shadow);
+  font-family:var(--ab-font);
+  overflow-y:auto;scrollbar-width:none;
+}
+html.ab-ui body .ab-sidebar::-webkit-scrollbar{display:none}
+html.ab-ui body .ab-brand{
+  display:flex;align-items:center;gap:12px;
+  padding:4px 8px 18px;margin:0 4px 10px;
+  border-bottom:1px solid var(--ab-line);
+  color:var(--ab-ink);text-decoration:none;
+}
+html.ab-ui body .ab-brand-mark{
+  width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+  display:grid;place-items:center;overflow:hidden;
+  background:var(--ab-accent);
+}
+html.ab-ui body .ab-brand-mark img{width:30px;height:30px;object-fit:contain;filter:brightness(0) invert(1)}
+html.ab-ui body .ab-brand-name{display:flex;flex-direction:column;font-weight:700;font-size:16px;line-height:1.15;letter-spacing:-.01em}
+html.ab-ui body .ab-brand-name small{font-size:12px;font-weight:500;color:var(--ab-muted);letter-spacing:0}
+
+html.ab-ui body .ab-sidebar .ab-nav{
+  position:static!important;display:flex!important;flex-direction:column!important;
+  gap:4px!important;width:auto!important;height:auto!important;
+  padding:0!important;margin:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  transform:none!important;
+}
+html.ab-ui body .ab-sidebar .ab-nav a,
+html.ab-ui body .ab-sidebar .ab-logout{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;
+  width:100%!important;height:48px!important;min-height:48px!important;
+  padding:0 14px!important;margin:0!important;
+  border:0!important;border-radius:12px!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--ab-ink-2)!important;
+  font:500 15px/1 var(--ab-font)!important;letter-spacing:.005em!important;
+  text-decoration:none!important;cursor:pointer;
+  transition:background .15s ease,color .15s ease!important;
+}
+html.ab-ui body .ab-sidebar .ab-nav a .nav-icon,
+html.ab-ui body .ab-sidebar .ab-logout .nav-icon{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+html.ab-ui body .ab-sidebar .ab-nav a .nav-label{display:inline!important;font:inherit!important;color:inherit!important}
+html.ab-ui body .ab-sidebar .ab-nav a:hover{background:var(--ab-soft)!important;color:var(--ab-ink)!important}
+html.ab-ui body .ab-sidebar .ab-nav a.active{
+  background:var(--ab-accent-soft)!important;color:var(--ab-accent)!important;font-weight:600!important;
+}
+html.ab-ui body .ab-sidebar .ab-nav a::before,
+html.ab-ui body .ab-sidebar .ab-nav a::after{display:none!important}
+html.ab-ui body .ab-sidebar .ab-logout{margin-top:auto!important;color:var(--ab-red)!important}
+html.ab-ui body .ab-sidebar .ab-logout:hover{background:var(--ab-red-soft)!important}
+html.ab-ui body .ab-sidebar a:focus-visible,
+html.ab-ui body .ab-sidebar button:focus-visible{outline:2px solid var(--ab-accent)!important;outline-offset:2px}
+
+/* Content area makes room for the sidebar. */
+html.ab-ui.ab-has-sidebar body:not(.ab-off) #root{
+  margin:0 0 0 calc(var(--ab-side-w) + 32px)!important;
+  padding:16px 18px 28px 0!important;
+  max-width:none!important;width:auto!important;
+}
+html.ab-ui.ab-has-sidebar body:not(.ab-off) #root .home-page-shell{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
+
+/* Compact rail between 1100–1359px. */
+@media (min-width:1100px) and (max-width:1359px){
+  html.ab-ui,html.ab-ui[data-theme]{--ab-side-w:84px}
+  html.ab-ui body .ab-sidebar{padding:16px 12px;align-items:center}
+  html.ab-ui body .ab-brand{padding:2px 0 16px;margin:0 0 10px;justify-content:center;border-bottom:1px solid var(--ab-line)}
+  html.ab-ui body .ab-brand-name{display:none}
+  html.ab-ui body .ab-sidebar .ab-nav a,
+  html.ab-ui body .ab-sidebar .ab-logout{width:52px!important;justify-content:center!important;padding:0!important}
+  html.ab-ui body .ab-sidebar .ab-nav a .nav-label,
+  html.ab-ui body .ab-sidebar .ab-logout .nav-label{display:none!important}
+}
+
+/* ---------- 4. Top bar (all signed-in pages) ---------------------------- */
+html.ab-ui body:not(.ab-off) #root .v7-header{
+  position:relative!important;
+  display:flex!important;align-items:center!important;gap:16px!important;
+  min-height:72px!important;height:auto!important;
+  margin:0 0 var(--ab-gap)!important;
+  padding:12px 14px 12px 22px!important;
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:20px!important;
+  box-shadow:var(--ab-shadow)!important;
+  color:var(--ab-ink)!important;
+  backdrop-filter:none!important;
+  width:auto!important;max-width:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header::before,
+html.ab-ui body:not(.ab-off) #root .v7-header::after{display:none!important}
+html.ab-ui body:not(.ab-off) #root .v7-header .ab-page-title{
+  order:1;margin:0;
+  font:700 24px/1.1 var(--ab-font);letter-spacing:-.02em;color:var(--ab-ink);
+  white-space:nowrap;
+}
+html.ab-ui.ab-has-sidebar body:not(.ab-off) #root .v7-header>.brand{display:none!important}
+html.ab-ui body:not(.ab-off) #root .v7-header>.brand{order:0}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions{
+  order:3;margin-left:auto!important;
+  display:flex!important;align-items:center!important;gap:10px!important;
+  position:static!important;transform:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .global-category-nav-host{order:2}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .icon-btn,
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .unified-settings-trigger{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  border-radius:50%!important;border:1px solid var(--ab-line)!important;
+  background:var(--ab-soft)!important;color:var(--ab-ink-2)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .icon-btn svg{width:20px!important;height:20px!important}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .icon-btn:hover{background:var(--ab-soft-2)!important;color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.btn{
+  height:44px!important;min-height:44px!important;padding:0 18px!important;
+  border-radius:999px!important;font:600 14px/1 var(--ab-font)!important;gap:8px!important;
+  display:inline-flex!important;align-items:center!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.btn.secondary{
+  background:var(--ab-soft)!important;color:var(--ab-ink)!important;border:1px solid var(--ab-line)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.btn.primary{
+  background:var(--ab-accent)!important;color:#fff!important;border:0!important;box-shadow:none!important;
+}
+/* Sign-out lives in the sidebar on wide screens (the button still exists and is used). */
+html.ab-ui.ab-has-sidebar body:not(.ab-off) #root .v7-header .header-actions>.icon-btn.header-tool{display:none!important}
+
+/* Settings dropdown */
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel{
+  background:var(--ab-card)!important;color:var(--ab-ink)!important;
+  border:1px solid var(--ab-line)!important;border-radius:18px!important;
+  box-shadow:var(--ab-shadow-pop)!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel>strong{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .system-shortcut-card,
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .theme-icon-trigger,
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .v8-privacy-trigger,
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .v8-mode-trigger{
+  background:var(--ab-soft)!important;color:var(--ab-ink-2)!important;
+  border:1px solid var(--ab-line)!important;border-radius:14px!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .system-shortcut-card:hover,
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .v8-mode-trigger.active,
+html.ab-ui body:not(.ab-off) #root .v7-header .unified-settings-panel .v8-privacy-trigger.active{
+  background:var(--ab-accent-soft)!important;color:var(--ab-accent)!important;border-color:transparent!important;
+}
+html.ab-ui body:not(.ab-off) #root .theme-panel{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:14px!important;box-shadow:var(--ab-shadow-pop)!important;
+}
+html.ab-ui body:not(.ab-off) #root .theme-panel button{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .theme-panel button:hover,
+html.ab-ui body:not(.ab-off) #root .theme-panel button.active{background:var(--ab-soft)!important}
+
+/* ---------- 5. Market ticker ------------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .market-ticker-host{
+  margin:0 0 var(--ab-gap)!important;
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:16px!important;
+  box-shadow:var(--ab-shadow)!important;overflow:hidden!important;
+}
+html.ab-ui body:not(.ab-off) #root .native-market-card,
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .native-market-card{
+  background:transparent!important;border:0!important;border-right:1px solid var(--ab-line)!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .native-market-card *{color:var(--ab-ink)}
+html.ab-ui body:not(.ab-off) #root .native-market-card small{color:var(--ab-muted)!important}
+
+/* ---------- 6. Cards (shared surface) ----------------------------------- */
+html.ab-ui body:not(.ab-off) #root .ab-card,
+html.ab-ui body:not(.ab-off) #root .command-net,
+html.ab-ui body:not(.ab-off) #root .accounting-currency-panel,
+html.ab-ui body:not(.ab-off) #root .workspace-records,
+html.ab-ui body:not(.ab-off) #root .records,
+html.ab-ui body:not(.ab-off) #root .compact-receivables,
+html.ab-ui body:not(.ab-off) #root .upcoming-panel,
+html.ab-ui body:not(.ab-off) #root .calendar-panel,
+html.ab-ui body:not(.ab-off) #root .planning-insights>article,
+html.ab-ui body:not(.ab-off) #root .planning-insights>.finance-score,
+html.ab-ui body:not(.ab-off) #root .v7-filterbar,
+html.ab-ui body:not(.ab-off) #root .pulse-cash-card,
+html.ab-ui body:not(.ab-off) #root .finance-operations,
+html.ab-ui body:not(.ab-off) #root .system-panel{
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;
+  box-shadow:var(--ab-shadow)!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-card::before,html.ab-ui body:not(.ab-off) #root .ab-card::after,
+html.ab-ui body:not(.ab-off) #root .command-net::before,html.ab-ui body:not(.ab-off) #root .command-net::after,
+html.ab-ui body:not(.ab-off) #root .workspace-records::before,html.ab-ui body:not(.ab-off) #root .workspace-records::after,
+html.ab-ui body:not(.ab-off) #root .compact-receivables::before,html.ab-ui body:not(.ab-off) #root .compact-receivables::after,
+html.ab-ui body:not(.ab-off) #root .accounting-currency-panel::before,html.ab-ui body:not(.ab-off) #root .accounting-currency-panel::after{display:none!important}
+
+/* Main column */
+html.ab-ui body:not(.ab-off) #root .main-dashboard,
+html.ab-ui body:not(.ab-off) #root .home-content-area,
+html.ab-ui body:not(.ab-off) #root .standalone-calendar-page,
+html.ab-ui body:not(.ab-off) #root .route-book-page,
+html.ab-ui body:not(.ab-off) #root .season-page{
+  padding:0!important;margin:0!important;max-width:none!important;width:auto!important;
+  background:transparent!important;
+}
+
+/* ---------- 7. Muhasebe: filter bar ------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .v7-filterbar{
+  display:flex!important;align-items:center!important;gap:14px!important;flex-wrap:wrap;
+  padding:12px!important;margin:0 0 var(--ab-gap)!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-filterbar .searchbox{
+  flex:1 1 320px!important;height:46px!important;min-height:46px!important;
+  display:flex!important;align-items:center!important;gap:10px!important;padding:0 14px!important;
+  background:var(--ab-soft)!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;
+  color:var(--ab-muted)!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-filterbar .searchbox:focus-within{border-color:color-mix(in srgb,var(--ab-accent) 55%,transparent)!important;background:var(--ab-card)!important}
+html.ab-ui body:not(.ab-off) #root .v7-filterbar .searchbox input{
+  height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;
+  color:var(--ab-ink)!important;font:400 14px var(--ab-font)!important;
+}
+html.ab-ui body:not(.ab-off) #root .v7-filterbar .filterbar-actions{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap}
+html.ab-ui body:not(.ab-off) #root .quick-filter-pills{
+  display:flex!important;gap:4px!important;padding:4px!important;
+  background:var(--ab-soft)!important;border:0!important;border-radius:12px!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .quick-filter-pills button{
+  height:36px!important;padding:0 14px!important;border:0!important;border-radius:9px!important;
+  background:transparent!important;color:var(--ab-muted)!important;box-shadow:none!important;
+  font:500 13px/1 var(--ab-font)!important;
+}
+html.ab-ui body:not(.ab-off) #root .quick-filter-pills button:hover{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .quick-filter-pills button.active{background:var(--ab-card)!important;color:var(--ab-accent)!important;font-weight:600!important;box-shadow:0 1px 3px rgba(16,24,40,.08)!important}
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .quick-filter-pills button.active{background:var(--ab-soft-2)!important}
+
+/* Buttons everywhere */
+html.ab-ui body:not(.ab-off) #root .btn.primary,
+html.ab-ui body .btn.primary{
+  background:var(--ab-accent)!important;background-image:none!important;color:#fff!important;
+  border:0!important;border-radius:12px!important;box-shadow:none!important;font-weight:600!important;
+}
+html.ab-ui body:not(.ab-off) #root .btn.primary:hover{filter:brightness(1.06)}
+html.ab-ui body:not(.ab-off) #root .btn.secondary{
+  background:var(--ab-soft)!important;background-image:none!important;color:var(--ab-ink)!important;
+  border:1px solid var(--ab-line)!important;border-radius:12px!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .quick-add-btn{height:44px!important;padding:0 18px!important}
+
+/* ---------- 8. Muhasebe: KPI cards -------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .ab-dashboard{
+  display:flex!important;flex-direction:column!important;gap:var(--ab-gap)!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+  grid-template-columns:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ab-gap)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi{
+  all:unset;box-sizing:border-box;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+  padding:16px 16px 14px;
+  background:var(--ab-card);border:1px solid var(--ab-line);border-radius:var(--ab-radius);
+  box-shadow:var(--ab-shadow);color:var(--ab-ink);
+  font-family:var(--ab-font);
+  transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-kpi:hover{border-color:color-mix(in srgb,var(--tone) 45%,var(--ab-line));box-shadow:0 8px 24px rgba(16,24,40,.06)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi:focus-visible{outline:2px solid var(--tone);outline-offset:2px}
+html.ab-ui body:not(.ab-off) #root .ab-kpi.ab-tone-income{--tone:var(--ab-blue);--tone-soft:var(--ab-blue-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi.ab-tone-cash{--tone:var(--ab-green);--tone-soft:var(--ab-green-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi.ab-tone-pending{--tone:var(--ab-orange);--tone-soft:var(--ab-orange-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi.ab-tone-expense{--tone:var(--ab-red);--tone-soft:var(--ab-red-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-icon{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:var(--tone-soft);color:var(--tone);
+}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.ab-ui body:not(.ab-off) #root .ab-badge{
+  display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;
+  background:var(--tone-soft);color:var(--tone);
+  font:500 12.5px/1 var(--ab-font);white-space:nowrap;
+}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-label{font:500 13px/1.2 var(--ab-font);color:var(--ab-muted);letter-spacing:.01em}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-value{
+  font:700 24px/1.15 var(--ab-font);letter-spacing:-.02em;color:var(--ab-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-foot{display:flex;align-items:center;gap:10px;margin-top:4px}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-bar{flex:1;height:5px;border-radius:99px;background:var(--ab-soft-2);overflow:hidden}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-bar i{display:block;height:100%;border-radius:inherit;background:var(--tone);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-foot em{font:500 12px/1 var(--ab-font);font-style:normal;color:var(--ab-muted);white-space:nowrap}
+
+/* ---------- 9. Muhasebe: cashflow chart + net income -------------------- */
+html.ab-ui body:not(.ab-off) #root .ab-hero-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:var(--ab-gap)}
+html.ab-ui body:not(.ab-off) #root .accounting-overview-row,
+html.ab-ui body:not(.ab-off) #root .accounting-primary-summary{display:block!important;width:auto!important;max-width:none!important;grid-template-columns:none!important}
+html.ab-ui body:not(.ab-off) #root .ab-card{padding:16px 18px 12px;min-width:0}
+html.ab-ui body:not(.ab-off) #root .ab-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+html.ab-ui body:not(.ab-off) #root .ab-card-label{display:block;font:500 13px/1.2 var(--ab-font);color:var(--ab-muted);letter-spacing:.01em}
+html.ab-ui body:not(.ab-off) #root .ab-card-value{display:block;margin-top:6px;font:700 24px/1.1 var(--ab-font);letter-spacing:-.02em;color:var(--ab-ink);font-variant-numeric:tabular-nums}
+html.ab-ui body:not(.ab-off) #root .ab-card-sub{display:block;margin-top:4px;font:400 12px/1.3 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-legend{display:flex;gap:16px;align-items:center;padding-top:2px}
+html.ab-ui body:not(.ab-off) #root .ab-legend span{display:inline-flex;align-items:center;gap:7px;font:500 13.5px/1 var(--ab-font);color:var(--ab-ink-2)}
+html.ab-ui body:not(.ab-off) #root .ab-legend span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ab-blue)}
+html.ab-ui body:not(.ab-off) #root .ab-legend .ab-legend-expense::before{background:var(--ab-orange)}
+html.ab-ui body:not(.ab-off) #root .ab-chart-wrap{position:relative;width:100%;min-height:200px}
+html.ab-ui body:not(.ab-off) #root .ab-chart{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair}
+html.ab-ui body:not(.ab-off) #root .ab-chart-grid line,
+html.ab-ui body:not(.ab-off) #root .ab-chart-vgrid{stroke:var(--ab-line);stroke-width:1}
+html.ab-ui body:not(.ab-off) #root .ab-chart-vgrid{stroke-dasharray:0;opacity:.6}
+html.ab-ui body:not(.ab-off) #root .ab-chart-axis{fill:var(--ab-muted);font:500 11px var(--ab-font)}
+html.ab-ui body:not(.ab-off) #root .ab-line-income{fill:none;stroke:var(--ab-blue);stroke-width:2.2}
+html.ab-ui body:not(.ab-off) #root .ab-line-expense{fill:none;stroke:var(--ab-orange);stroke-width:2.2}
+html.ab-ui body:not(.ab-off) #root .ab-chart-focus line{stroke:var(--ab-muted);stroke-width:1;stroke-dasharray:3 4;opacity:.6}
+html.ab-ui body:not(.ab-off) #root .ab-dot-income{fill:var(--ab-blue);stroke:var(--ab-card);stroke-width:3}
+html.ab-ui body:not(.ab-off) #root .ab-dot-expense{fill:var(--ab-orange);stroke:var(--ab-card);stroke-width:2.5}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip{
+  position:absolute;top:0;transform:translateX(-50%);pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;
+  background:var(--ab-ink);color:var(--ab-card);white-space:nowrap;
+  font:500 12px/1 var(--ab-font);box-shadow:0 8px 20px rgba(16,24,40,.18);
+}
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .ab-chart-tip{background:#2a2a2f;color:#f4f4f5}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip b{font-weight:600;text-transform:capitalize}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip span{display:inline-flex;align-items:center;gap:5px}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ab-blue)}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip .ab-tip-expense::before{background:var(--ab-orange)}
+html.ab-ui body:not(.ab-off) #root .ab-empty{margin:0;padding:60px 0;text-align:center;color:var(--ab-muted);font:500 13px var(--ab-font)}
+html.ab-ui[data-balances="hidden"] body:not(.ab-off) #root .ab-chart-axis-y{visibility:hidden}
+
+/* Season net income card */
+html.ab-ui body:not(.ab-off) #root .ab-dashboard .command-net{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;
+  gap:10px!important;padding:16px 18px!important;min-height:0!important;height:auto!important;
+  color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-head{
+  width:100%;display:flex!important;align-items:center!important;justify-content:space-between!important;
+}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-head>span{font:500 13px/1.2 var(--ab-font)!important;color:var(--ab-muted)!important;letter-spacing:.01em!important;text-transform:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-tour-counter{color:var(--ab-ink)!important;background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;box-shadow:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-tour-counter strong{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-tour-counter small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-tour-track,
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-track{stroke:var(--ab-soft-2)!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-tour-fill,
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-fill{stroke:var(--ab-accent)!important;filter:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial,
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial::before,
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial::after{background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial svg{filter:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-track{stroke-width:9!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-fill{stroke-width:9!important;stroke-linecap:round!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial>span{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial strong{color:var(--ab-ink)!important;font-family:var(--ab-font)!important;letter-spacing:-.02em!important}
+html.ab-ui body:not(.ab-off) #root .command-net .season-net-dial small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .command-net>p{color:var(--ab-muted)!important;font:400 12px var(--ab-font)!important;margin:0!important}
+
+/* Home cash + FX operations row */
+html.ab-ui body:not(.ab-off) #root .ab-actions-row{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ab-gap)!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>*{
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;box-shadow:var(--ab-shadow)!important;
+  color:var(--ab-ink)!important;min-height:76px!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+  height:auto!important;min-height:0!important;display:block!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools>button,
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.pulse-cash-card{
+  box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:76px!important;
+  display:flex!important;align-items:center!important;gap:14px!important;
+  padding:14px 18px!important;margin:0!important;
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;box-shadow:var(--ab-shadow)!important;
+  color:var(--ab-ink)!important;transform:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools>button:hover{border-color:color-mix(in srgb,var(--ab-accent) 45%,var(--ab-line))!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools>button>i,
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .exchange-action-ring{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:12px!important;
+  background:var(--ab-blue-soft)!important;color:var(--ab-blue)!important;border:0!important;box-shadow:none!important;
+  font-style:normal!important;font-size:18px!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools>button b{font:600 15px/1.2 var(--ab-font)!important;color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .exchange-symbols{margin-left:auto!important;display:flex!important;gap:6px!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .exchange-symbols i{
+  width:30px!important;height:30px!important;display:grid!important;place-items:center!important;border-radius:50%!important;
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink-2)!important;font:600 13px/1 var(--ab-font)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row>.finance-tools>button em{font-style:normal!important;color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .pulse-action-copy b{font:600 14px/1.3 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .pulse-action-copy small{font:600 12px/1 var(--ab-font)!important;letter-spacing:.04em!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .pulse-cash-card>button{
+  margin-left:auto!important;position:static!important;
+  width:36px!important;height:36px!important;border-radius:10px!important;display:grid!important;place-items:center!important;
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink-2)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row .pulse-action-ring{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;display:grid!important;place-items:center!important;
+  background:var(--ab-green-soft)!important;color:var(--ab-green)!important;border:0!important;box-shadow:none!important;border-radius:12px!important;
+}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .ab-actions-row b{color:var(--ab-ink)!important}
+
+/* ---------- 10. Muhasebe: commission / tip donuts ----------------------- */
+html.ab-ui body:not(.ab-off) #root .accounting-currency-pair{margin:var(--ab-gap) 0 0!important}
+html.ab-ui body:not(.ab-off) #root .accounting-currency-panel{padding:6px 18px!important}
+html.ab-ui body:not(.ab-off) #root .combined-currency-row{background:transparent!important;border-color:var(--ab-line)!important}
+html.ab-ui body:not(.ab-off) #root .combined-currency-row>span{color:var(--ab-ink)!important;font:600 14px var(--ab-font)!important}
+
+/* ---------- 11. Layout of the accounting workspace ---------------------- */
+/* Records on the left; receivables, plans and calendar on the right;
+   the planning cards form one full-width row underneath. */
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(330px,380px)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+  gap:var(--ab-gap)!important;margin-top:var(--ab-gap)!important;
+}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout>.v7-left{grid-column:1!important;grid-row:1 / 3!important;display:block!important;min-width:0!important;width:auto!important}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout>.v7-right{display:contents!important}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .compact-finance-side{
+  grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:column!important;gap:var(--ab-gap)!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;min-width:0!important;
+}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .calendar-panel{grid-column:2!important;grid-row:2!important;margin:0!important;min-width:0!important}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights{
+  grid-column:1 / -1!important;grid-row:3!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:var(--ab-gap)!important;
+  margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights>*{margin:0!important;min-width:0!important;height:100%!important;box-sizing:border-box!important}
+html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .legacy-receivables-panel{display:none!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records{margin-top:0!important}
+@media (max-width:1180px){
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout{grid-template-columns:minmax(0,1fr)!important}
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout>.v7-left,
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .compact-finance-side,
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .calendar-panel,
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights{grid-column:1!important;grid-row:auto!important}
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:560px){
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights{grid-template-columns:1fr!important}
+}
+html.ab-ui body:not(.ab-off) #root .accounting-overview-row,
+html.ab-ui body:not(.ab-off) #root .accounting-primary-summary{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+
+/* ---------- 12. Records table ------------------------------------------ */
+html.ab-ui body:not(.ab-off) #root .workspace-records{padding:18px!important;overflow:hidden}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-head,
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .workspace-records .records-head{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 14px!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-head{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;overflow:visible!important;
+}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-head .eyebrow{display:none!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-tools{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;overflow:visible!important;
+  width:auto!important;max-width:100%!important;
+}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-tools>*{height:40px!important;min-height:40px!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-tools .btn{padding:0 14px!important;font:500 13px/1 var(--ab-font)!important;display:inline-flex!important;align-items:center!important;gap:6px!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .table-scroll{border:0!important;background:transparent!important;box-shadow:none!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-table{min-width:0!important;width:100%!important}
+html.ab-ui body:not(.ab-off) #root .records-title-line h2{font:700 20px/1.2 var(--ab-font)!important;letter-spacing:-.01em!important;color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .records-tools .filter,
+html.ab-ui body:not(.ab-off) #root .records-tools .entry-date-filter{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:12px!important;box-shadow:none!important;color:var(--ab-muted)!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-tools select,
+html.ab-ui body:not(.ab-off) #root .records-tools input{background:transparent!important;color:var(--ab-ink)!important;border:0!important;box-shadow:none!important}
+html.ab-ui body:not(.ab-off) #root .records-table thead th{
+  background:var(--ab-soft)!important;color:var(--ab-ink-2)!important;border:0!important;
+  font:600 13px/1.2 var(--ab-font)!important;letter-spacing:.01em!important;text-transform:none!important;
+  padding:14px 12px!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table thead th:first-child{border-radius:12px 0 0 12px!important}
+html.ab-ui body:not(.ab-off) #root .records-table thead th:last-child{border-radius:0 12px 12px 0!important}
+html.ab-ui body:not(.ab-off) #root .records-table tbody td{
+  background:transparent!important;border-color:var(--ab-line)!important;color:var(--ab-ink)!important;
+  padding:14px 12px!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table tbody tr:hover td,
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .workspace-records table tbody tr:hover{background:var(--ab-soft)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .record-source span,
+html.ab-ui body:not(.ab-off) #root .records-table .record-source small,
+html.ab-ui body:not(.ab-off) #root .records-table .record-amount small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .type{
+  border-radius:999px!important;padding:5px 10px!important;font:500 12px/1 var(--ab-font)!important;border:0!important;
+  background:var(--ab-blue-soft)!important;color:var(--ab-blue)!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table .type-1{background:var(--ab-orange-soft)!important;color:var(--ab-orange)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .type-2{background:var(--ab-green-soft)!important;color:var(--ab-green)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .type-3{background:color-mix(in srgb,#8b5cf6 13%,var(--ab-card))!important;color:#8b5cf6!important}
+html.ab-ui body:not(.ab-off) #root .records-table .status{
+  border-radius:999px!important;padding:6px 11px!important;font:500 12px/1 var(--ab-font)!important;border:0!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table .status.done{background:var(--ab-green-soft)!important;color:var(--ab-green)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .status.open{background:var(--ab-orange-soft)!important;color:var(--ab-orange)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .status.refunded{background:var(--ab-gray-soft)!important;color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .records-table .row-actions button{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:10px!important;color:var(--ab-ink-2)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table .row-actions .delete:hover{background:var(--ab-red-soft)!important;color:var(--ab-red)!important;border-color:transparent!important}
+html.ab-ui body:not(.ab-off) #root .records-table tr.record-overdue td:first-child{box-shadow:inset 3px 0 0 var(--ab-red)!important}
+html.ab-ui body:not(.ab-off) #root .records-pagination{border-color:var(--ab-line)!important;color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .records-pagination .page-buttons button{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:10px!important;color:var(--ab-ink-2)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-pagination .page-buttons button.active{background:var(--ab-accent)!important;border-color:transparent!important;color:#fff!important}
+
+/* ---------- 13. Right column: receivables (alert style), upcoming ------- */
+html.ab-ui body:not(.ab-off) #root .compact-receivables,
+html.ab-ui body:not(.ab-off) #root .upcoming-panel{padding:16px!important}
+html.ab-ui body:not(.ab-off) #root .compact-receivables .panel-title .eyebrow,
+html.ab-ui body:not(.ab-off) #root .upcoming-panel .eyebrow{color:var(--ab-muted)!important;font:600 12px/1 var(--ab-font)!important;letter-spacing:.06em!important}
+html.ab-ui body:not(.ab-off) #root .compact-receivables .panel-title h2{font:700 22px/1.2 var(--ab-font)!important;color:var(--ab-ink)!important;letter-spacing:-.02em!important}
+html.ab-ui body:not(.ab-off) #root .compact-receivables .panel-title>span{
+  background:var(--ab-orange-soft)!important;color:var(--ab-orange)!important;border-radius:999px!important;padding:5px 10px!important;font:500 12px/1 var(--ab-font)!important;
+}
+html.ab-ui body:not(.ab-off) #root .compact-receivable-list article,
+html.ab-ui body:not(.ab-off) #root .upcoming-list>*{
+  background:var(--ab-soft)!important;background-image:none!important;
+  border:0!important;border-radius:12px!important;box-shadow:none!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .compact-receivable-list article small,
+html.ab-ui body:not(.ab-off) #root .upcoming-list small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .compact-receivable-list article button{
+  background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+  color:var(--ab-accent)!important;font:600 12.5px var(--ab-font)!important;text-decoration:underline;text-underline-offset:3px;
+}
+html.ab-ui body:not(.ab-off) #root .compact-receivable-list article b{color:var(--ab-ink)!important}
+
+/* ---------- 14. Modals & toasts ----------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .modal,
+html.ab-ui body:not(.ab-off) #root .pulse-detail,
+html.ab-ui body:not(.ab-off) #root .header-tool-panel,
+html.ab-ui body:not(.ab-off) #root .v8-score-detail{
+  background:var(--ab-card)!important;background-image:none!important;color:var(--ab-ink)!important;
+  border:1px solid var(--ab-line)!important;border-radius:22px!important;box-shadow:var(--ab-shadow-pop)!important;
+}
+html.ab-ui body:not(.ab-off) #root .pulse-detail-list article,
+html.ab-ui body:not(.ab-off) #root .header-tool-panel-list article{background:var(--ab-soft)!important;border:0!important;border-radius:12px!important;color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .form-grid input,
+html.ab-ui body:not(.ab-off) #root .form-grid select,
+html.ab-ui body:not(.ab-off) #root .form-grid textarea,
+html.ab-ui body:not(.ab-off) #root .modal input,
+html.ab-ui body:not(.ab-off) #root .modal select,
+html.ab-ui body:not(.ab-off) #root .modal textarea{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:12px!important;color:var(--ab-ink)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .form-grid input:focus,
+html.ab-ui body:not(.ab-off) #root .modal input:focus,
+html.ab-ui body:not(.ab-off) #root .modal select:focus,
+html.ab-ui body:not(.ab-off) #root .modal textarea:focus{border-color:var(--ab-accent)!important;background:var(--ab-card)!important;outline:0!important}
+
+/* ---------- 15. Auth screens -------------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .auth-shell{background:var(--ab-bg)!important;background-image:none!important}
+html.ab-ui body:not(.ab-off) #root .auth-card{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:24px!important;box-shadow:var(--ab-shadow-pop)!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .auth-card input{background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:12px!important;color:var(--ab-ink)!important}
+
+/* ---------- 16. Responsive --------------------------------------------- */
+@media (max-width:1280px){
+  html.ab-ui body:not(.ab-off) #root .ab-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  html.ab-ui body:not(.ab-off) #root .ab-hero-grid{grid-template-columns:1fr}
+  html.ab-ui body:not(.ab-off) #root .ab-actions-row{grid-template-columns:1fr!important}
+  html.ab-ui body:not(.ab-off) #root .v7-header .ab-page-title{display:none}
+  html.ab-ui body:not(.ab-off) #root .v7-header{padding:12px!important;border-radius:18px!important}
+}
+@media (max-width:560px){
+  html.ab-ui body:not(.ab-off) #root .ab-kpi-grid{gap:12px}
+  html.ab-ui body:not(.ab-off) #root .ab-kpi{padding:13px 13px 12px}
+  html.ab-ui body:not(.ab-off) #root .ab-kpi-value{font-size:19px}
+  html.ab-ui body:not(.ab-off) #root .ab-badge{height:22px;padding:0 8px;font-size:11px}
+  html.ab-ui body:not(.ab-off) #root .ab-kpi-icon{width:32px;height:32px}
+  html.ab-ui body:not(.ab-off) #root .ab-legend{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html.ab-ui body:not(.ab-off) #root .ab-kpi,html.ab-ui body:not(.ab-off) #root .ab-kpi-bar i{transition:none}
+}
+
+/* ---------- 17. Records head: title row + tools row --------------------- */
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-head>div:first-child{flex:1 1 100%!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-tools{flex:1 1 100%!important;justify-content:flex-start!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-tools>.btn.primary{margin-left:auto!important}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-collapse,
+html.ab-ui body:not(.ab-off) #root .workspace-records .mobile-new-record{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink-2)!important;box-shadow:none!important;border-radius:10px!important;
+}
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-title-line::before,
+html.ab-ui body:not(.ab-off) #root .workspace-records .records-head>div:first-child::before{display:none!important}
+
+/* ---------- 18. Calendar card (Muhasebe + Takvim) ----------------------- */
+html.ab-ui body:not(.ab-off) #root .calendar-modern{padding:16px!important;overflow:hidden!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .modern-calendar-head{
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+  color:var(--ab-ink)!important;padding:0 0 12px!important;margin:0!important;border-radius:0!important;
+}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head::before,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head::after{display:none!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head *{color:var(--ab-ink)!important;text-shadow:none!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head .eyebrow,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head span{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head h2,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head h3{font:700 18px/1.2 var(--ab-font)!important;letter-spacing:-.01em!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-head p{color:var(--ab-muted)!important;font:400 12.5px/1.4 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-add-button{
+  background:var(--ab-accent)!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-add-button *{color:#fff!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar{
+  background:var(--ab-soft)!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;
+  color:var(--ab-ink)!important;padding:8px!important;margin:0 0 12px!important;
+}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar *{color:var(--ab-ink)}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-nav>button,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar button{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink-2)!important;box-shadow:none!important;border-radius:10px!important;
+}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-wrap{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-weekdays span,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-weekdays>*{color:var(--ab-muted)!important;font:600 11px var(--ab-font)!important;letter-spacing:.04em!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-day{
+  background:var(--ab-card)!important;border-color:var(--ab-line)!important;color:var(--ab-ink)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-day.muted{background:var(--ab-soft)!important;color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-day:hover{background:var(--ab-soft)!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-day-details{
+  background:var(--ab-soft)!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .records-table tbody tr,
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .records-table tbody tr{background:transparent!important}
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .records-table tbody tr:hover td{background:var(--ab-soft)!important}
+
+/* ---------- 19. Fine fixes --------------------------------------------- */
+html.ab-ui body .ab-sidebar .ab-nav a.active,
+html.ab-ui body .ab-sidebar .ab-nav a:focus{box-shadow:none!important;outline:none!important;border:0!important}
+html.ab-ui body .ab-sidebar .ab-nav a:focus-visible{outline:2px solid var(--ab-accent)!important;outline-offset:2px!important}
+html.ab-ui body:not(.ab-off) #root .native-market-card strong,
+html.ab-ui body:not(.ab-off) #root .native-market-card b{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .native-market-card small{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .native-market-card .up{color:var(--ab-green)!important}
+html.ab-ui body:not(.ab-off) #root .native-market-card .down{color:var(--ab-red)!important}
+
+/* ---------- 20. Varlıklar (assets) ------------------------------------- */
+html.ab-ui body:not(.ab-off) #root .assets-fund-page{margin:0!important;padding:0!important;background:transparent!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-shell{
+  max-width:none!important;padding:0!important;margin:0!important;min-height:0!important;background:transparent!important;
+  display:flex!important;flex-direction:column!important;gap:var(--ab-gap)!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-page-top,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side{
+  background:var(--ab-card)!important;background-image:none!important;
+  border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;box-shadow:var(--ab-shadow)!important;
+  color:var(--ab-ink)!important;margin:0!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-page-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;padding:16px 18px!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-page-top::before,
+html.ab-ui body:not(.ab-off) #root .assets-page-top::after,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side::before,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side::after,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi::before,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi::after,
+html.ab-ui body:not(.ab-off) #root .assets-general-total::before,
+html.ab-ui body:not(.ab-off) #root .assets-general-total::after{display:none!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total{
+  flex:1 1 auto!important;max-width:none!important;
+  display:grid!important;grid-template-columns:auto 1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:28px!important;row-gap:4px!important;
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ab-ink)!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-general-total .eyebrow{grid-column:1;grid-row:1;color:var(--ab-muted)!important;font:500 13px/1.2 var(--ab-font)!important;letter-spacing:.01em!important;text-transform:none!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total>strong{grid-column:1;grid-row:2;color:var(--ab-ink)!important;font:700 28px/1.1 var(--ab-font)!important;letter-spacing:-.02em!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total>strong *{color:inherit!important;font:inherit!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total>small{grid-column:3;grid-row:1 / 3;text-align:right;color:var(--ab-muted)!important;font:500 12.5px/1.4 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total>small b{display:block;color:var(--ab-green)!important;font:700 18px/1.3 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters{grid-column:2;grid-row:1 / 3;display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;width:auto!important;max-width:520px}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters>div{
+  background:var(--ab-soft)!important;border:0!important;border-radius:12px!important;padding:10px 12px!important;height:auto!important;
+  display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:10px!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters span,
+html.ab-ui body:not(.ab-off) #root .assets-total-meters strong{color:var(--ab-ink-2)!important;font:600 12.5px/1 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters i{height:6px!important;border-radius:99px!important;background:var(--ab-soft-2)!important;overflow:hidden!important}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters i::after,
+html.ab-ui body:not(.ab-off) #root .assets-total-meters i>*{background:var(--ab-accent)!important}
+html.ab-ui body:not(.ab-off) #root .assets-report-button{
+  flex:0 0 auto!important;height:44px!important;padding:0 18px!important;border-radius:999px!important;
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink)!important;box-shadow:none!important;font:600 14px/1 var(--ab-font)!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-split{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--ab-gap)!important;margin:0!important;padding:0!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side{padding:18px!important;display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side-head{padding:0!important;margin:0!important;background:transparent!important;border:0!important;align-items:flex-start!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side-head .eyebrow{color:var(--ab-muted)!important;font:600 11.5px/1 var(--ab-font)!important;letter-spacing:.06em!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side-head h2{color:var(--ab-ink)!important;font:700 20px/1.25 var(--ab-font)!important;letter-spacing:-.01em!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side-head p{color:var(--ab-muted)!important;font:400 13px/1.45 var(--ab-font)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .tefas-status{
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:999px!important;color:var(--ab-ink-2)!important;box-shadow:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .tefas-status *{color:inherit!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-edit-trigger,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-refresh{
+  background:var(--ab-accent-soft)!important;color:var(--ab-accent)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font:600 13px/1 var(--ab-font)!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-warning{
+  background:var(--ab-orange-soft)!important;border:0!important;border-radius:12px!important;color:var(--ab-ink-2)!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-warning strong{color:var(--ab-orange)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi{
+  background:var(--ab-soft)!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;
+  padding:13px 14px!important;min-height:0!important;color:var(--ab-ink)!important;transform:none!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi>span{color:var(--ab-muted)!important;font:500 12.5px/1.2 var(--ab-font)!important;text-transform:none!important;letter-spacing:0!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi>strong{
+  color:var(--ab-ink)!important;font:700 18px/1.25 var(--ab-font)!important;letter-spacing:-.015em!important;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-variant-numeric:tabular-nums;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi>strong *{color:inherit!important;font:inherit!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi>small{color:var(--ab-muted)!important;font:400 11.5px/1.3 var(--ab-font)!important;white-space:normal!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi.total{background:var(--ab-accent-soft)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi.total>strong{color:var(--ab-accent)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi.positive>strong{color:var(--ab-green)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpi.negative>strong{color:var(--ab-red)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-chart-card,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .deposit-live-card,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .asset-side>article{
+  background:var(--ab-soft)!important;background-image:none!important;border:0!important;border-radius:14px!important;box-shadow:none!important;color:var(--ab-ink)!important;margin:0!important;
+}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-chart-card *,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card *{border-color:var(--ab-line)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-chart-card strong,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card h3,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card dd{color:var(--ab-ink)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-chart-card span,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-chart-card small,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card dt,
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-card .eyebrow{color:var(--ab-muted)!important}
+html.ab-ui body:not(.ab-off) #root .assets-fund-page .compact-details-grid>div{background:var(--ab-card)!important;border:0!important;border-radius:10px!important}
+@media (max-width:1180px){
+  html.ab-ui body:not(.ab-off) #root .assets-split{grid-template-columns:1fr!important}
+  html.ab-ui body:not(.ab-off) #root .assets-general-total{grid-template-columns:1fr!important;grid-template-rows:none!important}
+  html.ab-ui body:not(.ab-off) #root .assets-general-total>*{grid-column:1!important;grid-row:auto!important;text-align:left!important}
+}
+@media (max-width:560px){
+  html.ab-ui body:not(.ab-off) #root .assets-fund-page .fund-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.ab-ui body:not(.ab-off) #root .assets-page-top{flex-direction:column!important;align-items:stretch!important}
+}
+html.ab-ui body:not(.ab-off) #root .assets-general-total{overflow:visible!important;width:auto!important;min-width:0!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total>small{white-space:nowrap!important;width:auto!important;max-width:none!important;overflow:visible!important}
+html.ab-ui body:not(.ab-off) #root .assets-total-meters{min-width:0!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar strong,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar .calendar-nav strong,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .modern-calendar-nav strong{color:var(--ab-ink)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar-meta span,
+html.ab-ui body:not(.ab-off) #root .calendar-modern .calendar-toolbar-meta small{color:var(--ab-muted)!important}
+
+/* ---------- 21. Neutralise the legacy global `header{}` rule ----------- */
+/* styles.css styles every <header> as a sticky 76px page bar. Inner headers
+   (cards, modals, route detail) must not inherit that. Same specificity as the
+   legacy rule (type only) so component classes still win. */
+header:where(:not(.v7-header)){height:auto;min-height:0;position:static;top:auto;z-index:auto;padding:0;background:transparent;border-bottom:0}
+
+/* ---------- 22. Rota Defteri / Arşiv ----------------------------------- */
+html.ab-ui body:not(.ab-off) #root .route-book-page .route-detail-head{position:static!important;height:auto!important;padding:0 0 16px!important}
+html.ab-ui body:not(.ab-off) #root .season-hero,
+html.ab-ui body:not(.ab-off) #root .route-hero{
+  background:var(--ab-card)!important;background-image:none!important;border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;box-shadow:var(--ab-shadow)!important;
+  padding:18px 20px!important;min-height:0!important;overflow:hidden!important;
+}
+html.ab-ui body:not(.ab-off) #root .season-hero::before,html.ab-ui body:not(.ab-off) #root .season-hero::after,
+html.ab-ui body:not(.ab-off) #root .route-hero::before,
+html.ab-ui body:not(.ab-off) #root .route-hero::after{display:none!important}
+html.ab-ui body:not(.ab-off) #root .season-hero h1,html.ab-ui body:not(.ab-off) #root .season-hero h2,
+html.ab-ui body:not(.ab-off) #root .route-hero h1,
+html.ab-ui body:not(.ab-off) #root .route-hero h2{font:700 22px/1.2 var(--ab-font)!important;letter-spacing:-.02em!important;color:var(--ab-ink)!important;margin:4px 0!important}
+html.ab-ui body:not(.ab-off) #root .season-hero p,
+html.ab-ui body:not(.ab-off) #root .route-hero p{color:var(--ab-muted)!important;font:400 13.5px/1.45 var(--ab-font)!important;margin:0!important}
+html.ab-ui body:not(.ab-off) #root .route-summary article,
+html.ab-ui body:not(.ab-off) #root .route-workspace>*{border-color:var(--ab-line)!important;box-shadow:var(--ab-shadow)!important;border-radius:var(--ab-radius)!important}
+
+/* ---------- 23. Gutters when there is no sidebar (tablet / phone) ------ */
+@media (max-width:1099px){
+  html.ab-ui:not(.ab-has-sidebar) body:not(.ab-off) #root{padding:12px 14px 24px!important;max-width:none!important}
+  html.ab-ui:not(.ab-has-sidebar) body:not(.ab-off) #root .v7-header{margin-left:0!important;margin-right:0!important;width:auto!important}
+}
+@media (max-width:560px){
+  html.ab-ui:not(.ab-has-sidebar) body:not(.ab-off) #root{padding:10px 10px 24px!important}
+  html.ab-ui{--ab-gap:12px}
+  html.ab-ui[data-theme]{--ab-gap:12px}
+}
+
+/* ---------- 24. Stacking: dialogs always above sidebar + top bar ------- */
+html.ab-ui body .ab-sidebar{z-index:40}
+html.ab-ui body:not(.ab-off) #root .v7-header{z-index:40!important}
+html.ab-ui body:not(.ab-off) #root .modal-backdrop,
+html.ab-ui body:not(.ab-off) #root .v8-modal-backdrop,
+html.ab-ui body:not(.ab-off) #root .pulse-detail-backdrop,
+html.ab-ui body:not(.ab-off) #root .header-tool-panel-backdrop{z-index:1000!important}

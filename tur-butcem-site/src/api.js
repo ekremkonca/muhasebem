@@ -24,7 +24,15 @@ async function parseResponse(response) {
   return data;
 }
 
-const API_ORIGIN = "https://rehberlikmuhasebe.pages.dev";
+// Yerel geliştirme (wrangler pages dev) ve Cloudflare dal önizlemeleri
+// (örn. yeni-tasarim.rehberlikmuhasebe.pages.dev) API'yi kendi origin'inden
+// kullanır; aksi halde oturum çerezi gönderilemez. Canlı site ve Android
+// uygulaması her zaman üretim API'sini kullanır.
+const SAME_ORIGIN_API =
+  typeof location !== "undefined" &&
+  (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ||
+    location.hostname.endsWith(".rehberlikmuhasebe.pages.dev"));
+const API_ORIGIN = SAME_ORIGIN_API ? "" : "https://rehberlikmuhasebe.pages.dev";
 const request = (url, options = {}) =>
   fetch(`${API_ORIGIN}${url}`, {
     credentials: "same-origin",

@@ -10,6 +10,7 @@ import FinanceScore from './FinanceScore.jsx';
 import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
+import CashflowChart from './CashflowChart.jsx';
 import {
   createBackup,
   deleteBackup,
@@ -1087,8 +1088,58 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
     { label: "Masraflar", value: unpaidExpenseValue, tone: "expense", items: unpaidExpenseItems },
   ];
   const max = Math.max(1, ...values.map((item) => Math.abs(item.value)));
+  const cashflowMonths = useMemo(() => {
+    const byMonth = new Map();
+    rows.forEach((r) => {
+      const key = String(r.date || "").slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(key) || r.status !== "Ödendi") return;
+      const entry = byMonth.get(key) || { income: 0, expense: 0 };
+      if (isIncome(r)) entry.income += convert(r);
+      else if (isExpense(r)) entry.expense += convert(r);
+      byMonth.set(key, entry);
+    });
+    const keys = [...byMonth.keys()].sort();
+    if (!keys.length) return [];
+    // Fill the gaps between the first and last month so the curve is honest.
+    const [fy, fm] = keys[0].split("-").map(Number);
+    const [ly, lm] = keys[keys.length - 1].split("-").map(Number);
+    const all = [];
+    for (let y = fy, m = fm; y < ly || (y === ly && m <= lm); m === 12 ? (y++, m = 1) : m++)
+      all.push(`${y}-${String(m).padStart(2, "0")}`);
+    return all.slice(-12).map((key) => {
+      const [y, m] = key.split("-").map(Number);
+      const label = new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "short" });
+      return { key, label, ...(byMonth.get(key) || { income: 0, expense: 0 }) };
+    });
+  }, [rows, convert]);
+  const KPI_META = {
+    income: { badge: "Tahsil edildi", icon: <><circle cx="12" cy="12" r="9"/><path d="M9.5 6.5v11M7.7 10.2l6.7-2M7.7 13.1l6.7-2M9.5 17.5c3.9 0 6.4-1.9 6.8-5.1"/></> },
+    cash: { badge: "Güncel kur", icon: <><path d="M3 10h18M5 10V20h14V10M3 10l9-6 9 6"/><path d="M9 14v3m3-3v3m3-3v3"/></> },
+    pending: { badge: "Bekliyor", icon: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> },
+    expense: { badge: "İade alınacak", icon: <><path d="M4 7h16v12H4z"/><path d="M4 7l2-3h12l2 3M9 12h6"/></> },
+  };
   return (
-    <section className="command-dashboard" aria-label="Sezon özeti">
+    <section className="command-dashboard ab-dashboard" aria-label="Sezon özeti">
+      <div className="ab-kpi-grid" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
+        {values.map((item) => {
+          const meta = KPI_META[item.tone];
+          const share = Math.round((Math.abs(item.value) / max) * 100);
+          return <button type="button" onClick={()=>setDetail(item)} key={item.label} className={`ab-kpi ab-tone-${item.tone}`} aria-label={`${item.label}: ${money(item.value, currency)}. Detayları aç`}>
+            <span className="ab-kpi-top">
+              <span className="ab-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{meta.icon}</svg></span>
+              <span className="ab-badge">{meta.badge}</span>
+            </span>
+            <small className="ab-kpi-label">{item.label}</small>
+            <strong className="ab-kpi-value">{money(item.value, currency)}</strong>
+            <span className="ab-kpi-foot">
+              <span className="ab-kpi-bar" aria-hidden="true"><i style={{ width: `${Math.max(item.value ? 4 : 0, share)}%` }} /></span>
+              <em>{item.items.length} kayıt</em>
+            </span>
+          </button>;
+        })}
+      </div>
+      <div className="ab-hero-grid">
+      <CashflowChart months={cashflowMonths} currency={currency} money={money} />
       <article className="command-net">
         <header className="season-net-head">
           <span>SEZON NET GELİR</span>
@@ -1106,15 +1157,8 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
         </button>
         <p>Daireye dokunarak yeniden oynat</p>
       </article>
-      <article className="command-chart">
-        <header className="command-pulse-head"><h3>Gelir dağılımı</h3></header>
-        <div className="command-flow-list" role="img" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
-          {values.map((item) => <button type="button" onClick={()=>setDetail(item)} key={item.label} className={`command-flow-row flow-${item.tone}`}>
-            <span className="command-flow-ring" style={{ "--pulse-value": `${Math.max(item.value ? 5 : 0, (Math.abs(item.value) / max) * 100)}%` }}><i>{Math.round((Math.abs(item.value) / max) * 100)}%</i></span>
-            <span className="command-flow-copy"><small>{item.label}</small><b>{money(item.value, currency)}</b></span>
-          </button>)}
-        </div>
-        <div className="command-pulse-actions">
+      </div>
+        <div className="command-pulse-actions ab-actions-row">
           <article className="pulse-cash-card home-cash-kasa-card">
             <span className="pulse-action-ring" aria-hidden="true">₺</span>
             <span className="pulse-action-copy"><small>EV KASA</small><b>{homeCash.map((item)=>money(item.amount,item.code)).join(' · ')}</b></span>
@@ -1122,7 +1166,6 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           </article>
           <FinanceOperations rates={rates} movements={cashMovements} onMovementsChange={onCashMovementsChange}/>
         </div>
-      </article>
       {detail&&<div className="pulse-detail-backdrop" role="dialog" aria-modal="true" onMouseDown={e=>e.target===e.currentTarget&&setDetail(null)}><section className="pulse-detail"><header><div><span>FİNANS PULSU</span><h3>{detail.label}</h3><b>{money(detail.value,currency)}</b></div><button onClick={()=>setDetail(null)}>×</button></header><div className="pulse-detail-list">{[...detail.items].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map((item,index)=><article key={`${item.title}-${index}`}><time>{item.date==='Güncel'?'Güncel':fmtDate(item.date)}</time><span><b>{item.title}</b><small>{item.meta}</small></span><strong>{money(item.value,currency)}</strong></article>)}{!detail.items.length&&<p>Kayıt bulunamadı.</p>}</div></section></div>}
     </section>
   );
@@ -1852,8 +1895,6 @@ function Dashboard({ onSignedOut }) {
             </button>
           </div>
         </section>
-        <div className="v7-layout unified-accounting-layout">
-          <div className="v7-left">
         <div className="accounting-overview-row">
           <div className="accounting-primary-summary">
         <DashboardCommandCenter
@@ -1886,6 +1927,8 @@ function Dashboard({ onSignedOut }) {
         </div>
           </div>
         </div>
+        <div className="v7-layout unified-accounting-layout">
+          <div className="v7-left">
             <section className="records workspace-records">
               <div className="records-head">
                 <div>
