@@ -38,22 +38,72 @@ const compact = (n) =>
   new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 
 /**
- * Presentational chart only: receives already-computed monthly totals.
- * months: [{ key, label, income, expense }]
+ * Presentational chart only: receives paid totals per day and groups them.
+ * days: [{ date: "YYYY-MM-DD", income, expense }]
  */
-const RANGES = [["6", "6A"], ["12", "12A"], ["all", "Tümü"]];
-const monthTitle = (key) => {
-  const [y, m] = String(key).split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
-};
+const RANGES = [["day", "Günlük", "Son 30 gün"], ["week", "Haftalık", "Son 12 hafta"], ["month", "Aylık", "Son 12 ay"], ["all", "Tümü", "Tüm dönem"]];
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parse = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fmt = (d, opts) => d.toLocaleDateString("tr-TR", opts);
+const mondayOf = (d) => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 
-export default function CashflowChart({ months: allMonths, currency, money }) {
+// Builds an unbroken series of buckets (empty periods included) ending today,
+// or at the latest record when records are dated in the future.
+function buildBuckets(days, view) {
+  const totals = new Map();
+  let first = null, last = null;
+  days.forEach((d) => {
+    totals.set(d.date, d);
+    if (!first || d.date < first) first = d.date;
+    if (!last || d.date > last) last = d.date;
+  });
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = last && parse(last) > today && view !== "day" && view !== "week" ? parse(last) : today;
+  const sum = (from, to) => {
+    let income = 0, expense = 0;
+    for (const d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+      const t = totals.get(iso(d));
+      if (t) { income += t.income; expense += t.expense; }
+    }
+    return { income, expense };
+  };
+  const out = [];
+  if (view === "day") {
+    for (let i = 29; i >= 0; i -= 1) {
+      const d = new Date(end); d.setDate(d.getDate() - i);
+      out.push({ key: iso(d), label: fmt(d, { day: "numeric", month: "short" }), title: fmt(d, { day: "numeric", month: "long", weekday: "long" }), ...sum(d, d) });
+    }
+  } else if (view === "week") {
+    const lastMonday = mondayOf(end);
+    for (let i = 11; i >= 0; i -= 1) {
+      const from = new Date(lastMonday); from.setDate(from.getDate() - i * 7);
+      const to = new Date(from); to.setDate(to.getDate() + 6);
+      out.push({ key: iso(from), label: fmt(from, { day: "numeric", month: "short" }), title: `${fmt(from, { day: "numeric", month: "short" })} – ${fmt(to, { day: "numeric", month: "short", year: "numeric" })}`, ...sum(from, to) });
+    }
+  } else {
+    const endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+    let count = 12;
+    if (view === "all" && first) {
+      const f = parse(first);
+      count = Math.max(6, (endMonth.getFullYear() - f.getFullYear()) * 12 + endMonth.getMonth() - f.getMonth() + 1);
+    }
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const from = new Date(endMonth.getFullYear(), endMonth.getMonth() - i, 1);
+      const to = new Date(from.getFullYear(), from.getMonth() + 1, 0);
+      out.push({ key: iso(from), label: fmt(from, { month: "short" }), title: fmt(from, { month: "long", year: "numeric" }), ...sum(from, to) });
+    }
+  }
+  return out;
+}
+
+export default function CashflowChart({ days, currency, money }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState(null);
-  const [range, setRange] = useState("12");
+  const [range, setRange] = useState("month");
   const [show, setShow] = useState({ income: true, expense: true });
-  const months = useMemo(() => (range === "all" ? allMonths : allMonths.slice(-Number(range))), [allMonths, range]);
+  const months = useMemo(() => buildBuckets(days, range), [days, range]);
+  const rangeNote = RANGES.find(([id]) => id === range)?.[2];
   // At least one series always stays visible.
   const toggle = (key) => setShow((s) => (s[key] && !s[key === "income" ? "expense" : "income"] ? s : { ...s, [key]: !s[key] }));
   useEffect(() => setHover(null), [range]);
@@ -101,7 +151,7 @@ export default function CashflowChart({ months: allMonths, currency, money }) {
         <div>
           <span className="ab-card-label">Nakit akışı</span>
           <strong className="ab-card-value">{money(totals.income - totals.expense, currency)}</strong>
-          <small className="ab-card-sub">Tahsil edilen gelir − ödenen masraf</small>
+          <small className="ab-card-sub">{rangeNote} · tahsil edilen gelir − ödenen masraf</small>
         </div>
         <div className="ab-chart-controls">
           <div className="ab-legend" role="group" aria-label="Seriler">
@@ -116,14 +166,14 @@ export default function CashflowChart({ months: allMonths, currency, money }) {
         </div>
       </div>
       <div className="ab-chart-wrap" ref={wrapRef}>
-        {months.length ? (
+        {days.length ? (
           <svg
             className="ab-chart"
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label={`Aylık gelir ve masraf grafiği. Toplam gelir ${money(totals.income, currency)}, toplam masraf ${money(totals.expense, currency)}.`}
+            aria-label={`${rangeNote} gelir ve masraf grafiği. Toplam gelir ${money(totals.income, currency)}, toplam masraf ${money(totals.expense, currency)}.`}
             onMouseMove={onMove}
             onMouseLeave={() => setHover(null)}
           >
@@ -171,7 +221,7 @@ export default function CashflowChart({ months: allMonths, currency, money }) {
         )}
         {activeMonth && (
           <div className="ab-chart-tip" style={{ left: `${tipX}px` }} aria-live="polite">
-            <b>{monthTitle(activeMonth.key)}</b>
+            <b>{activeMonth.title}</b>
             {show.income && <span className="ab-tip-income">{money(activeMonth.income, currency)}</span>}
             {show.expense && <span className="ab-tip-expense">{money(activeMonth.expense, currency)}</span>}
             {show.income && show.expense && <span className="ab-tip-net">Net {money(activeMonth.income - activeMonth.expense, currency)}</span>}

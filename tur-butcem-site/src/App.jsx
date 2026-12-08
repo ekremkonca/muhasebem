@@ -11,6 +11,7 @@ import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
+import { printMonthlyReport } from './reportPrint.js';
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
@@ -635,6 +636,30 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
     .filter((item) => item.amount !== 0)
     .map((item) => money(item.amount, item.code))
     .join(" · ") || money(0, "TRY");
+  const monthLabel = (() => { const [y, m] = month.split("-").map(Number); return y && m ? new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" }) : month; })();
+  const topTour = paid
+    .filter((r) => normalizeType(r.type) === "Tur Geliri")
+    .reduce((best, r) => (convert(r) > (best ? convert(best) : -1) ? r : best), null);
+  const margin = income > 0 ? Math.round(((income - expense) / income) * 100) : 0;
+  const whatsappText = [
+    `📊 *Rehberlik Muhasebe · ${monthLabel}*`,
+    "",
+    `💵 Gelir: *${money(income, currency)}*`,
+    `🧾 Masraf: ${money(expense, currency)}`,
+    `${income - expense >= 0 ? "✅" : "⚠️"} Net: *${money(income - expense, currency)}*${income > 0 ? ` (kâr marjı %${margin})` : ""}`,
+    "",
+    `🚌 Tur sayısı: ${tourCount}`,
+    `🪙 Bahşiş: ${nativeSummary("Bahşiş")}`,
+    `🤝 Komisyon: ${nativeSummary("Komisyon")}`,
+    `⏳ Bekleyen tahsilat: ${money(pending, currency)}`,
+    ...(topTour ? ["", `🏆 Ayın en yüksek turu: ${topTour.tour || topTour.agency || "Tur"} · ${money(convert(topTour), currency)}`] : []),
+    "",
+    "_Rehberlik Muhasebe ile hazırlandı_",
+  ].join("\n");
+  const printReport = () => printMonthlyReport({
+    month, monthLabel, currency, money, fmtDate, rows: monthRows, convert,
+    metrics: { income, expense, tips, commission, tourCount, pending },
+  });
   const reportText = [
     `REHBERLİK MUHASEBE — ${month}`,
     "",
@@ -652,7 +677,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
         <div className="modal-head">
           <div>
             <span className="eyebrow">AYLIK RAPOR</span>
-            <h2>{month} özeti</h2>
+            <h2>{monthLabel} özeti</h2>
           </div>
           <button className="icon-btn no-print" onClick={onClose}>
             <Icon name="close" />
@@ -665,7 +690,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
             value={month}
             onChange={(e) => setMonth(e.target.value)}
           />
-          <button className="btn primary" onClick={() => onPdf ? onPdf({ text: reportText, month }) : window.print()}>
+          <button className="btn primary" onClick={() => onPdf ? onPdf({ text: reportText, month, print: printReport }) : printReport()}>
             <Icon name="report" />
             Yazdır / PDF
           </button>
@@ -673,7 +698,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
             <Icon name="download" />
             Excel
           </button>
-          <button className="btn whatsapp-share" onClick={() => onWhatsApp?.({ text: reportText, month })}>
+          <button className="btn whatsapp-share" onClick={() => onWhatsApp?.({ text: whatsappText, month })}>
             WhatsApp'ta paylaş
           </button>
         </div>
@@ -709,7 +734,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
         </div>
         <div className="report-visual-summary" aria-label="Aylık grafik özeti">
           <div className="report-visual-card"><div className="report-visual-title"><span>AYLIK AKIŞ</span><b>{money(income - expense, currency)} net</b></div><div className="report-bars"><i style={{height:`${Math.max(10, Math.min(100, income / Math.max(income, expense, 1) * 100))}%`}}/><i className="expense" style={{height:`${Math.max(10, Math.min(100, expense / Math.max(income, expense, 1) * 100))}%`}}/></div><div className="report-legend"><span><i/>Gelir</span><span><i className="expense"/>Masraf</span></div></div>
-          <div className="report-visual-card"><div className="report-visual-title"><span>KATEGORİLER</span><b>{monthRows.length} kayıt</b></div><div className="report-category-list">{[["💼","Gelir",income], ["🎁","Bahşiş",tips], ["🤝","Komisyon",commission], ["🧾","Masraf",expense]].map(([icon,label,value])=><div key={label}><span><b>{icon}</b>{label}</span><strong>{money(value,currency)}</strong></div>)}</div></div>
+          <div className="report-visual-card"><div className="report-visual-title"><span>KATEGORİLER</span><b>{monthRows.length} kayıt</b></div><div className="report-category-list">{[["💵","Gelir",income,"income"], ["🪙","Bahşiş",tips,"tips"], ["🤝","Komisyon",commission,"commission"], ["🧾","Masraf",expense,"expense"]].map(([icon,label,value,tone])=><div key={label} className={`report-cat-${tone}`}><span><b>{icon}</b>{label}</span><strong>{money(value,currency)}</strong></div>)}</div></div>
         </div>
         <div className="report-table">
           <table>
@@ -1139,6 +1164,18 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
       return { key, label, ...(byMonth.get(key) || { income: 0, expense: 0 }) };
     });
   }, [rows, convert]);
+  const cashflowDays = useMemo(() => {
+    const byDay = new Map();
+    rows.forEach((r) => {
+      const date = String(r.date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || r.status !== "Ödendi") return;
+      const entry = byDay.get(date) || { date, income: 0, expense: 0 };
+      if (isIncome(r)) entry.income += convert(r);
+      else if (isExpense(r)) entry.expense += convert(r);
+      byDay.set(date, entry);
+    });
+    return [...byDay.values()];
+  }, [rows, convert]);
   // Last 6 months per KPI for the sparkline, and change vs the previous month.
   const kpiTrends = useMemo(() => {
     const recent = cashflowMonths.slice(-6);
@@ -1218,7 +1255,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
         })}
       </div>
       <div className="ab-hero-grid">
-      <CashflowChart months={cashflowMonths} currency={currency} money={money} />
+      <CashflowChart days={cashflowDays} currency={currency} money={money} />
       <article className="command-net">
         <header className="season-net-head">
           <span>SEZON NET GELİR</span>
@@ -1815,12 +1852,12 @@ function Dashboard({ onSignedOut }) {
     await logout();
     onSignedOut();
   };
-  const sharePdf = ({ text, month: reportMonth } = {}) => {
+  const sharePdf = ({ text, month: reportMonth, print } = {}) => {
     if (window.AndroidAuth?.sharePdfText) {
       window.AndroidAuth.sharePdfText(`Muhasebe-${reportMonth || today()}`, text || "Muhasebe raporu");
       return;
     }
-    window.print();
+    if (print) print(); else window.print();
   };
   const shareWhatsApp = ({ text } = {}) => {
     const message = text || "Rehberlik Muhasebe raporu";
@@ -1998,11 +2035,11 @@ function Dashboard({ onSignedOut }) {
         <div className="accounting-currency-pair">
           <article className="accounting-currency-panel combined-currency-panel">
             <section className="combined-currency-row" onClick={() => { setTypeFilter("Komisyon"); setStatusFilter("Tümü"); }}>
-              <span>Komisyon</span>
+              <span className="ccr-title"><i aria-hidden="true">🤝</i>Komisyon<small>Kayıtları süz →</small></span>
               <CurrencyDonuts totals={commissionTotals} money={money} fast />
             </section>
             <section className="combined-currency-row" onClick={() => { setTypeFilter("Bahşiş"); setStatusFilter("Tümü"); }}>
-              <span>Bahşiş</span>
+              <span className="ccr-title"><i aria-hidden="true">🪙</i>Bahşiş<small>Kayıtları süz →</small></span>
               <CurrencyDonuts totals={tipTotals} money={money} fast />
             </section>
           </article>
@@ -2071,8 +2108,8 @@ function Dashboard({ onSignedOut }) {
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value)}
                     >
-                      <option value="desc">En yeni → En eski</option>
-                      <option value="asc">En eski → En yeni</option>
+                      <option value="desc">En yeni</option>
+                      <option value="asc">En eski</option>
                     </select>
                   </div>
                   <button
