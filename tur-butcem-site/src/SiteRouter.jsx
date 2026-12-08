@@ -25,6 +25,7 @@ import {
 } from "./api.js";
 import { SITE_NAV_EVENT } from "./navigation.js";
 import "./styles/pages.css";
+import FinanceSaasShell from "./FinanceSaasShell.jsx";
 
 const INACTIVITY_MS = 10 * 60 * 1000;
 
@@ -331,7 +332,7 @@ export default function SiteRouter() {
 
   return (
     <>
-      {page}
+      <FinanceSaasShell path={path}>{page}</FinanceSaasShell>
       <SearchBridge />
       <CategoryNavBridge />
       <ScrollTopButton />
