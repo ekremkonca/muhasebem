@@ -23,3 +23,21 @@
 .finance-saas-content main{max-width:1440px}
 @media(max-width:900px){.finance-saas{grid-template-columns:76px minmax(0,1fr)}.finance-saas-sidebar{padding:18px 9px}.finance-saas-brand{justify-content:center;padding:0 0 22px}.finance-saas-brand>span:last-child,.finance-saas-workspace>span:not(.finance-saas-avatar),.finance-saas-workspace>b,.finance-saas-nav-group>small,.finance-saas-nav-group a span,.finance-saas-nav-group a b,.finance-saas-security,.finance-saas-profile>div,.finance-saas-profile>span:last-child{display:none}.finance-saas-workspace{justify-content:center;padding:8px 0}.finance-saas-nav-group a{justify-content:center;padding:0}.finance-saas-nav-group a i{font-size:19px}.finance-saas-profile{justify-content:center}.finance-saas-topbar{padding:0 18px}.finance-saas-content{padding:16px 14px 32px}}
 @media(max-width:560px){.finance-saas{display:block;padding-bottom:65px}.finance-saas-sidebar{height:62px;position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;padding:5px 8px;border-right:0;border-top:1px solid var(--fs-line);flex-direction:row;align-items:center;justify-content:center}.finance-saas-brand,.finance-saas-workspace,.finance-saas-sidebar-bottom{display:none}.finance-saas-sidebar nav{display:flex;justify-content:space-around;width:100%;gap:2px}.finance-saas-nav-group{display:contents}.finance-saas-nav-group a{width:16%;height:48px;display:flex;flex-direction:column;justify-content:center;gap:2px;margin:0;padding:2px;border-radius:8px;font-size:8px;text-align:center}.finance-saas-nav-group a i{font-size:17px}.finance-saas-nav-group a span{display:block;font-size:8px;line-height:1.1}.finance-saas-topbar{height:55px;padding:0 13px}.finance-saas-live{display:none}.finance-saas-content{padding:12px 9px 24px}}
+
+/* Finance dashboard surfaces: scoped so legacy editors and modal controls keep their behavior. */
+.finance-saas-content .v7-header{top:68px;box-shadow:0 5px 18px rgba(33,61,105,.035);border-bottom:1px solid #e7edf5}
+.finance-saas-content .v7-filterbar,.finance-saas-content .accounting-primary-summary,.finance-saas-content .command-dashboard,.finance-saas-content .records,.finance-saas-content .v7-right>section,.finance-saas-content .v7-right>.compact-finance-side{border-color:#e6edf6}
+.finance-saas-content .v7-layout{gap:20px}
+.finance-saas-content .records,.finance-saas-content .command-dashboard,.finance-saas-content .accounting-primary-summary,.finance-saas-content .v8-suite-grid>article{border-radius:14px;box-shadow:0 8px 26px rgba(34,62,103,.045)}
+.finance-saas-content .records-head{background:#fff}
+.finance-saas-content .records-title-line h2,.finance-saas-content .panel-title h2{color:#20385d}
+.finance-saas-content .v7-filterbar{background:#fff;border-radius:13px}
+.finance-saas-content .btn.primary,.finance-saas-content .calendar-add-button{background:#3868e8;box-shadow:0 6px 15px rgba(56,104,232,.16)}
+.finance-saas-content .btn.primary:hover{background:#2d59ce}
+.finance-saas-content .records-table th{background:#f7f9fd;color:#8795aa}
+.finance-saas-content .records-table td{border-color:#edf1f7}
+.finance-saas-content .records-table tr:hover td{background:#fafcff}
+.finance-saas-content .v8-suite-grid>article{background:#fff}
+.finance-saas-content .eyebrow{color:#3868e8}
+@media(max-width:900px){.finance-saas-content .v7-header{top:55px}}
+@media(max-width:560px){.finance-saas-content .v7-header{top:55px}}
