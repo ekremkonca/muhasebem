@@ -214,6 +214,12 @@ export async function archiveSeason(payload) {
     body: JSON.stringify({ action: "archive", ...payload }),
   });
 }
+export async function restoreSeason(id) {
+  return request("/api/seasons", {
+    method: "POST",
+    body: JSON.stringify({ action: "restore", id }),
+  });
+}
 export async function createEvent(event) {
   const data = await request("/api/events", {
     method: "POST",
