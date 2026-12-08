@@ -55,6 +55,12 @@ export async function onRequestPost(context){
         INSERT OR IGNORE INTO records
         (id,date,tour,guest,agency,ship,type,amount,currency,status,due_date,paid_amount,tags,source_event_id,note,deleted_at,created_at,updated_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,COALESCE(?,CURRENT_TIMESTAMP),COALESCE(?,CURRENT_TIMESTAMP))
+        ON CONFLICT(id) DO UPDATE SET
+          date=excluded.date,tour=excluded.tour,guest=excluded.guest,agency=excluded.agency,ship=excluded.ship,
+          type=excluded.type,amount=excluded.amount,currency=excluded.currency,status=excluded.status,
+          due_date=excluded.due_date,paid_amount=excluded.paid_amount,tags=excluded.tags,
+          source_event_id=excluded.source_event_id,note=excluded.note,deleted_at=NULL,updated_at=CURRENT_TIMESTAMP
+        WHERE records.deleted_at IS NOT NULL
       `).bind(row.id,row.date,row.tour||'',row.guest||'',row.agency||'',row.ship||'',row.type,row.amount,row.currency,row.status,row.due_date||'',row.paid_amount||0,row.tags||'',row.source_event_id||'',row.note||'',row.created_at||null,row.updated_at||null));
       await snapshotRecords(db,`Arşiv geri yükleme öncesi — ${archived.title}`,'pre-season-restore');
       const results=await db.batch(statements);
