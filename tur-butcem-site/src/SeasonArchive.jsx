@@ -11,25 +11,29 @@ const date=value=>value?new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'lo
 function ArchiveLogin({onDone}){const[pin,setPin]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);const submit=async e=>{e.preventDefault();setBusy(true);setError('');try{await login(pin);onDone()}catch(err){setError(err.message||'Giriş yapılamadı.')}finally{setBusy(false)}};return <div className="auth-shell"><form className="auth-card" onSubmit={submit}><span className="eyebrow">SEZON ARŞİVİ</span><h1>Giriş</h1><p>Arşiv verilerini görmek için PIN gir.</p><label>PIN<input type="password" inputMode="numeric" maxLength="8" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} autoFocus/></label>{error&&<p className="auth-error">{error}</p>}<button className="btn primary auth-submit" disabled={busy||pin.length<4}>{busy?'Kontrol ediliyor…':'Giriş yap'}</button></form></div>}
 
 function ArchiveModal({active,records,onClose,onDone}){
- const today=isoToday(),[form,setForm]=useState({title:`${new Date().getFullYear()} Sezonu`,startDate:active.startDate||'2026-04-01',endDate:today,newTitle:`${new Date().getFullYear()+1} Sezonu`,newStart:nextDay(today),carryReceivables:true}),[confirmText,setConfirmText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const today=isoToday(),activeStart=active.startDate||'2026-04-01';
+ const earliestHistorical=records.map(r=>r.date).filter(d=>d&&d<activeStart).sort()[0];
+ const [form,setForm]=useState({title:`${new Date().getFullYear()} Sezonu`,startDate:activeStart<=today?activeStart:(earliestHistorical||today),endDate:today,newTitle:`${new Date().getFullYear()+1} Sezonu`,newStart:nextDay(today),carryReceivables:true}),[confirmText,setConfirmText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const historical=form.endDate<activeStart,overlapsActive=form.startDate<activeStart&&!historical;
  const included=useMemo(()=>records.filter(r=>r.date>=form.startDate&&r.date<=form.endDate),[records,form.startDate,form.endDate]);
  const tours=included.filter(r=>r.type==='Tur Geliri'&&r.status!=='İade edildi'&&Number(r.amount)>0).length;
  const open=included.filter(r=>r.status==='Ödenmedi'&&['Tur Geliri','Bahşiş','Komisyon'].includes(r.type)&&Number(r.amount)>Number(r.paid_amount||0)).length;
- const submit=async e=>{e.preventDefault();if(confirmText!=='ARŞİVLE')return;setBusy(true);setError('');try{await archiveSeason(form);onDone()}catch(err){setError(err.message||'Sezon arşivlenemedi.')}finally{setBusy(false)}};
+ const submit=async e=>{e.preventDefault();if(confirmText!=='ARŞİVLE'||overlapsActive)return;setBusy(true);setError('');try{await archiveSeason(form);onDone()}catch(err){setError(err.message||'Sezon arşivlenemedi.')}finally{setBusy(false)}};
  return <div className="season-modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><form className="season-modal" onSubmit={submit}>
-  <header><div><span>SEZON KAPANIŞI</span><h2>Sezonu arşivle</h2><p>Önce otomatik yedek alınır. Geçmiş sezon salt okunur olarak saklanır.</p></div><button type="button" onClick={onClose}>×</button></header>
+  <header><div><span>{historical?'GEÇMİŞ SEZON':'SEZON KAPANIŞI'}</span><h2>{historical?'Geçmiş kayıtları arşivle':'Sezonu arşivle'}</h2><p>{historical?'Geri yüklediğin eski kayıtlar arşive taşınır. Aktif sezon ve yeni sezon ayarları değişmez.':'Önce otomatik yedek alınır. Aktif sezon arşivlenir ve yeni sezon başlatılır.'}</p></div><button type="button" onClick={onClose}>×</button></header>
   {error&&<p className="season-error">{error}</p>}
   <div className="season-form-grid">
    <label className="wide">Arşiv adı<input value={form.title} onChange={e=>setForm({...form,title:e.target.value})} required/></label>
    <label>Başlangıç<input type="date" value={form.startDate} onChange={e=>setForm({...form,startDate:e.target.value})} required/></label>
    <label>Bitiş<input type="date" value={form.endDate} onChange={e=>setForm({...form,endDate:e.target.value,newStart:nextDay(e.target.value)})} required/></label>
-   <label className="wide">Yeni sezon adı<input value={form.newTitle} onChange={e=>setForm({...form,newTitle:e.target.value})} required/></label>
-   <label className="wide">Yeni sezon başlangıcı<input type="date" value={form.newStart} min={nextDay(form.endDate)} onChange={e=>setForm({...form,newStart:e.target.value})} required/></label>
+   {!historical&&<><label className="wide">Yeni sezon adı<input value={form.newTitle} onChange={e=>setForm({...form,newTitle:e.target.value})} required/></label>
+   <label className="wide">Yeni sezon başlangıcı<input type="date" value={form.newStart} min={nextDay(form.endDate)} onChange={e=>setForm({...form,newStart:e.target.value})} required/></label></>}
   </div>
-  <label className="season-carry"><input type="checkbox" checked={form.carryReceivables} onChange={e=>setForm({...form,carryReceivables:e.target.checked})}/><span><strong>Ödenmemiş alacakları yeni sezona devret</strong><small>Eski kayıt arşivde kalır; kalan tutar yeni sezonda “Devreden alacak” olarak açılır.</small></span></label>
+  {overlapsActive&&<p className="season-error">Seçilen tarih aralığı aktif sezonla kesişiyor. Geçmiş sezonu arşivlemek için bitiş tarihini aktif sezon başlangıcından önce seç.</p>}
+  {!historical&&<label className="season-carry"><input type="checkbox" checked={form.carryReceivables} onChange={e=>setForm({...form,carryReceivables:e.target.checked})}/><span><strong>Ödenmemiş alacakları yeni sezona devret</strong><small>Eski kayıt arşivde kalır; kalan tutar yeni sezonda “Devreden alacak” olarak açılır.</small></span></label>}
   <div className="season-preview"><article><strong>{included.length}</strong><span>Kayıt</span></article><article><strong>{tours}</strong><span>Tur</span></article><article><strong>{open}</strong><span>Devreden alacak</span></article></div>
-  <div className="season-confirm"><p>Bu işlem aktif sezon kayıtlarını arşive taşıyacak. Onaylamak için <b>ARŞİVLE</b> yaz.</p><input value={confirmText} onChange={e=>setConfirmText(e.target.value.toLocaleUpperCase('tr-TR'))} placeholder="ARŞİVLE"/></div>
-  <footer><button type="button" className="season-secondary" onClick={onClose}>Vazgeç</button><button className="season-primary" disabled={busy||confirmText!=='ARŞİVLE'||!included.length}>{busy?'Arşivleniyor…':'Sezonu kapat ve yenisini başlat'}</button></footer>
+  <div className="season-confirm"><p>{historical?'Seçilen geçmiş tarih aralığındaki kayıtlar arşivlenecek. Mevcut arşiv varsa güncel kayıtlarla yenilenecek. 2027 aktif sezonu değişmeyecek.':'Bu işlem aktif sezon kayıtlarını arşive taşıyacak. Onaylamak için'} {historical&&'Onaylamak için'} <b>ARŞİVLE</b> yaz.</p><input value={confirmText} onChange={e=>setConfirmText(e.target.value.toLocaleUpperCase('tr-TR'))} placeholder="ARŞİVLE"/></div>
+  <footer><button type="button" className="season-secondary" onClick={onClose}>Vazgeç</button><button className="season-primary" disabled={busy||confirmText!=='ARŞİVLE'||!included.length||overlapsActive}>{busy?'Arşivleniyor…':historical?'Geçmiş kayıtları arşivle':'Sezonu kapat ve yenisini başlat'}</button></footer>
  </form></div>;
 }
 
