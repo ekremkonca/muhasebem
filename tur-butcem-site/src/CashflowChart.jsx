@@ -129,10 +129,10 @@ export default function CashflowChart({ months, currency, money }) {
                 <text className="ab-chart-axis" x={x(i)} y={height - 8} textAnchor="middle">{m.label}</text>
               </g>
             ))}
-            <path d={area(expensePath, expensePts)} fill="url(#abExpenseFill)" />
-            <path d={area(incomePath, incomePts)} fill="url(#abIncomeFill)" />
-            <path className="ab-line-expense" d={expensePath} />
-            <path className="ab-line-income" d={incomePath} />
+            <path className="ab-area" d={area(expensePath, expensePts)} fill="url(#abExpenseFill)" />
+            <path className="ab-area" d={area(incomePath, incomePts)} fill="url(#abIncomeFill)" />
+            <path className="ab-line-expense" d={expensePath} pathLength="1" />
+            <path className="ab-line-income" d={incomePath} pathLength="1" />
             {activeMonth && (
               <g className="ab-chart-focus">
                 <line x1={x(active)} x2={x(active)} y1={pad.top} y2={base} />

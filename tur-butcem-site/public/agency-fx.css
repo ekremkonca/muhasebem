@@ -1,0 +1,321 @@
+/* =========================================================================
+   Agency FX — optional "gösterişli" effects layer on top of agency-ui.css.
+   Active only while <html> has the class "abx" (Ayarlar → Efektler, or Ctrl+K).
+   Purely visual: no layout logic depends on anything here.
+   ========================================================================= */
+
+/* ---------- Command palette (always available, also in sade mode) ------- */
+.abx-palette-backdrop{
+  position:fixed;inset:0;z-index:3000;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:12vh 16px 16px;
+  background:rgba(10,12,18,.42);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:abx-fade .16s ease both;
+}
+.abx-palette{
+  width:min(620px,100%);max-height:min(560px,76vh);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--ab-card,#fff);color:var(--ab-ink,#111827);
+  border:1px solid var(--ab-line,#e5e7eb);border-radius:20px;
+  box-shadow:0 30px 80px rgba(10,14,30,.35),0 0 0 1px color-mix(in srgb,var(--ab-accent,#1ea4dc) 18%,transparent);
+  font-family:var(--ab-font,system-ui,sans-serif);
+  animation:abx-pop .2s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.abx-palette-search{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--ab-line,#e5e7eb)}
+.abx-palette-search svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:var(--ab-accent,#1ea4dc);stroke-width:2;stroke-linecap:round}
+.abx-palette-search input{
+  flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+  color:inherit!important;font:500 16px/1.4 var(--ab-font,system-ui,sans-serif)!important;padding:0!important;height:auto!important;
+}
+.abx-palette-search input::placeholder{color:var(--ab-muted,#6b7280)}
+.abx-palette kbd{
+  display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;
+  border:1px solid var(--ab-line,#e5e7eb);border-bottom-width:2px;border-radius:6px;
+  background:var(--ab-soft,#f5f6f8);color:var(--ab-muted,#6b7280);font:600 11px/1 var(--ab-font,system-ui,sans-serif);
+}
+.abx-palette-list{list-style:none;margin:0;padding:8px;overflow-y:auto;flex:1}
+.abx-palette-group{padding:12px 12px 6px;font:700 11px/1 var(--ab-font,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ab-muted,#6b7280)}
+.abx-palette-list [role="option"]{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;
+  font:500 14.5px/1.3 var(--ab-font,system-ui,sans-serif);color:var(--ab-ink-2,#374151);
+}
+.abx-palette-list [role="option"] > span:nth-child(2){flex:1}
+.abx-palette-list [role="option"].active{background:color-mix(in srgb,var(--ab-accent,#1ea4dc) 12%,transparent);color:var(--ab-ink,#111827)}
+.abx-cmd-icon{
+  width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;
+  background:var(--ab-soft,#f5f6f8);color:var(--ab-accent,#1ea4dc);font-size:15px;
+}
+.abx-palette-list [role="option"].active .abx-cmd-icon{background:var(--ab-accent,#1ea4dc);color:#fff}
+.abx-cmd-icon.theme{font-size:0}
+.abx-cmd-icon.theme::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--dot,#999);box-shadow:0 0 0 3px color-mix(in srgb,var(--dot,#999) 25%,transparent)}
+.abx-cmd-icon[data-theme-dot="emerald"]{--dot:#12a46c}.abx-cmd-icon[data-theme-dot="ocean"]{--dot:#1ea4dc}
+.abx-cmd-icon[data-theme-dot="royal"]{--dot:#4f6bed}.abx-cmd-icon[data-theme-dot="violet"]{--dot:#8b5cf6}
+.abx-cmd-icon[data-theme-dot="fuchsia"]{--dot:#e04592}.abx-cmd-icon[data-theme-dot="coral"]{--dot:#f06a4c}
+.abx-cmd-icon[data-theme-dot="sunset"]{--dot:#ec8a12}.abx-cmd-icon[data-theme-dot="pearl"]{--dot:#64748b}
+.abx-cmd-icon[data-theme-dot="neon"]{--dot:#06b6d4}
+.abx-palette-empty{padding:28px;text-align:center;color:var(--ab-muted,#6b7280);font:500 14px/1.4 var(--ab-font,system-ui,sans-serif)}
+.abx-palette-foot{display:flex;gap:18px;padding:10px 18px;border-top:1px solid var(--ab-line,#e5e7eb);color:var(--ab-muted,#6b7280);font:500 12px/1 var(--ab-font,system-ui,sans-serif)}
+.abx-palette-foot span{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:560px){.abx-palette-backdrop{padding-top:8vh}.abx-palette-foot{display:none}}
+
+/* ---------- Confetti & ripple layers ------------------------------------ */
+.abx-confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:3100;pointer-events:none}
+.abx-ripples{position:fixed;inset:0;z-index:3050;pointer-events:none}
+.abx-ripple-clip{position:fixed;overflow:hidden;pointer-events:none}
+.abx-ripple-clip span{
+  position:absolute;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--ab-accent,#1ea4dc) 30%,transparent) 0,transparent 65%);
+  transform:scale(0);animation:abx-ripple .62s cubic-bezier(.2,.7,.3,1) forwards;
+}
+
+/* ---------- Greeting strip (shown always; animated only with fx) -------- */
+html.ab-ui body:not(.ab-off) #root .ab-hello{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:0 0 var(--ab-gap,18px);
+}
+html.ab-ui body:not(.ab-off) #root .ab-hello h2{
+  margin:0;font:700 clamp(20px,2.1vw,26px)/1.2 var(--ab-font)!important;color:var(--ab-ink)!important;letter-spacing:-.01em;
+}
+html.ab-ui body:not(.ab-off) #root .ab-hello p{margin:4px 0 0;font:500 14px/1.4 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-hello p b{color:var(--ab-ink);font-weight:700}
+html.ab-ui body:not(.ab-off) #root .ab-hello-wave{display:inline-block;transform-origin:70% 70%}
+html.ab-ui body:not(.ab-off) #root .ab-cmdk{
+  all:unset;box-sizing:border-box;cursor:pointer;
+  display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 14px;
+  border:1px solid var(--ab-line);border-radius:12px;background:var(--ab-card);
+  color:var(--ab-muted);font:500 13.5px/1 var(--ab-font);box-shadow:var(--ab-shadow);
+  transition:border-color .15s ease,color .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-cmdk:hover{border-color:color-mix(in srgb,var(--ab-accent) 45%,var(--ab-line));color:var(--ab-ink)}
+html.ab-ui body:not(.ab-off) #root .ab-cmdk:focus-visible{outline:2px solid var(--ab-accent);outline-offset:2px}
+html.ab-ui body:not(.ab-off) #root .ab-cmdk kbd{
+  display:inline-flex;align-items:center;height:24px;padding:0 7px;border-radius:7px;
+  border:1px solid var(--ab-line);background:var(--ab-soft);color:var(--ab-ink-2);font:600 11.5px/1 var(--ab-font);
+}
+@media (max-width:760px){html.ab-ui body:not(.ab-off) #root .ab-cmdk{display:none}}
+
+/* ======================= Everything below needs .abx ===================== */
+
+/* ---------- Animated background ---------------------------------------- */
+html.ab-ui.abx body,
+html.ab-ui.abx[data-mode="dark"] body{background:transparent!important}
+html.ab-ui.abx{background:var(--ab-bg)!important}
+.abx-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.abx-blob{
+  position:absolute;width:46vmax;height:46vmax;border-radius:50%;
+  filter:blur(70px);opacity:.42;will-change:transform;
+}
+.abx-blob.a{left:-12vmax;top:-14vmax;background:color-mix(in srgb,var(--ab-accent) 55%,transparent);animation:abx-drift-a 26s ease-in-out infinite alternate}
+.abx-blob.b{right:-14vmax;top:18vh;background:color-mix(in srgb,var(--ab-orange,#f5891f) 32%,transparent);animation:abx-drift-b 32s ease-in-out infinite alternate}
+.abx-blob.c{left:28vw;bottom:-22vmax;background:color-mix(in srgb,var(--ab-green,#12a46c) 30%,transparent);animation:abx-drift-c 38s ease-in-out infinite alternate}
+.abx-stars{position:absolute;inset:0;opacity:0}
+html[data-mode="dark"] .abx-blob{opacity:.28}
+html[data-mode="dark"] .abx-stars{
+  opacity:.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 48%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 34%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 94% 82%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 48% 92%,#fff 50%,transparent 51%),
+    linear-gradient(color-mix(in srgb,var(--ab-accent) 9%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--ab-accent) 9%,transparent) 1px,transparent 1px);
+  background-size:520px 520px,520px 520px,520px 520px,520px 520px,520px 520px,520px 520px,520px 520px,520px 520px,56px 56px,56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%);
+          mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%);
+  animation:abx-twinkle 7s ease-in-out infinite alternate;
+}
+html:not([data-mode="dark"]) .abx-stars{
+  opacity:.5;
+  background-image:radial-gradient(color-mix(in srgb,var(--ab-ink) 13%,transparent) 1px,transparent 1.4px);
+  background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);
+          mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);
+}
+
+/* ---------- Glass surfaces --------------------------------------------- */
+html.ab-ui.abx body .ab-sidebar,
+html.ab-ui.abx body:not(.ab-off) #root .v7-header{
+  background:color-mix(in srgb,var(--ab-card) 72%,transparent)!important;
+  backdrop-filter:blur(18px) saturate(1.5)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;
+  border-color:color-mix(in srgb,var(--ab-ink) 8%,transparent)!important;
+}
+/* Cards that can host their own pop-ups get translucency without backdrop-filter
+   (backdrop-filter would trap fixed-position dialogs inside the card). */
+html.ab-ui.abx body:not(.ab-off) #root .command-net,
+html.ab-ui.abx body:not(.ab-off) #root .accounting-currency-panel,
+html.ab-ui.abx body:not(.ab-off) #root .workspace-records,
+html.ab-ui.abx body:not(.ab-off) #root .records,
+html.ab-ui.abx body:not(.ab-off) #root .compact-receivables,
+html.ab-ui.abx body:not(.ab-off) #root .upcoming-panel,
+html.ab-ui.abx body:not(.ab-off) #root .calendar-panel,
+html.ab-ui.abx body:not(.ab-off) #root .planning-insights>article,
+html.ab-ui.abx body:not(.ab-off) #root .planning-insights>.finance-score,
+html.ab-ui.abx body:not(.ab-off) #root .v7-filterbar,
+html.ab-ui.abx body:not(.ab-off) #root .pulse-cash-card,
+html.ab-ui.abx body:not(.ab-off) #root .finance-operations{
+  background:color-mix(in srgb,var(--ab-card) 84%,transparent)!important;
+  border-color:color-mix(in srgb,var(--ab-ink) 7%,transparent)!important;
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-card{
+  background:color-mix(in srgb,var(--ab-card) 74%,transparent)!important;
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-color:color-mix(in srgb,var(--ab-ink) 7%,transparent)!important;
+}
+
+/* ---------- Colourful KPI cards ---------------------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi{
+  position:relative;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--tone) 22%,transparent) 0,transparent 60%),
+    linear-gradient(160deg,color-mix(in srgb,var(--ab-card) 92%,var(--tone)) 0,color-mix(in srgb,var(--ab-card) 80%,transparent) 100%);
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-color:color-mix(in srgb,var(--tone) 20%,var(--ab-line));
+  transition:border-color .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease;
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 34px color-mix(in srgb,var(--tone) 22%,transparent),0 2px 6px rgba(16,24,40,.06);
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi-icon{
+  background:linear-gradient(135deg,var(--tone),color-mix(in srgb,var(--tone) 60%,#fff))!important;
+  color:#fff!important;box-shadow:0 6px 16px color-mix(in srgb,var(--tone) 40%,transparent);
+}
+/* Big faded watermark of the card's own icon. */
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi .ab-kpi-icon svg{position:relative;z-index:1}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi .ab-kpi-top::after{
+  content:"";position:absolute;right:-18px;bottom:-22px;z-index:-1;width:118px;height:118px;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tone) 16%,transparent) 0,transparent 70%);
+  border:14px solid color-mix(in srgb,var(--tone) 9%,transparent);
+  pointer-events:none;
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi-bar i{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 55%,#fff),var(--tone))!important;
+  box-shadow:0 0 12px color-mix(in srgb,var(--tone) 55%,transparent);
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi-value{font-variant-numeric:tabular-nums}
+
+/* ---------- Light that follows the pointer ----------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root :is(.ab-kpi,.ab-card,.command-net,.compact-receivables,.accounting-currency-panel,.pulse-cash-card,.finance-operations,.upcoming-panel,.calendar-panel,.planning-insights>article){position:relative}
+html.ab-ui.abx body:not(.ab-off) #root :is(.ab-kpi,.ab-card,.command-net,.compact-receivables,.accounting-currency-panel,.pulse-cash-card,.finance-operations,.upcoming-panel,.calendar-panel,.planning-insights>article)::after{
+  content:""!important;display:block!important;position:absolute!important;inset:-1px!important;z-index:2!important;
+  border-radius:inherit!important;pointer-events:none!important;
+  padding:1px!important;
+  background:radial-gradient(260px circle at var(--abx-x,50%) var(--abx-y,50%),var(--tone,var(--ab-accent)),transparent 70%)!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0!important;transition:opacity .25s ease!important;
+  border:0!important;box-shadow:none!important;filter:none!important;transform:none!important;
+}
+html.ab-ui.abx body:not(.ab-off) #root .abx-lit::after{opacity:1!important}
+html.ab-ui.abx body:not(.ab-off) #root :is(.ab-kpi,.ab-card,.command-net).abx-lit::before{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:0!important;
+  border-radius:inherit!important;pointer-events:none!important;
+  background:radial-gradient(320px circle at var(--abx-x,50%) var(--abx-y,50%),color-mix(in srgb,var(--tone,var(--ab-accent)) 10%,transparent),transparent 65%)!important;
+  border:0!important;box-shadow:none!important;transform:none!important;opacity:1!important;
+}
+
+/* ---------- Entrance: cards rise in one after another ------------------ */
+html.ab-ui.abx body:not(.ab-off) #root :is(.ab-hello,.ab-kpi,.ab-hero-grid>*,.ab-actions-row>*,.accounting-currency-panel,.workspace-records,.compact-finance-side,.calendar-panel,.planning-insights>*,.assets-page-top,.asset-side,.route-hero,.season-hero){
+  animation:abx-rise .6s cubic-bezier(.2,.8,.2,1) backwards;
+}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:nth-child(1){animation-delay:.05s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:nth-child(2){animation-delay:.11s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:nth-child(3){animation-delay:.17s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:nth-child(4){animation-delay:.23s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-hero-grid>*:nth-child(1){animation-delay:.28s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-hero-grid>*:nth-child(2){animation-delay:.34s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-actions-row>*{animation-delay:.4s}
+html.ab-ui.abx body:not(.ab-off) #root :is(.accounting-currency-panel,.workspace-records,.compact-finance-side,.calendar-panel){animation-delay:.46s}
+html.ab-ui.abx body:not(.ab-off) #root .planning-insights>*{animation-delay:.52s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-hello-wave{animation:abx-wave 1.8s ease-in-out .6s 2}
+
+/* ---------- Glowing, self-drawing chart -------------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root .ab-line-income{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--ab-blue) 45%,transparent))}
+html.ab-ui.abx body:not(.ab-off) #root .ab-line-expense{filter:drop-shadow(0 5px 8px color-mix(in srgb,var(--ab-orange) 35%,transparent))}
+html.ab-ui.abx body:not(.ab-off) #root .ab-chart .ab-line-income,
+html.ab-ui.abx body:not(.ab-off) #root .ab-chart .ab-line-expense{stroke-dasharray:1;stroke-dashoffset:0;animation:abx-draw 1.5s cubic-bezier(.4,0,.2,1) .35s backwards}
+html.ab-ui.abx body:not(.ab-off) #root .ab-chart .ab-line-expense{animation-delay:.55s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-chart .ab-area{animation:abx-fade 1s ease .9s backwards}
+html.ab-ui.abx body:not(.ab-off) #root .ab-dot-income{filter:drop-shadow(0 0 6px var(--ab-blue))}
+
+/* ---------- Net income dial glow --------------------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root .command-net .season-net-fill{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ab-accent) 60%,transparent))}
+
+/* ---------- Sidebar: sliding active indicator -------------------------- */
+html.ab-ui.abx body .ab-sidebar .ab-nav{position:relative!important}
+html.ab-ui.abx body .ab-sidebar .ab-nav a{position:relative!important;z-index:1!important}
+html.ab-ui.abx body .ab-sidebar .ab-nav a.active{background:transparent!important}
+.abx-nav-indicator{
+  position:absolute;top:0;left:0;z-index:0;pointer-events:none;border-radius:12px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--ab-accent) 22%,transparent),color-mix(in srgb,var(--ab-accent) 10%,transparent));
+  box-shadow:inset 3px 0 0 var(--ab-accent),0 8px 22px color-mix(in srgb,var(--ab-accent) 20%,transparent);
+  transition:transform .45s cubic-bezier(.3,1.3,.5,1),height .3s ease,opacity .2s ease;
+}
+html:not(.abx) .abx-nav-indicator{display:none}
+
+/* ---------- New record flash ------------------------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root tr.abx-row-new td{animation:abx-row-flash 1.8s ease both}
+
+/* ---------- Buttons ----------------------------------------------------- */
+html.ab-ui.abx body:not(.ab-off) #root .btn:not(.secondary):not(.ghost){
+  background-image:linear-gradient(135deg,color-mix(in srgb,var(--ab-accent) 85%,#fff),var(--ab-accent))!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--ab-accent) 30%,transparent)!important;
+}
+
+/* ---------- Keyframes --------------------------------------------------- */
+@keyframes abx-fade{from{opacity:0}to{opacity:1}}
+@keyframes abx-pop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes abx-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes abx-ripple{to{transform:scale(1);opacity:0}}
+@keyframes abx-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes abx-wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-10deg)}}
+@keyframes abx-row-flash{0%{background:color-mix(in srgb,var(--ab-green,#12a46c) 26%,transparent)}100%{background:transparent}}
+@keyframes abx-twinkle{from{opacity:.35}to{opacity:.6}}
+@keyframes abx-drift-a{to{transform:translate(14vw,10vh) scale(1.15)}}
+@keyframes abx-drift-b{to{transform:translate(-12vw,16vh) scale(.9)}}
+@keyframes abx-drift-c{to{transform:translate(-10vw,-14vh) scale(1.2)}}
+
+/* ---------- Phones: lighter effects ------------------------------------ */
+@media (max-width:760px),(hover:none){
+  .abx-blob{filter:blur(48px);animation:none}
+  html.ab-ui.abx body:not(.ab-off) #root .ab-card,
+  html.ab-ui.abx body:not(.ab-off) #root .ab-kpi{backdrop-filter:none;-webkit-backdrop-filter:none}
+  html.ab-ui.abx body:not(.ab-off) #root .ab-kpi:hover{transform:none}
+}
+
+/* ---------- Respect "reduce motion" ------------------------------------ */
+@media (prefers-reduced-motion:reduce){
+  html:not(.abx-force) :is(.abx-blob,.abx-stars,.abx-palette,.abx-palette-backdrop){animation:none!important}
+  html.ab-ui.abx:not(.abx-force) body:not(.ab-off) #root *{animation:none!important}
+  html:not(.abx-force) .abx-nav-indicator{transition:none}
+}
+
+/* ---------- "Efektler" switch inside the theme menu ------------------- */
+html.ab-ui body .theme-panel .abx-fx-toggle{
+  grid-column:1/-1!important;display:flex!important;align-items:center!important;gap:10px!important;
+  width:100%!important;min-height:52px!important;margin-top:4px!important;padding:8px 12px!important;
+  border:1px dashed color-mix(in srgb,var(--ab-accent) 45%,var(--ab-line))!important;border-radius:12px!important;
+  background:color-mix(in srgb,var(--ab-accent) 6%,transparent)!important;color:var(--ab-ink)!important;
+  text-align:left!important;cursor:pointer;box-shadow:none!important;
+}
+html.ab-ui body .theme-panel .abx-fx-toggle>i{font-style:normal;font-size:16px;color:var(--ab-accent);width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important}
+html.ab-ui body .theme-panel .abx-fx-toggle>span{flex:1;display:flex;flex-direction:column;gap:2px;font:600 13.5px/1.2 var(--ab-font)!important;color:var(--ab-ink)!important}
+html.ab-ui body .theme-panel .abx-fx-toggle>span small{font:500 11.5px/1.2 var(--ab-font)!important;color:var(--ab-muted)!important}
+html.ab-ui body .theme-panel .abx-fx-toggle>b{
+  position:relative;flex:0 0 38px;width:38px;height:22px;border-radius:99px;background:var(--ab-soft-2);
+  box-shadow:inset 0 0 0 1px var(--ab-line);transition:background .2s ease;
+}
+html.ab-ui body .theme-panel .abx-fx-toggle>b::after{
+  content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s ease;
+}
+html.ab-ui body .theme-panel .abx-fx-toggle.active>b{background:var(--ab-accent)}
+html.ab-ui body .theme-panel .abx-fx-toggle.active>b::after{transform:translateX(16px)}
+html.ab-ui body .theme-panel:has(.abx-fx-toggle),
+html.ab-ui[data-mode] body #root .theme-panel:has(.abx-fx-toggle){height:auto!important;max-height:min(78vh,640px)!important;overflow-y:auto!important;grid-auto-rows:auto!important}

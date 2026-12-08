@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
+import { mountAgencyFx } from './AgencyFx.jsx';
 import './styles/styles.css';
 import './styles/header-left.css';
 import './styles/v8-visual.css';
@@ -15,7 +16,7 @@ import './styles/gentelella-refresh.css';
 import './styles/ui-polish-v9.css';
 import { SITE_NAV_EVENT } from './navigation.js';
 
-const PUBLIC_ASSET_VERSION='20261208-agency-ui-v1';
+const PUBLIC_ASSET_VERSION='20261208-agency-fx-v1';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
@@ -91,6 +92,14 @@ agencyUi.dataset.agencyUi = '1';
 document.head.appendChild(agencyUi);
 document.documentElement.classList.add('ab-ui');
 
+// Effects layer (glass, motion, Ctrl+K palette). Can be switched off from the
+// theme menu ("Efektler") or the palette; the choice is stored per device.
+const agencyFx = document.createElement('link');
+agencyFx.rel = 'stylesheet';
+agencyFx.href = versioned('/agency-fx.css');
+agencyFx.dataset.agencyUi = 'fx';
+document.head.appendChild(agencyFx);
+
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');
 headerBrandScript.src = versioned('/header-brand-v8.js');
@@ -102,6 +111,7 @@ createRoot(document.getElementById('root')).render(
     <SiteRouter />
   </React.StrictMode>
 );
+mountAgencyFx();
 
 if ('serviceWorker' in navigator && window.AndroidAuth) {
   navigator.serviceWorker.getRegistrations().then((registrations) => {

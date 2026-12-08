@@ -11,6 +11,32 @@ import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
+import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
+
+// Counts a number up/down to its new value (effects layer). With effects off or
+// "reduce motion" on, it simply renders the final value.
+function CountUp({ value, format }) {
+  const target = Number(value) || 0;
+  const fromRef = useRef(null);
+  const [shown, setShown] = useState(() => (motionAllowed() ? 0 : target));
+  useEffect(() => {
+    if (fromRef.current === null) fromRef.current = motionAllowed() ? 0 : target;
+    const from = fromRef.current;
+    if (!motionAllowed() || from === target) { fromRef.current = target; setShown(target); return undefined; }
+    let frame = 0;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / 950);
+      const v = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      fromRef.current = p < 1 ? v : target;
+      setShown(p < 1 ? v : target);
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return format(shown);
+}
 import {
   createBackup,
   deleteBackup,
@@ -1112,6 +1138,17 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
       return { key, label, ...(byMonth.get(key) || { income: 0, expense: 0 }) };
     });
   }, [rows, convert]);
+  const hello = useMemo(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    const todayKey = localISO(now);
+    return {
+      greeting: hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar',
+      dateLabel: now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }),
+      todayTours: rows.filter((r) => r.date === todayKey && normalizeType(r.type) === 'Tur Geliri').length,
+      pendingCount: rows.filter((r) => r.status !== 'Ödendi').length,
+    };
+  }, [rows]);
   const KPI_META = {
     income: { badge: "Tahsil edildi", icon: <><circle cx="12" cy="12" r="9"/><path d="M9.5 6.5v11M7.7 10.2l6.7-2M7.7 13.1l6.7-2M9.5 17.5c3.9 0 6.4-1.9 6.8-5.1"/></> },
     cash: { badge: "Güncel kur", icon: <><path d="M3 10h18M5 10V20h14V10M3 10l9-6 9 6"/><path d="M9 14v3m3-3v3m3-3v3"/></> },
@@ -1120,6 +1157,15 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
   };
   return (
     <section className="command-dashboard ab-dashboard" aria-label="Sezon özeti">
+      <div className="ab-hello">
+        <div>
+          <h2>{hello.greeting}, Ekrem <span className="ab-hello-wave" aria-hidden="true">👋</span></h2>
+          <p>{hello.dateLabel} · {hello.todayTours ? <>Bugün <b>{hello.todayTours} tur</b> kaydın var.</> : hello.pendingCount ? <><b>{hello.pendingCount} bekleyen</b> ödemeyi takip etmeyi unutma.</> : <>Bugün için kayıtlı tur yok, keyfine bak.</>}</p>
+        </div>
+        <button type="button" className="ab-cmdk" onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))} aria-label="Komut paletini aç (Ctrl+K)">
+          Hızlı komut <kbd>Ctrl K</kbd>
+        </button>
+      </div>
       <div className="ab-kpi-grid" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
         {values.map((item) => {
           const meta = KPI_META[item.tone];
@@ -1130,7 +1176,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
               <span className="ab-badge">{meta.badge}</span>
             </span>
             <small className="ab-kpi-label">{item.label}</small>
-            <strong className="ab-kpi-value">{money(item.value, currency)}</strong>
+            <strong className="ab-kpi-value"><CountUp value={item.value} format={(v) => money(v, currency)} /></strong>
             <span className="ab-kpi-foot">
               <span className="ab-kpi-bar" aria-hidden="true"><i style={{ width: `${Math.max(item.value ? 4 : 0, share)}%` }} /></span>
               <em>{item.items.length} kayıt</em>
@@ -1151,7 +1197,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
             <span><strong>{Math.round(tourCount*tourProgress)}</strong><small>TUR</small></span>
           </button>
         </header>
-        <button className="season-net-dial" onClick={()=>setNetReplay(value=>value+1)} aria-label={`${money(net,currency)} sezon net geliri. Animasyonu yeniden başlat`} title="Dolumu yeniden başlat">
+        <button className="season-net-dial" onClick={(event)=>{setNetReplay(value=>value+1);if(net>0)celebrate(event.clientX,event.clientY)}} aria-label={`${money(net,currency)} sezon net geliri. Animasyonu yeniden başlat`} title="Dolumu yeniden başlat">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="season-net-track" cx="60" cy="60" r="50"/><circle className="season-net-fill" cx="60" cy="60" r="50" pathLength="100" strokeDasharray="100" strokeDashoffset={100-netProgress*100}/></svg>
           <span aria-hidden="true"><strong>{money(net*netProgress,currency)}</strong><small>NET GELİR</small></span>
         </button>
@@ -1474,8 +1520,8 @@ function Dashboard({ onSignedOut }) {
   const persist = async (r) => {
     const record = normalizeRecord(r);
     try {
-      const saved =
-        record.id && rows.some((x) => x.id === record.id)
+      const isUpdate = Boolean(record.id && rows.some((x) => x.id === record.id));
+      const saved = isUpdate
           ? await updateRecord(record)
           : await createRecord(record);
       setRows((x) => [
@@ -1483,6 +1529,7 @@ function Dashboard({ onSignedOut }) {
         ...x.filter((a) => a.id !== record.id && a.id !== saved.id),
       ]);
       setModal(null);
+      window.dispatchEvent(new CustomEvent(RECORD_ADDED_EVENT, { detail: { id: saved.id, isUpdate } }));
       setHistory((await loadHistory(50)).history || []);
     } catch (e) {
       setError(e.message);
@@ -1542,6 +1589,7 @@ function Dashboard({ onSignedOut }) {
     setRows((x) => x.map((a) => (a.id === r.id ? { ...a, status: next, paid_amount: next === "Ödendi" ? a.amount : 0 } : a)));
     try {
       await updateRecordStatus(r.id, next);
+      if (next === "Ödendi") celebrate();
       setHistory((await loadHistory(50)).history || []);
     } catch (e) {
       setRows((x) => x.map((a) => (a.id === r.id ? old : a)));
@@ -2038,7 +2086,7 @@ function Dashboard({ onSignedOut }) {
                   </thead>
                   <tbody>
                     {pageRows.map((r) => (
-                      <tr key={r.id} className={`${r.due_date && r.due_date < today() && r.status === "Ödenmedi" ? "record-overdue " : ""}${expandedMobileRecord === r.id ? "mobile-record-expanded" : "mobile-record-collapsed"}`}>
+                      <tr key={r.id} data-record-id={r.id} className={`${r.due_date && r.due_date < today() && r.status === "Ödenmedi" ? "record-overdue " : ""}${expandedMobileRecord === r.id ? "mobile-record-expanded" : "mobile-record-collapsed"}`}>
                         <td className="record-select">
                           <input
                             type="checkbox"

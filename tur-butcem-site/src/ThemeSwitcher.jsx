@@ -2,6 +2,7 @@ import React,{useEffect,useId,useRef,useState}from'react';
 import'./styles/themes.css';
 import'./styles/neon-calendar-fix.css';
 import'./styles/privacy.css';
+import{FX_EVENT,fxEnabled,motionForced,reducedMotion,setFxEnabled,setMotionForced}from'./fx.js';
 
 const THEMES=[
  ['emerald','Sage Modern','#0f9f72'],
@@ -38,6 +39,8 @@ function ModeIcon({dark}){return <svg width="18" height="18" viewBox="0 0 24 24"
 
 export default function ThemeSwitcher(){
  const panelId=useId(),triggerRef=useRef(null);
+ const[fx,setFx]=useState(fxEnabled),[forced,setForced]=useState(motionForced),osReduced=reducedMotion();
+ useEffect(()=>{const sync=e=>{setFx(Boolean(e.detail));setForced(motionForced())};window.addEventListener(FX_EVENT,sync);return()=>window.removeEventListener(FX_EVENT,sync)},[]);
  const[theme,setTheme]=useState(getInitialTheme),[mode,setMode]=useState(getInitialMode),[open,setOpen]=useState(false),[hidden,setHidden]=useState(()=>{try{return localStorage.getItem(PRIVACY_KEY)==='1'}catch{return false}}),ref=useRef();
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem(THEME_KEY,theme)}catch{}window.dispatchEvent(new CustomEvent(THEME_EVENT,{detail:theme}))},[theme]);
  const effectiveMode=mode;
@@ -51,7 +54,7 @@ export default function ThemeSwitcher(){
   <button ref={triggerRef} className="theme-trigger theme-icon-trigger" type="button" onClick={()=>setOpen(x=>!x)} title="Tema rengini değiştir" aria-label={`Tema rengini değiştir. Seçili: ${current[1]}`} aria-expanded={open} aria-controls={open?panelId:undefined}><PaletteIcon/><i className="theme-current-dot" style={{'--theme-dot':current[2]}}/><span className="mobile-tool-label">Tema</span></button>
   <button className={`privacy-trigger v8-privacy-trigger${hidden?' active':''}`} type="button" onClick={()=>setHidden(x=>!x)} title={hidden?'Bakiyeleri göster':'Bakiyeleri gizle'} aria-label={hidden?'Bakiyeleri göster':'Bakiyeleri gizle'} aria-pressed={hidden}><EyeIcon hidden={hidden}/><span className="mobile-tool-label">{hidden?'Göster':'Gizle'}</span></button>
   <button className={`mode-trigger v8-mode-trigger${dark?' active':''}`} type="button" onClick={()=>setMode(dark?'light':'dark')} title={dark?'Açık moda geç':'Koyu moda geç'} aria-label={dark?'Açık moda geç':'Koyu moda geç'} aria-pressed={dark}><ModeIcon dark={dark}/><span className="mobile-tool-label">{dark?'Açık mod':'Koyu mod'}</span></button>
-  {open&&<div id={panelId} className="theme-panel v8-theme-panel theme-preview-panel" role="group" aria-label="Tema renkleri">{THEMES.map(([id,name,color])=><button key={id} type="button" className={theme===id?'active':''} style={{'--preview-color':color}} aria-pressed={theme===id} onClick={()=>{setTheme(id);setOpen(false);triggerRef.current?.focus()}}><i style={{'--theme-dot':color}}/><span>{name}<small>Önizleme</small></span></button>)}</div>}
+  {open&&<div id={panelId} className="theme-panel v8-theme-panel theme-preview-panel" role="group" aria-label="Tema renkleri">{THEMES.map(([id,name,color])=><button key={id} type="button" className={theme===id?'active':''} style={{'--preview-color':color}} aria-pressed={theme===id} onClick={()=>{setTheme(id);setOpen(false);triggerRef.current?.focus()}}><i style={{'--theme-dot':color}}/><span>{name}<small>Önizleme</small></span></button>)}<button type="button" className={`abx-fx-toggle${fx?' active':''}`} aria-pressed={fx} onClick={()=>setFxEnabled(!fx)}><i aria-hidden="true">✦</i><span>Efektler<small>{fx?'Açık · animasyon ve cam görünüm':'Kapalı · sade görünüm'}</small></span><b aria-hidden="true"/></button>{fx&&osReduced&&<button type="button" className={`abx-fx-toggle${forced?' active':''}`} aria-pressed={forced} onClick={()=>setMotionForced(!forced)}><i aria-hidden="true">↻</i><span>Animasyonları göster<small>{forced?'Açık · sistem ayarı yok sayılıyor':'Windows animasyonları kapalı olduğu için durgun'}</small></span><b aria-hidden="true"/></button>}</div>}
  </div>
 }
 
