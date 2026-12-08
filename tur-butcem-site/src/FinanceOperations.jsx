@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {createCashMovement,deleteCashMovement,updateCashMovement} from './api';
 import './styles/finance-operations.css';
 
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const emptyMovement=()=>({date:today(),kind:'Kasa Giriş',amount:'',currency:'TRY',rate:1,account:'',note:''});
 const money=(value)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}).format(Number(value)||0);
 const nativeMoney=(value,currency)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency,maximumFractionDigits:2}).format(Number(value)||0);
