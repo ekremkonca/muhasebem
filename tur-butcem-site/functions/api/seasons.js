@@ -44,6 +44,24 @@ export async function onRequestPost(context){
   try{
     const db=await getDb(context);await requireSession(context,db);
     const body=await context.request.json().catch(()=>({}));
+    if(body.action==='restore'){
+      const id=String(body.id||'');
+      if(!id)return json({error:'Sezon kimliği gerekli.'},400);
+      const archived=await db.prepare('SELECT id,title,data FROM season_archives WHERE id=?').bind(id).first();
+      if(!archived)return json({error:'Sezon arşivi bulunamadı.'},404);
+      const data=parse(archived.data),records=Array.isArray(data.records)?data.records:[];
+      if(!records.length)return json({error:'Bu arşivde geri yüklenecek muhasebe kaydı yok.'},400);
+      const statements=records.map(row=>db.prepare(`
+        INSERT OR IGNORE INTO records
+        (id,date,tour,guest,agency,ship,type,amount,currency,status,due_date,paid_amount,tags,source_event_id,note,deleted_at,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,COALESCE(?,CURRENT_TIMESTAMP),COALESCE(?,CURRENT_TIMESTAMP))
+      `).bind(row.id,row.date,row.tour||'',row.guest||'',row.agency||'',row.ship||'',row.type,row.amount,row.currency,row.status,row.due_date||'',row.paid_amount||0,row.tags||'',row.source_event_id||'',row.note||'',row.created_at||null,row.updated_at||null));
+      await snapshotRecords(db,`Arşiv geri yükleme öncesi — ${archived.title}`,'pre-season-restore');
+      const results=await db.batch(statements);
+      const restored=results.reduce((sum,result)=>sum+Number(result.meta?.changes||0),0);
+      await audit(db,id,'season_restore',{title:archived.title,restored,total:records.length});
+      return json({ok:true,restored,total:records.length});
+    }
     if(body.action!=='archive')return json({error:'Geçersiz sezon işlemi.'},400);
     const title=String(body.title||'').trim().slice(0,80),startDate=String(body.startDate||''),endDate=String(body.endDate||''),newTitle=String(body.newTitle||'Yeni Sezon').trim().slice(0,80),newStart=String(body.newStart||'');
     const carryReceivables=body.carryReceivables!==false;
