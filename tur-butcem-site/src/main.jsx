@@ -16,7 +16,7 @@ import './styles/ui-polish-v9.css';
 import './styles/visual-overhaul-v10.css';
 import { SITE_NAV_EVENT } from './navigation.js';
 
-const PUBLIC_ASSET_VERSION='20261208-modern-overhaul-v1';
+const PUBLIC_ASSET_VERSION='20261208-visual-overhaul-v10';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
