@@ -160,7 +160,7 @@ export async function onRequestDelete(context){
     if(permanent){
       const archived=await db.prepare('SELECT id,title,start_date,end_date,summary,data FROM season_archives WHERE id=? AND deleted_at IS NOT NULL').bind(id).first();
       if(!archived)return json({error:'Kalıcı silme yalnızca arşiv çöp kutusundaki kayıtlar için kullanılabilir.'},409);
-      await audit(db,id,'season_archive_purge',{title:archived.title,startDate:archived.start_date,endDate:archived.end_date,summary:parse(archived.summary),data:parse(archived.data)});
+      await audit(db,id,'season_archive_purge',{title:archived.title,startDate:archived.start_date,endDate:archived.end_date});
       const result=await db.prepare('DELETE FROM season_archives WHERE id=? AND deleted_at IS NOT NULL').bind(id).run();
       if(!result.meta?.changes)return json({error:'Arşiv bulunamadı veya zaten silinmiş.'},404);
       return json({ok:true,id,permanent:true});
