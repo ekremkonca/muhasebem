@@ -319,3 +319,18 @@ html.ab-ui body .theme-panel .abx-fx-toggle.active>b{background:var(--ab-accent)
 html.ab-ui body .theme-panel .abx-fx-toggle.active>b::after{transform:translateX(16px)}
 html.ab-ui body .theme-panel:has(.abx-fx-toggle),
 html.ab-ui[data-mode] body #root .theme-panel:has(.abx-fx-toggle){height:auto!important;max-height:min(78vh,640px)!important;overflow-y:auto!important;grid-auto-rows:auto!important}
+
+/* ---------- Analytics block motion ------------------------------------ */
+html.ab-ui.abx body:not(.ab-off) #root :is(.ab-analytics-bar,.ab-analytics-grid>*){animation:abx-rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+html.ab-ui.abx body:not(.ab-off) #root .ab-analytics-grid>*:nth-child(1){animation-delay:.4s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-analytics-grid>*:nth-child(2){animation-delay:.46s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-analytics-grid>*:nth-child(3){animation-delay:.52s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-analytics-grid>*:nth-child(4){animation-delay:.58s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-analytics-grid>*:nth-child(5){animation-delay:.64s}
+html.ab-ui.abx body:not(.ab-off) #root .ab-spark-line{stroke-dasharray:1;animation:abx-draw 1.2s cubic-bezier(.4,0,.2,1) .5s backwards;filter:drop-shadow(0 3px 4px color-mix(in srgb,var(--tone) 40%,transparent))}
+html.ab-ui.abx body:not(.ab-off) #root .ab-gauge-fill{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ab-green) 50%,transparent))}
+html.ab-ui.abx body:not(.ab-off) #root .ab-donut-seg{animation:abx-fade .8s ease .5s backwards}
+html.ab-ui.abx body:not(.ab-off) #root .ab-col-track i{animation:abx-grow .8s cubic-bezier(.2,.8,.2,1) .6s backwards;transform-origin:bottom}
+html.ab-ui.abx body:not(.ab-off) #root .ab-bar-track i{animation:abx-grow-x .8s cubic-bezier(.2,.8,.2,1) .5s backwards;transform-origin:left}
+@keyframes abx-grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes abx-grow-x{from{transform:scaleX(0)}to{transform:none}}

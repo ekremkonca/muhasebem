@@ -41,10 +41,22 @@ const compact = (n) =>
  * Presentational chart only: receives already-computed monthly totals.
  * months: [{ key, label, income, expense }]
  */
-export default function CashflowChart({ months, currency, money }) {
+const RANGES = [["6", "6A"], ["12", "12A"], ["all", "Tümü"]];
+const monthTitle = (key) => {
+  const [y, m] = String(key).split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+};
+
+export default function CashflowChart({ months: allMonths, currency, money }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState(null);
+  const [range, setRange] = useState("12");
+  const [show, setShow] = useState({ income: true, expense: true });
+  const months = useMemo(() => (range === "all" ? allMonths : allMonths.slice(-Number(range))), [allMonths, range]);
+  // At least one series always stays visible.
+  const toggle = (key) => setShow((s) => (s[key] && !s[key === "income" ? "expense" : "income"] ? s : { ...s, [key]: !s[key] }));
+  useEffect(() => setHover(null), [range]);
   const height = 236;
   const pad = { top: 22, right: 14, bottom: 30, left: 46 };
 
@@ -57,7 +69,7 @@ export default function CashflowChart({ months, currency, money }) {
   }, []);
 
   const totals = useMemo(() => months.reduce((acc, m) => ({ income: acc.income + m.income, expense: acc.expense + m.expense }), { income: 0, expense: 0 }), [months]);
-  const max = niceMax(Math.max(1, ...months.map((m) => Math.max(m.income, m.expense))));
+  const max = niceMax(Math.max(1, ...months.map((m) => Math.max(show.income ? m.income : 0, show.expense ? m.expense : 0))));
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const step = months.length > 1 ? innerW / (months.length - 1) : 0;
@@ -80,7 +92,8 @@ export default function CashflowChart({ months, currency, money }) {
   };
   const active = hover ?? (months.length ? months.length - 1 : null);
   const activeMonth = active != null ? months[active] : null;
-  const tipX = active != null ? Math.min(Math.max(x(active), pad.left + 70), width - pad.right - 70) : 0;
+  const tipHalf = show.income && show.expense ? 130 : 80;
+  const tipX = active != null ? Math.min(Math.max(x(active), pad.left + tipHalf), width - pad.right - tipHalf) : 0;
 
   return (
     <article className="ab-card ab-cashflow" aria-label="Aylık nakit akışı">
@@ -90,9 +103,16 @@ export default function CashflowChart({ months, currency, money }) {
           <strong className="ab-card-value">{money(totals.income - totals.expense, currency)}</strong>
           <small className="ab-card-sub">Tahsil edilen gelir − ödenen masraf</small>
         </div>
-        <div className="ab-legend" aria-hidden="true">
-          <span className="ab-legend-income">Gelir</span>
-          <span className="ab-legend-expense">Masraf</span>
+        <div className="ab-chart-controls">
+          <div className="ab-legend" role="group" aria-label="Seriler">
+            <button type="button" className={`ab-legend-income${show.income ? "" : " off"}`} aria-pressed={show.income} onClick={() => toggle("income")}>Gelir</button>
+            <button type="button" className={`ab-legend-expense${show.expense ? "" : " off"}`} aria-pressed={show.expense} onClick={() => toggle("expense")}>Masraf</button>
+          </div>
+          <div className="ab-seg" role="group" aria-label="Zaman aralığı">
+            {RANGES.map(([id, label]) => (
+              <button type="button" key={id} className={range === id ? "on" : ""} aria-pressed={range === id} onClick={() => setRange(id)}>{label}</button>
+            ))}
+          </div>
         </div>
       </div>
       <div className="ab-chart-wrap" ref={wrapRef}>
@@ -123,21 +143,26 @@ export default function CashflowChart({ months, currency, money }) {
                 <text className="ab-chart-axis ab-chart-axis-y" x={pad.left - 10} y={y(value) + 4} textAnchor="end">{compact(value)}</text>
               </g>
             ))}
-            {months.map((m, i) => (
-              <g key={m.key}>
-                <line className="ab-chart-vgrid" x1={x(i)} x2={x(i)} y1={pad.top} y2={base} />
-                <text className="ab-chart-axis" x={x(i)} y={height - 8} textAnchor="middle">{m.label}</text>
-              </g>
-            ))}
-            <path className="ab-area" d={area(expensePath, expensePts)} fill="url(#abExpenseFill)" />
-            <path className="ab-area" d={area(incomePath, incomePts)} fill="url(#abIncomeFill)" />
-            <path className="ab-line-expense" d={expensePath} pathLength="1" />
-            <path className="ab-line-income" d={incomePath} pathLength="1" />
+            {months.map((m, i) => {
+              // Thin out month labels so they never collide on long ranges.
+              const every = Math.max(1, Math.ceil(months.length / Math.max(2, Math.floor(innerW / 46))));
+              const showLabel = i % every === 0 || i === months.length - 1;
+              return (
+                <g key={m.key}>
+                  <line className="ab-chart-vgrid" x1={x(i)} x2={x(i)} y1={pad.top} y2={base} />
+                  {showLabel && <text className="ab-chart-axis" x={x(i)} y={height - 8} textAnchor="middle">{m.label}</text>}
+                </g>
+              );
+            })}
+            {show.expense && <path key={`ea-${range}`} className="ab-area" d={area(expensePath, expensePts)} fill="url(#abExpenseFill)" />}
+            {show.income && <path key={`ia-${range}`} className="ab-area" d={area(incomePath, incomePts)} fill="url(#abIncomeFill)" />}
+            {show.expense && <path key={`el-${range}`} className="ab-line-expense" d={expensePath} pathLength="1" />}
+            {show.income && <path key={`il-${range}`} className="ab-line-income" d={incomePath} pathLength="1" />}
             {activeMonth && (
               <g className="ab-chart-focus">
                 <line x1={x(active)} x2={x(active)} y1={pad.top} y2={base} />
-                <circle className="ab-dot-expense" cx={x(active)} cy={y(activeMonth.expense)} r="4.5" />
-                <circle className="ab-dot-income" cx={x(active)} cy={y(activeMonth.income)} r="6.5" />
+                {show.expense && <circle className="ab-dot-expense" cx={x(active)} cy={y(activeMonth.expense)} r="4.5" />}
+                {show.income && <circle className="ab-dot-income" cx={x(active)} cy={y(activeMonth.income)} r="6.5" />}
               </g>
             )}
           </svg>
@@ -146,9 +171,10 @@ export default function CashflowChart({ months, currency, money }) {
         )}
         {activeMonth && (
           <div className="ab-chart-tip" style={{ left: `${tipX}px` }} aria-live="polite">
-            <b>{activeMonth.label}</b>
-            <span className="ab-tip-income">{money(activeMonth.income, currency)}</span>
-            <span className="ab-tip-expense">{money(activeMonth.expense, currency)}</span>
+            <b>{monthTitle(activeMonth.key)}</b>
+            {show.income && <span className="ab-tip-income">{money(activeMonth.income, currency)}</span>}
+            {show.expense && <span className="ab-tip-expense">{money(activeMonth.expense, currency)}</span>}
+            {show.income && show.expense && <span className="ab-tip-net">Net {money(activeMonth.income - activeMonth.expense, currency)}</span>}
           </div>
         )}
       </div>

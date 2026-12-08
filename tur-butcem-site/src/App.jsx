@@ -11,6 +11,7 @@ import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
+import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -1132,12 +1133,36 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
     const all = [];
     for (let y = fy, m = fm; y < ly || (y === ly && m <= lm); m === 12 ? (y++, m = 1) : m++)
       all.push(`${y}-${String(m).padStart(2, "0")}`);
-    return all.slice(-12).map((key) => {
+    return all.map((key) => {
       const [y, m] = key.split("-").map(Number);
       const label = new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "short" });
       return { key, label, ...(byMonth.get(key) || { income: 0, expense: 0 }) };
     });
   }, [rows, convert]);
+  // Last 6 months per KPI for the sparkline, and change vs the previous month.
+  const kpiTrends = useMemo(() => {
+    const recent = cashflowMonths.slice(-6);
+    const pendingBy = new Map();
+    rows.forEach((r) => {
+      if (r.status === "Ödendi" || !isIncome(r)) return;
+      const key = String(r.date || "").slice(0, 7);
+      pendingBy.set(key, (pendingBy.get(key) || 0) + convert(r));
+    });
+    const change = (values) => {
+      if (values.length < 2) return null;
+      const prev = values[values.length - 2], last = values[values.length - 1];
+      // A tiny base month makes the percentage meaningless (e.g. +6000%), so skip it.
+      const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+      if (!(prev > 0) || prev < avg * 0.15) return null;
+      return Math.max(-999, Math.min(999, Math.round(((last - prev) / prev) * 100)));
+    };
+    const build = (values) => ({ values, change: change(values) });
+    return {
+      income: build(recent.map((m) => m.income)),
+      expense: build(recent.map((m) => m.expense)),
+      pending: build(recent.map((m) => pendingBy.get(m.key) || 0)),
+    };
+  }, [cashflowMonths, rows, convert]);
   const hello = useMemo(() => {
     const now = new Date();
     const hour = now.getHours();
@@ -1176,7 +1201,15 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
               <span className="ab-badge">{meta.badge}</span>
             </span>
             <small className="ab-kpi-label">{item.label}</small>
-            <strong className="ab-kpi-value"><CountUp value={item.value} format={(v) => money(v, currency)} /></strong>
+            <span className="ab-kpi-mid">
+              <strong className="ab-kpi-value"><CountUp value={item.value} format={(v) => money(v, currency)} /></strong>
+              {kpiTrends[item.tone] && <Sparkline values={kpiTrends[item.tone].values} label={`${item.label}: son ${kpiTrends[item.tone].values.length} ayın eğilimi`} />}
+            </span>
+            {Number.isFinite(kpiTrends[item.tone]?.change) && (() => {
+              const change = kpiTrends[item.tone].change;
+              const good = item.tone === "income" ? change >= 0 : change <= 0;
+              return <span className={`ab-kpi-trend ${good ? "good" : "bad"}`}><b aria-hidden="true">{change >= 0 ? "↑" : "↓"}</b> %{Math.abs(change)} <small>önceki aya göre</small></span>;
+            })()}
             <span className="ab-kpi-foot">
               <span className="ab-kpi-bar" aria-hidden="true"><i style={{ width: `${Math.max(item.value ? 4 : 0, share)}%` }} /></span>
               <em>{item.items.length} kayıt</em>
@@ -1204,6 +1237,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
         <p>Daireye dokunarak yeniden oynat</p>
       </article>
       </div>
+        <FintechInsights rows={rows} convert={convert} currency={currency} money={money} isIncome={isIncome} normalizeType={normalizeType} onDetail={setDetail} />
         <div className="command-pulse-actions ab-actions-row">
           <article className="pulse-cash-card home-cash-kasa-card">
             <span className="pulse-action-ring" aria-hidden="true">₺</span>

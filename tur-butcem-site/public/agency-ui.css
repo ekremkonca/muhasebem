@@ -947,3 +947,178 @@ html.ab-ui body:not(.ab-off) #root .modal-backdrop,
 html.ab-ui body:not(.ab-off) #root .v8-modal-backdrop,
 html.ab-ui body:not(.ab-off) #root .pulse-detail-backdrop,
 html.ab-ui body:not(.ab-off) #root .header-tool-panel-backdrop{z-index:1000!important}
+
+/* ---------- 25. Fintech analytics (sparklines, controls, insight charts) ---------- */
+/* Categorical palette validated with the dataviz validator (light + dark, CVD-safe). */
+html.ab-ui{--abc-1:#1ea4dc;--abc-2:#e0900b;--abc-3:#7c5cf0;--abc-4:#e0457b}
+html.ab-ui[data-mode="dark"]{--abc-1:#1d9fd6;--abc-2:#d48a0c;--abc-3:#9179f2;--abc-4:#e9598c}
+
+/* KPI: value + sparkline, change vs previous month */
+html.ab-ui body:not(.ab-off) #root .ab-kpi-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;min-width:0}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-mid .ab-kpi-value{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.ab-ui body:not(.ab-off) #root .ab-spark{flex:0 0 auto;width:84px;height:32px;overflow:visible}
+html.ab-ui body:not(.ab-off) #root .ab-spark-line{fill:none;stroke:var(--tone);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.ab-ui body:not(.ab-off) #root .ab-spark-area{fill:color-mix(in srgb,var(--tone) 14%,transparent);stroke:none}
+html.ab-ui body:not(.ab-off) #root .ab-spark-dot{fill:var(--tone);stroke:var(--ab-card);stroke-width:2}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-trend{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 var(--ab-font);color:var(--ab-ink-2)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-trend b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;font-size:11px}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-trend.good b{background:var(--ab-green-soft,#e7f7ee);color:var(--ab-green)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-trend.bad b{background:var(--ab-red-soft,#fdecec);color:var(--ab-red)}
+html.ab-ui body:not(.ab-off) #root .ab-kpi-trend small{font-weight:500;color:var(--ab-muted)}
+@media (max-width:560px){html.ab-ui body:not(.ab-off) #root .ab-spark{display:none}}
+
+/* Shared controls: legend toggles + segmented range */
+html.ab-ui body:not(.ab-off) #root .ab-chart-controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+html.ab-ui body:not(.ab-off) #root .ab-legend button{
+  all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:4px 6px;border-radius:8px;
+  font:500 13px/1 var(--ab-font);color:var(--ab-ink-2);transition:opacity .15s ease,background .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-legend button:hover{background:var(--ab-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-legend button:focus-visible{outline:2px solid var(--ab-accent);outline-offset:1px}
+html.ab-ui body:not(.ab-off) #root .ab-legend button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--ab-blue)}
+html.ab-ui body:not(.ab-off) #root .ab-legend button.ab-legend-expense::before{background:var(--ab-orange)}
+html.ab-ui body:not(.ab-off) #root .ab-legend button.off{opacity:.45;text-decoration:line-through}
+html.ab-ui body:not(.ab-off) #root .ab-legend button.off::before{background:transparent;box-shadow:inset 0 0 0 2px var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--ab-soft);border:1px solid var(--ab-line)}
+html.ab-ui body:not(.ab-off) #root .ab-seg button{
+  all:unset;box-sizing:border-box;cursor:pointer;padding:6px 10px;border-radius:7px;
+  font:600 12px/1 var(--ab-font);color:var(--ab-muted);white-space:nowrap;transition:background .15s ease,color .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-seg button:hover{color:var(--ab-ink)}
+html.ab-ui body:not(.ab-off) #root .ab-seg button.on{background:var(--ab-card);color:var(--ab-ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+html.ab-ui body:not(.ab-off) #root .ab-seg button:focus-visible{outline:2px solid var(--ab-accent);outline-offset:1px}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip .ab-tip-net{opacity:.8}
+html.ab-ui body:not(.ab-off) #root .ab-chart-tip .ab-tip-net::before{display:none}
+
+/* Analytics block */
+html.ab-ui body:not(.ab-off) #root .ab-analytics{margin-top:var(--ab-gap)}
+html.ab-ui body:not(.ab-off) #root .ab-analytics-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+html.ab-ui body:not(.ab-off) #root .ab-analytics-bar h3{margin:0;font:700 18px/1.2 var(--ab-font)!important;color:var(--ab-ink)!important;letter-spacing:-.01em}
+html.ab-ui body:not(.ab-off) #root .ab-analytics-bar small{display:block;margin-top:3px;font:500 12.5px/1.3 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-analytics-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--ab-gap)}
+html.ab-ui body:not(.ab-off) #root .ab-viz{position:relative;display:flex;flex-direction:column;gap:12px;padding:16px 18px!important;min-width:0}
+html.ab-ui body:not(.ab-off) #root .ab-viz-mix,
+html.ab-ui body:not(.ab-off) #root .ab-viz-agencies,
+html.ab-ui body:not(.ab-off) #root .ab-viz-gauge{grid-column:span 4}
+html.ab-ui body:not(.ab-off) #root .ab-viz-heat{grid-column:span 8}
+html.ab-ui body:not(.ab-off) #root .ab-viz-week{grid-column:span 4}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head small{display:block;margin-top:4px;font:400 12px/1.35 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-viz-head small b{color:var(--ab-ink);font-weight:600}
+html.ab-ui body:not(.ab-off) #root .ab-viz-chip{flex:0 0 auto;padding:5px 9px;border-radius:99px;background:var(--ab-soft);border:1px solid var(--ab-line);font:600 11.5px/1 var(--ab-font);color:var(--ab-ink-2);white-space:nowrap}
+html.ab-ui body:not(.ab-off) #root .ab-viz .ab-empty{padding:36px 0}
+html.ab-ui body:not(.ab-off) #root .ab-viz-tip{
+  position:absolute;z-index:5;transform:translate(-50%,-100%);pointer-events:none;
+  display:flex;flex-direction:column;gap:3px;padding:8px 11px;border-radius:10px;min-width:120px;
+  background:var(--ab-ink);color:var(--ab-card);box-shadow:0 10px 24px rgba(16,24,40,.22);
+  font:500 12px/1.25 var(--ab-font);white-space:nowrap;
+}
+html.ab-ui[data-mode="dark"] body:not(.ab-off) #root .ab-viz-tip{background:#2a2a2f;color:#f4f4f5}
+html.ab-ui body:not(.ab-off) #root .ab-viz-tip b{font-weight:700;text-transform:capitalize}
+html.ab-ui body:not(.ab-off) #root .ab-viz-tip span{opacity:.85}
+
+/* Donut */
+html.ab-ui body:not(.ab-off) #root .ab-mix-body{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px}
+html.ab-ui body:not(.ab-off) #root .ab-donut{width:150px;height:150px;display:block}
+html.ab-ui body:not(.ab-off) #root .ab-donut-track{fill:none;stroke:var(--ab-soft-2);stroke-width:16}
+html.ab-ui body:not(.ab-off) #root .ab-donut-seg{fill:none;stroke-width:16;cursor:pointer;transition:opacity .15s ease,stroke-width .15s ease}
+html.ab-ui body:not(.ab-off) #root .ab-donut-track,
+html.ab-ui body:not(.ab-off) #root .ab-donut-seg{transform:rotate(-90deg);transform-origin:80px 80px}
+html.ab-ui body:not(.ab-off) #root .ab-donut-seg:hover{stroke-width:20}
+html.ab-ui body:not(.ab-off) #root .ab-donut-seg.dim{opacity:.3}
+html.ab-ui body:not(.ab-off) #root .ab-donut-k{fill:var(--ab-muted);font:500 11px var(--ab-font)}
+html.ab-ui body:not(.ab-off) #root .ab-donut-v{fill:var(--ab-ink);font:700 19px var(--ab-font);letter-spacing:-.02em}
+html.ab-ui[data-balances="hidden"] body:not(.ab-off) #root .ab-donut-v{visibility:hidden}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list button{
+  all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:9px;
+  padding:7px 8px;border-radius:10px;transition:background .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list button:hover,
+html.ab-ui body:not(.ab-off) #root .ab-legend-list button.on{background:var(--ab-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list button:focus-visible{outline:2px solid var(--ab-accent)}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list i{width:10px;height:10px;border-radius:3px}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list span{display:flex;flex-direction:column;gap:2px;min-width:0;font:600 13px/1.2 var(--ab-font);color:var(--ab-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list b{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font:600 13px/1.2 var(--ab-font);color:var(--ab-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.ab-ui body:not(.ab-off) #root .ab-legend-list small{font:500 11.5px/1.2 var(--ab-font);color:var(--ab-muted)}
+
+/* Agency bars */
+html.ab-ui body:not(.ab-off) #root .ab-bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+html.ab-ui body:not(.ab-off) #root .ab-bars button{
+  all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto 6px;
+  column-gap:8px;row-gap:6px;align-items:center;padding:6px 8px;border-radius:10px;transition:background .15s ease;
+}
+html.ab-ui body:not(.ab-off) #root .ab-bars button:hover{background:var(--ab-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-bars button:focus-visible{outline:2px solid var(--ab-accent)}
+html.ab-ui body:not(.ab-off) #root .ab-bar-rank{grid-row:1/3;display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--ab-soft-2);font:700 11px/1 var(--ab-font);color:var(--ab-ink-2)}
+html.ab-ui body:not(.ab-off) #root .ab-bars li:first-child .ab-bar-rank{background:var(--ab-accent);color:#fff}
+html.ab-ui body:not(.ab-off) #root .ab-bar-name{font:600 13px/1.2 var(--ab-font);color:var(--ab-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.ab-ui body:not(.ab-off) #root .ab-bar-val{font:600 12.5px/1.2 var(--ab-font);color:var(--ab-ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.ab-ui body:not(.ab-off) #root .ab-bar-track{grid-column:2/4;height:6px;border-radius:99px;background:var(--ab-soft-2);overflow:hidden}
+html.ab-ui body:not(.ab-off) #root .ab-bar-track i{display:block;height:100%;border-radius:99px;background:var(--ab-accent);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+html.ab-ui body:not(.ab-off) #root .ab-bars button.other .ab-bar-track i{background:var(--ab-muted);opacity:.5}
+
+/* Gauge */
+html.ab-ui body:not(.ab-off) #root .ab-gauge-wrap{position:relative;width:min(220px,100%);margin:0 auto}
+html.ab-ui body:not(.ab-off) #root .ab-gauge{display:block;width:100%;height:auto;overflow:visible}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-track,
+html.ab-ui body:not(.ab-off) #root .ab-gauge-fill{fill:none;stroke-width:14;stroke-linecap:round}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-track{stroke:var(--ab-soft-2)}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-fill{stroke:var(--ab-green);transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-center{position:absolute;left:0;right:0;bottom:2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-center strong{font:700 28px/1 var(--ab-font);color:var(--ab-ink);letter-spacing:-.02em}
+html.ab-ui body:not(.ab-off) #root .ab-gauge-center small{font:500 12px/1 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.ab-ui body:not(.ab-off) #root .ab-stats>div,
+html.ab-ui body:not(.ab-off) #root .ab-stats>button{
+  all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:12px;
+  background:var(--ab-soft);border:1px solid var(--ab-line);min-width:0;
+}
+html.ab-ui body:not(.ab-off) #root .ab-stats>button{cursor:pointer;transition:border-color .15s ease}
+html.ab-ui body:not(.ab-off) #root .ab-stats>button:hover{border-color:color-mix(in srgb,var(--ab-accent) 45%,var(--ab-line))}
+html.ab-ui body:not(.ab-off) #root .ab-stats>button:focus-visible{outline:2px solid var(--ab-accent)}
+html.ab-ui body:not(.ab-off) #root .ab-stats span{font:500 11.5px/1.2 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-stats b{font:700 14px/1.2 var(--ab-font);color:var(--ab-ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Heatmap (sequential: one hue, light → dark) */
+html.ab-ui body:not(.ab-off) #root .ab-heat-scroll{overflow-x:auto;scrollbar-width:thin}
+html.ab-ui body:not(.ab-off) #root .ab-heat{display:block;width:100%;height:auto}
+html.ab-ui body:not(.ab-off) #root .ab-heat-label{fill:var(--ab-muted);font:500 9.5px var(--ab-font);text-transform:capitalize}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell{cursor:pointer;transition:stroke .1s ease}
+html.ab-ui body:not(.ab-off) #root rect.ab-heat-cell:hover{stroke:var(--ab-ink);stroke-width:1.5}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell.l0{fill:var(--ab-soft-2);background:var(--ab-soft-2)}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell.l1{fill:color-mix(in srgb,var(--ab-accent) 28%,var(--ab-card));background:color-mix(in srgb,var(--ab-accent) 28%,var(--ab-card))}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell.l2{fill:color-mix(in srgb,var(--ab-accent) 52%,var(--ab-card));background:color-mix(in srgb,var(--ab-accent) 52%,var(--ab-card))}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell.l3{fill:color-mix(in srgb,var(--ab-accent) 76%,var(--ab-card));background:color-mix(in srgb,var(--ab-accent) 76%,var(--ab-card))}
+html.ab-ui body:not(.ab-off) #root .ab-heat-cell.l4{fill:var(--ab-accent);background:var(--ab-accent)}
+html.ab-ui body:not(.ab-off) #root .ab-heat-scale{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:500 11px/1 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-heat-scale i{display:block;width:11px;height:11px;border-radius:3px;cursor:default}
+html.ab-ui body:not(.ab-off) #root .ab-heat-scale span{margin:0 4px}
+
+/* Weekday columns */
+html.ab-ui body:not(.ab-off) #root .ab-cols{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;min-height:150px}
+html.ab-ui body:not(.ab-off) #root .ab-cols button{all:unset;box-sizing:border-box;cursor:pointer;height:100%;display:flex;flex-direction:column;align-items:center;gap:7px}
+html.ab-ui body:not(.ab-off) #root .ab-cols button:focus-visible{outline:2px solid var(--ab-accent);border-radius:8px}
+html.ab-ui body:not(.ab-off) #root .ab-col-track{flex:1;width:100%;max-width:30px;display:flex;align-items:flex-end;border-radius:8px;background:var(--ab-soft)}
+html.ab-ui body:not(.ab-off) #root .ab-col-track i{display:block;width:100%;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ab-accent) 45%,var(--ab-card));transition:height .6s cubic-bezier(.2,.8,.2,1),background .15s ease}
+html.ab-ui body:not(.ab-off) #root .ab-cols button.top .ab-col-track i,
+html.ab-ui body:not(.ab-off) #root .ab-cols button:hover .ab-col-track i{background:var(--ab-accent)}
+html.ab-ui body:not(.ab-off) #root .ab-cols small{font:600 11.5px/1 var(--ab-font);color:var(--ab-muted)}
+html.ab-ui body:not(.ab-off) #root .ab-cols button.top small{color:var(--ab-ink)}
+
+@media (max-width:1280px){
+  html.ab-ui body:not(.ab-off) #root .ab-viz-mix,
+  html.ab-ui body:not(.ab-off) #root .ab-viz-agencies{grid-column:span 6}
+  html.ab-ui body:not(.ab-off) #root .ab-viz-gauge,
+  html.ab-ui body:not(.ab-off) #root .ab-viz-week{grid-column:span 5}
+  html.ab-ui body:not(.ab-off) #root .ab-viz-heat{grid-column:span 7}
+}
+@media (max-width:900px){
+  html.ab-ui body:not(.ab-off) #root .ab-analytics-grid>*{grid-column:1/-1!important}
+}
+@media (max-width:420px){
+  html.ab-ui body:not(.ab-off) #root .ab-mix-body{grid-template-columns:1fr;justify-items:center}
+  html.ab-ui body:not(.ab-off) #root .ab-legend-list{width:100%}
+  html.ab-ui body:not(.ab-off) #root .ab-chart-controls{align-items:flex-start}
+  html.ab-ui body:not(.ab-off) #root .ab-cashflow .ab-card-head{flex-direction:column}
+}
