@@ -1198,7 +1198,7 @@ function Dashboard({ onSignedOut }) {
       const seasonStart=seasons?.active?.startDate||MIN_DATE;
       setActiveSeason(seasons?.active||{title:'Aktif Sezon',startDate:MIN_DATE});
       setCustomFrom(seasonStart);
-      setRows(r.filter((x) => x.date >= seasonStart).map(normalizeRecord));
+      setRows(r.map(normalizeRecord));
       setEvents(e);
       setRates(s.rates);
       setRatesUpdatedAt(s.updatedAt);
@@ -1255,7 +1255,7 @@ function Dashboard({ onSignedOut }) {
     if (datePreset === "year") return [`${now.getFullYear()}-01-01`, to];
     if (datePreset === "custom")
       return [customFrom || activeSeason.startDate || MIN_DATE, customTo || to];
-    return [activeSeason.startDate || MIN_DATE, "9999-12-31"];
+    return [MIN_DATE, "9999-12-31"];
   }, [datePreset, customFrom, customTo, activeSeason.startDate]);
   const seasonRows = useMemo(
     () => rows.filter((r) => r.date >= (activeSeason.startDate||MIN_DATE)),
@@ -1267,12 +1267,12 @@ function Dashboard({ onSignedOut }) {
   );
   const accountingRows = useMemo(
     () =>
-      seasonRows.filter(
+      rows.filter(
         (r) =>
           r.date >= dateRange[0] &&
           r.date <= dateRange[1],
       ),
-    [seasonRows, dateRange],
+    [rows, dateRange],
   );
   const filteredRows = useMemo(() => {
     const q = tidy(search);
