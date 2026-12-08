@@ -216,6 +216,7 @@ export async function archiveSeason(payload) {
 }
 export async function loadSeasonArchivesTrash() { return request('/api/seasons?trash=1'); }
 export async function deleteSeasonArchive(id) { return request(`/api/seasons?id=${encodeURIComponent(id)}`, { method: 'DELETE' }); }
+export async function permanentlyDeleteSeasonArchive(id) { return request(`/api/seasons?id=${encodeURIComponent(id)}&permanent=1`, { method: 'DELETE' }); }
 export async function restoreSeasonArchive(id) { return request('/api/seasons', { method: 'POST', body: JSON.stringify({ action: 'restore-archive', id }) }); }
 export async function restoreSeason(id) {
   return request("/api/seasons", {
