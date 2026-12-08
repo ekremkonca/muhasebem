@@ -73,9 +73,18 @@ export async function onRequestPost(context){
     const carryReceivables=body.carryReceivables!==false;
     if(!title)return json({error:'Sezon adı gerekli.'},400);
     if(!dateOk(startDate)||!dateOk(endDate)||startDate>endDate)return json({error:'Geçerli sezon tarih aralığı gerekli.'},400);
-    if(!dateOk(newStart)||newStart<=endDate)return json({error:'Yeni sezon başlangıcı, kapanan sezonun bitişinden sonra olmalı.'},400);
-    const duplicate=await db.prepare('SELECT id FROM season_archives WHERE title=? OR (start_date=? AND end_date=?)').bind(title,startDate,endDate).first();
-    if(duplicate)return json({error:'Bu ad veya tarih aralığıyla bir sezon zaten arşivlenmiş.'},409);
+    const activeSetting=await db.prepare("SELECT value FROM settings WHERE key='active_season_start'").first();
+    const activeStart=activeSetting?.value||'2026-04-01';
+    const historical=endDate<activeStart;
+    if(startDate<activeStart&&!historical)return json({error:'Arşiv tarih aralığı aktif sezonla kesişemez. Geçmiş sezonu tamamen kapsayan tarihleri seçin.'},400);
+    if(!historical&&(!dateOk(newStart)||newStart<=endDate))return json({error:'Yeni sezon başlangıcı, kapanan sezonun bitişinden sonra olmalı.'},400);
+    const existingArchive=historical?await db.prepare('SELECT id,title,data FROM season_archives WHERE start_date=? AND end_date=? ORDER BY created_at DESC LIMIT 1').bind(startDate,endDate).first():null;
+    const duplicate=await db.prepare('SELECT id FROM season_archives WHERE title=? AND id<>?').bind(title,existingArchive?.id||'').first();
+    if(duplicate)return json({error:'Bu adla başka bir sezon arşivi zaten var.'},409);
+    if(!historical){
+      const sameRange=await db.prepare('SELECT id FROM season_archives WHERE start_date=? AND end_date=?').bind(startDate,endDate).first();
+      if(sameRange)return json({error:'Bu tarih aralığı zaten arşivlenmiş.'},409);
+    }
     const [recordsResult,eventsResult,movementsResult,closingsResult,rates]=await Promise.all([
       db.prepare('SELECT * FROM records WHERE deleted_at IS NULL AND date BETWEEN ? AND ? ORDER BY date,created_at').bind(startDate,endDate).all(),
       db.prepare('SELECT * FROM calendar_events WHERE date BETWEEN ? AND ? ORDER BY date,time,created_at').bind(startDate,endDate).all(),
@@ -85,26 +94,43 @@ export async function onRequestPost(context){
     ]);
     const records=recordsResult.results||[],events=eventsResult.results||[],movements=movementsResult.results||[],closings=closingsResult.results||[];
     if(!records.length&&!events.length)return json({error:'Bu tarih aralığında arşivlenecek kayıt bulunamadı.'},400);
-    const summary=summarizeSeason(records,rates,startDate,events),id=crypto.randomUUID();
-    const data={version:1,records,events,movements,closings,archivedRates:rates};
+    const previousData=historical?parse(existingArchive?.data):{};
+    const mergeById=(previous,current)=>{
+      const merged=new Map((Array.isArray(previous)?previous:[]).map(row=>[row.id,row]));
+      for(const row of current)merged.set(row.id,row);
+      return [...merged.values()].sort((a,b)=>String(a.date||a.month||'').localeCompare(String(b.date||b.month||'')));
+    };
+    const archivedRecords=historical?mergeById(previousData.records,records):records;
+    const archivedEvents=historical?mergeById(previousData.events,events):events;
+    const archivedMovements=historical?mergeById(previousData.movements,movements):movements;
+    const archivedClosings=historical?mergeById(previousData.closings,closings):closings;
+    const archivedRates=historical?(previousData.archivedRates||rates):rates;
+    const summary=summarizeSeason(archivedRecords,archivedRates,startDate,archivedEvents),id=existingArchive?.id||crypto.randomUUID();
+    const data={version:1,records:archivedRecords,events:archivedEvents,movements:archivedMovements,closings:archivedClosings,archivedRates};
     await snapshotRecords(db,`Sezon arşivi öncesi — ${title}`,'pre-season-archive');
     const statements=[
-      db.prepare('INSERT INTO season_archives (id,title,start_date,end_date,summary,data) VALUES (?,?,?,?,?,?)').bind(id,title,startDate,endDate,JSON.stringify(summary),JSON.stringify(data)),
+      historical&&existingArchive
+        ?db.prepare('UPDATE season_archives SET title=?,start_date=?,end_date=?,summary=?,data=? WHERE id=?').bind(title,startDate,endDate,JSON.stringify(summary),JSON.stringify(data),id)
+        :db.prepare('INSERT INTO season_archives (id,title,start_date,end_date,summary,data) VALUES (?,?,?,?,?,?)').bind(id,title,startDate,endDate,JSON.stringify(summary),JSON.stringify(data)),
       db.prepare('DELETE FROM calendar_events WHERE date BETWEEN ? AND ?').bind(startDate,endDate),
       db.prepare('DELETE FROM records WHERE deleted_at IS NULL AND date BETWEEN ? AND ?').bind(startDate,endDate),
       db.prepare('DELETE FROM cash_movements WHERE date BETWEEN ? AND ?').bind(startDate,endDate),
       db.prepare('DELETE FROM month_closings WHERE month BETWEEN ? AND ?').bind(startDate.slice(0,7),endDate.slice(0,7)),
-      db.prepare("INSERT INTO settings(key,value,updated_at) VALUES('active_season_title',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind(newTitle||'Yeni Sezon'),
-      db.prepare("INSERT INTO settings(key,value,updated_at) VALUES('active_season_start',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind(newStart),
     ];
-    if(carryReceivables){
+    if(!historical){
+      statements.push(
+        db.prepare("INSERT INTO settings(key,value,updated_at) VALUES('active_season_title',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind(newTitle||'Yeni Sezon'),
+        db.prepare("INSERT INTO settings(key,value,updated_at) VALUES('active_season_start',?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind(newStart),
+      );
+    }
+    if(carryReceivables&&!historical){
       for(const row of records.filter(row=>row.status==='Ödenmedi'&&['Tur Geliri','Bahşiş','Komisyon'].includes(row.type)&&number(row.amount)>number(row.paid_amount))){
         const remaining=Math.max(0,number(row.amount)-number(row.paid_amount));
         statements.push(db.prepare(`INSERT INTO records (id,date,tour,guest,agency,ship,type,amount,currency,status,due_date,paid_amount,tags,source_event_id,note,deleted_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'Ödenmedi',?,0,?,'',?,NULL,CURRENT_TIMESTAMP)`).bind(crypto.randomUUID(),newStart,row.tour,row.guest,row.agency,row.ship,row.type,remaining,row.currency,row.due_date&&row.due_date>=newStart?row.due_date:newStart,row.tags,`Devreden alacak — ${title}${row.note?` · ${row.note}`:''}`));
       }
     }
     await db.batch(statements);
-    await audit(db,id,'season_archive',{title,startDate,endDate,newTitle,newStart,carryReceivables,summary});
-    return json({ok:true,id,summary,carriedReceivables:carryReceivables?records.filter(row=>row.status==='Ödenmedi'&&['Tur Geliri','Bahşiş','Komisyon'].includes(row.type)&&number(row.amount)>number(row.paid_amount)).length:0},201);
+    await audit(db,id,historical?'season_rearchive':'season_archive',{title,startDate,endDate,newTitle:historical?null:newTitle,newStart:historical?null:newStart,carryReceivables:historical?false:carryReceivables,summary});
+    return json({ok:true,id,summary,historical,archivedRecords:archivedRecords.length,carriedReceivables:!historical&&carryReceivables?records.filter(row=>row.status==='Ödenmedi'&&['Tur Geliri','Bahşiş','Komisyon'].includes(row.type)&&number(row.amount)>number(row.paid_amount)).length:0},historical&&existingArchive?200:201);
   }catch(error){return errorResponse(error,'Sezon arşivlenemedi.')}
 }
