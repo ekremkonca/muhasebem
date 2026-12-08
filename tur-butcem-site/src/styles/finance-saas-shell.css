@@ -25,7 +25,7 @@
 .finance-saas-mobile-nav{display:none}
 .finance-saas-content .home-v7-header{position:relative;top:auto;z-index:4;min-height:58px;display:flex;align-items:center;justify-content:flex-end;padding:8px 0 13px;margin:0 0 13px;background:transparent;border:0;border-bottom:1px solid #e5eaf2;box-shadow:none}
 .finance-saas-content .home-v7-header .brand{display:none}.finance-saas-content .home-v7-header .header-actions{gap:9px}
-.finance-saas-content .market-ticker{margin:0 0 16px;border:1px solid #e7edf4;border-radius:10px;background:#fff;box-shadow:0 2px 7px #223c6708}
+.finance-saas-content .market-ticker-host{margin:0 0 16px;border:1px solid #e7edf4;border-radius:10px;background:#fff;box-shadow:0 2px 7px #223c6708}
 .finance-saas-content .v7-dashboard{max-width:none;margin:0;padding:0;background:transparent}
 .finance-saas-content .v7-filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:13px;padding:13px 15px;margin:0 0 17px;border:1px solid #e6ebf3;border-radius:12px;background:#fff;box-shadow:0 3px 12px #223c6707}
 .finance-saas-content .searchbox{min-width:220px;flex:1;border:1px solid #e8edf4;border-radius:8px;background:#fafbfd}
