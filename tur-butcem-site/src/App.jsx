@@ -1255,7 +1255,7 @@ function Dashboard({ onSignedOut }) {
     if (datePreset === "year") return [`${now.getFullYear()}-01-01`, to];
     if (datePreset === "custom")
       return [customFrom || activeSeason.startDate || MIN_DATE, customTo || to];
-    return [MIN_DATE, "9999-12-31"];
+    return ["0001-01-01", "9999-12-31"];
   }, [datePreset, customFrom, customTo, activeSeason.startDate]);
   const seasonRows = useMemo(
     () => rows.filter((r) => r.date >= (activeSeason.startDate||MIN_DATE)),
