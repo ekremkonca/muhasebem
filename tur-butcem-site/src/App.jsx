@@ -1022,6 +1022,78 @@ function MonthlySummary({ rows, currency, convert }) {
   );
 }
 
+
+function FinanceAnalyticsDashboard({ rows, currency, convert }) {
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setDate(1);
+    date.setMonth(date.getMonth() - 5 + index);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    const monthRows = rows.filter(row => String(row.date || "").startsWith(key) && row.status !== "İade edildi");
+    const paidValue = row => Math.max(0, Number(row.paid_amount ?? (row.status === "Ödendi" ? row.amount : 0)));
+    const income = monthRows.filter(row => isIncome(row)).reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0);
+    const expense = monthRows.filter(row => isExpense(row)).reduce((sum, row) => sum + convert({ ...row, amount: paidValue(row) }), 0);
+    return { key, label: date.toLocaleDateString("tr-TR", { month: "short" }), income, expense };
+  });
+  const maxValue = Math.max(1, ...months.flatMap(item => [item.income, item.expense]));
+  const chartY = value => 194 - (value / maxValue) * 166;
+  const chartX = index => 34 + index * 122;
+  const linePoints = key => months.map((item, index) => `${chartX(index)},${chartY(item[key])}`).join(" ");
+  const totals = ["Tur Geliri", "Tur Masrafı", "Bahşiş", "Komisyon"].map(type => ({
+    type,
+    value: rows.filter(row => normalizeType(row.type) === type && row.status !== "İade edildi")
+      .reduce((sum, row) => sum + convert({ ...row, amount: Math.max(0, Number(row.paid_amount ?? (row.status === "Ödendi" ? row.amount : 0))) }), 0)
+  }));
+  const categoryTotal = totals.reduce((sum, item) => sum + item.value, 0);
+  const colors = ["#3868e8", "#f19a55", "#27b58a", "#8b78df"];
+  let offset = 0;
+  const gradient = totals.map((item, index) => {
+    const start = offset;
+    offset += categoryTotal > 0 ? item.value / categoryTotal * 100 : 0;
+    return `${colors[index]} ${start}% ${offset}%`;
+  }).join(", ");
+  const format = value => money(value, currency);
+  return <section className="finance-analytics" aria-label="Finansal grafikler">
+    <div className="finance-analytics-heading"><div><span className="eyebrow">ANALİTİK</span><h2>Finansal performans</h2><p>Gerçek muhasebe kayıtlarından hesaplanan dönemsel görünüm.</p></div><span className="finance-analytics-period">Son 6 ay</span></div>
+    <div className="finance-analytics-grid">
+      <article className="finance-analytics-card finance-trend-card">
+        <header><div><h3>Gelir ve gider akışı</h3><p>Aylık tahsil edilen tutarlar · {currency}</p></div><div className="finance-chart-legend"><span><i className="legend-income"/>Gelir</span><span><i className="legend-expense"/>Gider</span></div></header>
+        <div className="finance-line-chart-wrap">
+          <svg className="finance-line-chart" viewBox="0 0 700 230" role="img" aria-label="Son altı ayın gelir ve gider çizgi grafiği">
+            {[28,69,110,151,194].map(y => <line key={y} x1="25" x2="680" y1={y} y2={y} className="finance-chart-gridline"/>)}
+            <polyline points={linePoints("income")} className="finance-chart-line income-line"/>
+            <polyline points={linePoints("expense")} className="finance-chart-line expense-line"/>
+            {months.map((item,index)=><g key={item.key}>
+              <circle cx={chartX(index)} cy={chartY(item.income)} r="4.5" className="finance-chart-point income-point"><title>{item.label}: gelir {format(item.income)}</title></circle>
+              <circle cx={chartX(index)} cy={chartY(item.expense)} r="4.5" className="finance-chart-point expense-point"><title>{item.label}: gider {format(item.expense)}</title></circle>
+              <text x={chartX(index)} y="220" textAnchor="middle" className="finance-chart-month">{item.label}</text>
+            </g>)}
+          </svg>
+        </div>
+        <div className="finance-chart-summary">
+          <div><span>6 aylık gelir</span><strong>{format(months.reduce((sum,item)=>sum+item.income,0))}</strong></div>
+          <div><span>6 aylık gider</span><strong>{format(months.reduce((sum,item)=>sum+item.expense,0))}</strong></div>
+          <div><span>Net fark</span><strong>{format(months.reduce((sum,item)=>sum+item.income-item.expense,0))}</strong></div>
+        </div>
+      </article>
+      <article className="finance-analytics-card finance-category-card">
+        <header><div><h3>Gelir ve gider dağılımı</h3><p>İşlem türüne göre toplamlar</p></div></header>
+        <div className="finance-donut-layout">
+          <div className="finance-donut" style={{background: categoryTotal ? `conic-gradient(${gradient})` : "#edf1f7"}}><div><strong>{format(categoryTotal)}</strong><small>Toplam hacim</small></div></div>
+          <div className="finance-donut-legend">{totals.map((item,index)=><div key={item.type}><i style={{background:colors[index]}}/><span>{item.type}</span><strong>{format(item.value)}</strong></div>)}</div>
+        </div>
+      </article>
+    </div>
+    <div className="finance-monthly-bars">
+      {months.map(item=><div key={item.key} className="finance-month-bar">
+        <div className="finance-month-bar-values"><span>{format(item.income)}</span><span>{format(item.expense)}</span></div>
+        <div className="finance-month-bar-track"><i style={{height:`${Math.max(2,item.income/maxValue*100)}%`}}/><b style={{height:`${Math.max(2,item.expense/maxValue*100)}%`}}/></div>
+        <small>{item.label}</small>
+      </div>)}
+    </div>
+  </section>;
+}
+
 function DailyGreeting({rows,currency,convert}){
  const now=new Date(),hour=now.getHours(),greeting=hour<12?'Günaydın':hour<18?'İyi günler':'İyi akşamlar',todayKey=localISO(now),todayRows=rows.filter(r=>r.date===todayKey&&r.status==='Ödendi');
  const todayIncome=todayRows.filter(isIncome).reduce((s,r)=>s+convert(r),0),todayTours=todayRows.filter(r=>normalizeType(r.type)==='Tur Geliri').length;
@@ -1852,6 +1924,7 @@ function Dashboard({ onSignedOut }) {
             </button>
           </div>
         </section>
+        <FinanceAnalyticsDashboard rows={seasonRows} currency={currency} convert={accountingValue} />
         <div className="v7-layout unified-accounting-layout">
           <div className="v7-left">
         <div className="accounting-overview-row">
