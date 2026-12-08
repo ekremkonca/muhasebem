@@ -34,7 +34,7 @@ function ArchiveModal({active,records,onClose,onDone}){
 }
 
 export default function SeasonArchive(){
- const[auth,setAuth]=useState({loading:true,authenticated:false}),[archives,setArchives]=useState([]),[active,setActive]=useState({title:'Aktif Sezon',startDate:'2026-04-01'}),[records,setRecords]=useState([]),[events,setEvents]=useState([]),[selected,setSelected]=useState(null),[showArchive,setShowArchive]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ const[restoring,setRestoring]=useState(false),[auth,setAuth]=useState({loading:true,authenticated:false}),[archives,setArchives]=useState([]),[active,setActive]=useState({title:'Aktif Sezon',startDate:'2026-04-01'}),[records,setRecords]=useState([]),[events,setEvents]=useState([]),[selected,setSelected]=useState(null),[showArchive,setShowArchive]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');
  const load=async()=>{setLoading(true);setError('');try{const[data,rows,plans]=await Promise.all([loadSeasonArchives(),loadRecords(),loadEvents()]);setArchives(data.archives||[]);setActive(data.active||active);setRecords(rows);setEvents(plans)}catch(err){setError(err.message||'Arşiv bilgileri yüklenemedi.')}finally{setLoading(false)}};
  useEffect(()=>{getAuthStateWithRetry().then(state=>setAuth({loading:false,authenticated:Boolean(state.authenticated)})).catch(err=>{setAuth({loading:false,authenticated:false});setError(err.message||'Sunucuya bağlanılamadı.')})},[]);
  useEffect(()=>{if(auth.authenticated)load()},[auth.authenticated]);
