@@ -1390,3 +1390,45 @@ html.ab-ui:not([data-mode="dark"]) body:not(.ab-off) #root .ab-lc-tip .ab-ohlc{b
   html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:center}
   html.ab-ui body:not(.ab-off) #root .ab-detail-viz .ab-alloc-legend{flex:1 1 200px}
 }
+
+/* ---------- 29. Compact mobile top bar + page-specific header actions --- */
+/* Takvim / Rotalar / Arşiv / Varlıklar: records are added from Muhasebe, so the header
+   "Yeni kayıt" is hidden (kept in the DOM for the command palette). */
+html.ab-ui body:not(.ab-off) #root .home-v7-header .header-actions>.btn.primary{display:none!important}
+
+@media (max-width:720px){
+  html.ab-ui body:not(.ab-off) #root .v7-header{
+    flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;
+    gap:10px!important;min-height:0!important;height:auto!important;
+    margin:0 0 12px!important;padding:8px 8px 8px 10px!important;border-radius:16px!important;
+    box-shadow:0 1px 2px rgba(16,24,40,.05)!important;
+  }
+  html.ab-ui body:not(.ab-off) #root .v7-header>.brand{
+    display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;height:auto!important;
+    justify-content:flex-start!important;align-items:center!important;gap:9px!important;margin:0!important;
+  }
+  html.ab-ui body:not(.ab-off) #root .v7-header .brand-mark{
+    width:32px!important;height:32px!important;flex:0 0 32px!important;margin:0!important;padding:3px!important;
+    border-radius:9px!important;background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;
+  }
+  html.ab-ui body:not(.ab-off) #root .v7-header>.brand::after{
+    font:700 15px/1.15 var(--ab-font)!important;letter-spacing:-.015em!important;color:var(--ab-ink)!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important;
+  }
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions{
+    flex:0 0 auto!important;width:auto!important;margin:0!important;gap:6px!important;
+  }
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .icon-btn,
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions .unified-settings-trigger,
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.icon-btn.header-tool,
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.btn{
+    width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+    flex:0 0 38px!important;padding:0!important;gap:0!important;border-radius:12px!important;justify-content:center!important;
+  }
+  /* Text buttons ("Aylık rapor") become icon buttons; the label stays for screen readers. */
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions>.btn{font-size:0!important;line-height:0!important}
+  html.ab-ui body:not(.ab-off) #root .v7-header .header-actions svg{width:18px!important;height:18px!important;flex:0 0 18px!important;margin:0!important}
+}
+@media (max-width:340px){
+  html.ab-ui body:not(.ab-off) #root .v7-header>.brand::after{font-size:13.5px!important}
+}
