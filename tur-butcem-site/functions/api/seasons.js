@@ -31,9 +31,9 @@ export const summarizeSeason=(records,rates,startDate='9999-12-31',events=[])=>{
 export async function onRequestGet(context){
   try{
     const db=await getDb(context);await requireSession(context,db);
-    const url=new URL(context.request.url),id=String(url.searchParams.get('id')||'');
-    if(id){const row=await db.prepare(`SELECT ${archiveFields},data FROM season_archives WHERE id=?`).bind(id).first();if(!row)return json({error:'Sezon arşivi bulunamadı.'},404);return json({archive:{...row,summary:parse(row.summary),data:parse(row.data)}})}
-    const result=await db.prepare(`SELECT ${archiveFields} FROM season_archives ORDER BY end_date DESC,created_at DESC`).all();
+    const url=new URL(context.request.url),id=String(url.searchParams.get('id')||''),trash=url.searchParams.get('trash')==='1';
+    if(id){const row=await db.prepare(`SELECT ${archiveFields},data FROM season_archives WHERE id=? AND deleted_at IS NULL`).bind(id).first();if(!row)return json({error:'Sezon arşivi bulunamadı.'},404);return json({archive:{...row,summary:parse(row.summary),data:parse(row.data)}})}
+    const result=await db.prepare(`SELECT ${archiveFields} FROM season_archives WHERE deleted_at IS ${trash?'NOT NULL':'NULL'} ORDER BY end_date DESC,created_at DESC`).all();
     const settings=await db.prepare("SELECT key,value FROM settings WHERE key IN ('active_season_title','active_season_start')").all();
     const active=Object.fromEntries((settings.results||[]).map(row=>[row.key,row.value]));
     return json({archives:(result.results||[]).map(row=>({...row,summary:parse(row.summary)})),active:{title:active.active_season_title||'Aktif Sezon',startDate:active.active_season_start||'2026-04-01'}});
@@ -44,6 +44,16 @@ export async function onRequestPost(context){
   try{
     const db=await getDb(context);await requireSession(context,db);
     const body=await context.request.json().catch(()=>({}));
+    if(body.action==='restore-archive'){
+      const id=String(body.id||'');
+      if(!id)return json({error:'Arşiv kimliği gerekli.'},400);
+      const archived=await db.prepare('SELECT id,title FROM season_archives WHERE id=? AND deleted_at IS NOT NULL').bind(id).first();
+      if(!archived)return json({error:'Çöp kutusunda arşiv bulunamadı.'},404);
+      await snapshotRecords(db,'Arşiv geri yükleme öncesi — '+archived.title,'pre-season-archive-restore');
+      await db.prepare('UPDATE season_archives SET deleted_at=NULL WHERE id=?').bind(id).run();
+      await audit(db,id,'season_archive_restore',{title:archived.title});
+      return json({ok:true,id,title:archived.title});
+    }
     if(body.action==='restore'){
       const id=String(body.id||'');
       if(!id)return json({error:'Sezon kimliği gerekli.'},400);
@@ -78,11 +88,11 @@ export async function onRequestPost(context){
     const historical=endDate<activeStart;
     if(startDate<activeStart&&!historical)return json({error:'Arşiv tarih aralığı aktif sezonla kesişemez. Geçmiş sezonu tamamen kapsayan tarihleri seçin.'},400);
     if(!historical&&(!dateOk(newStart)||newStart<=endDate))return json({error:'Yeni sezon başlangıcı, kapanan sezonun bitişinden sonra olmalı.'},400);
-    const existingArchive=historical?await db.prepare('SELECT id,title,data FROM season_archives WHERE start_date=? AND end_date=? ORDER BY created_at DESC LIMIT 1').bind(startDate,endDate).first():null;
-    const duplicate=await db.prepare('SELECT id FROM season_archives WHERE title=? AND id<>?').bind(title,existingArchive?.id||'').first();
+    const existingArchive=historical?await db.prepare('SELECT id,title,data FROM season_archives WHERE start_date=? AND end_date=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1').bind(startDate,endDate).first():null;
+    const duplicate=await db.prepare('SELECT id FROM season_archives WHERE title=? AND deleted_at IS NULL AND id<>?').bind(title,existingArchive?.id||'').first();
     if(duplicate)return json({error:'Bu adla başka bir sezon arşivi zaten var.'},409);
     if(!historical){
-      const sameRange=await db.prepare('SELECT id FROM season_archives WHERE start_date=? AND end_date=?').bind(startDate,endDate).first();
+      const sameRange=await db.prepare('SELECT id FROM season_archives WHERE start_date=? AND end_date=? AND deleted_at IS NULL').bind(startDate,endDate).first();
       if(sameRange)return json({error:'Bu tarih aralığı zaten arşivlenmiş.'},409);
     }
     const closingQuery=historical
@@ -141,4 +151,17 @@ export async function onRequestPost(context){
     await audit(db,id,historical?'season_rearchive':'season_archive',{title,startDate,endDate,newTitle:historical?null:newTitle,newStart:historical?null:newStart,carryReceivables:historical?false:carryReceivables,summary});
     return json({ok:true,id,summary,historical,archivedRecords:archivedRecords.length,carriedReceivables:!historical&&carryReceivables?records.filter(row=>row.status==='Ödenmedi'&&['Tur Geliri','Bahşiş','Komisyon'].includes(row.type)&&number(row.amount)>number(row.paid_amount)).length:0},historical&&existingArchive?200:201);
   }catch(error){return errorResponse(error,'Sezon arşivlenemedi.')}
+}
+export async function onRequestDelete(context){
+  try{
+    const db=await getDb(context);await requireSession(context,db);
+    const url=new URL(context.request.url),id=String(url.searchParams.get('id')||'');
+    if(!id)return json({error:'Arşiv kimliği gerekli.'},400);
+    const archived=await db.prepare('SELECT id,title FROM season_archives WHERE id=? AND deleted_at IS NULL').bind(id).first();
+    if(!archived)return json({error:'Arşiv bulunamadı veya zaten silinmiş.'},404);
+    await snapshotRecords(db,'Arşiv silme öncesi — '+archived.title,'pre-season-archive-delete');
+    await db.prepare("UPDATE season_archives SET deleted_at=CURRENT_TIMESTAMP WHERE id=? AND deleted_at IS NULL").bind(id).run();
+    await audit(db,id,'season_archive_delete',{title:archived.title});
+    return json({ok:true,id,deleted:true});
+  }catch(error){return errorResponse(error,'Arşiv silinemedi.')}
 }
