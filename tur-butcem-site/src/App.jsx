@@ -12,6 +12,7 @@ import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
 import { printMonthlyReport } from './reportPrint.js';
+import AppUpdateCard from "./AppUpdateCard.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
@@ -1905,6 +1906,7 @@ function Dashboard({ onSignedOut }) {
             <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kur güncellemesi</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp kutusu</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
+            <AppUpdateCard />
           </div></div></HeaderSettings>
 
           <button

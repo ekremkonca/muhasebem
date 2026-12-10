@@ -1,4 +1,5 @@
 import HeaderSettings from './HeaderSettings.jsx';
+import AppUpdateCard from './AppUpdateCard.jsx';
 import React from 'react';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
 import MarketTicker from './MarketTicker.jsx';
@@ -50,6 +51,7 @@ export default function HomePage({children,contentClassName=''}){
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('İşlem geçmişi')} title="İşlem geçmişi"><Icon name="history"/><span>İşlem geçmişi</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Çöp kutusu')} title="Çöp kutusu"><Icon name="box"/><span>Çöp kutusu</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Güvenlik')} title="Güvenlik"><Icon name="settings"/><span>Güvenlik</span></button>
+          <AppUpdateCard/>
         </div></div></HeaderSettings>
         <button className="btn secondary" type="button" onClick={()=>openAccountingTool('Aylık rapor')}><Icon name="report"/>Aylık rapor</button>
         <button className="btn primary" type="button" onClick={()=>openAccountingTool('Yeni kayıt')}><Icon name="plus"/>Yeni kayıt</button>
