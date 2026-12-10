@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     private WebView printView;
     private ProgressBar progressBar;
     private FrameLayout root;
+    private AppUpdater updater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,9 +91,11 @@ public class MainActivity extends Activity {
         setContentView(root);
         applySystemBars(Color.rgb(243, 244, 246), false);
         configureWebView();
+        updater = new AppUpdater(this);
 
         if (savedInstanceState == null) {
             webView.loadUrl(APP_URL);
+            updater.autoCheck();
         } else {
             webView.restoreState(savedInstanceState);
         }
@@ -113,7 +116,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.1");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.2");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -420,6 +423,18 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void checkForUpdate() {
+            runOnUiThread(() -> {
+                if (onAppPage()) updater.check(true);
+            });
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            return updater == null ? "" : updater.currentVersion();
+        }
+
+        @JavascriptInterface
         public void setSystemBars(final String color, final boolean dark) {
             runOnUiThread(() -> {
                 try {
@@ -443,6 +458,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        if (updater != null) updater.onResume();
     }
 
     @Override
@@ -464,6 +480,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (updater != null) updater.shutdown();
         if (printView != null) {
             printView.destroy();
             printView = null;

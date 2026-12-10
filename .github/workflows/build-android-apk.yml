@@ -10,9 +10,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_SIGNING_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -36,26 +42,73 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Build debug APK
-        run: gradle -p mobile-android --no-daemon :app:assembleDebug
+      - name: Read app version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/.*versionName '\([0-9.]*\)'.*/\1/p" mobile-android/app/build.gradle | head -1)
+          test -n "$VERSION"
+          echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # Permanent release key from repository secrets: every APK is signed the same way,
+      # so a new version installs over the old one (needed for in-app updates).
+      - name: Prepare signing key
+        if: env.HAS_SIGNING_KEY == 'true'
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          ALIAS=$(keytool -list -v -keystore "$KS" -storetype pkcs12 -storepass "$KEYSTORE_PASSWORD" | sed -n 's/^Alias name: //p' | head -1)
+          test -n "$ALIAS"
+          echo "ANDROID_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: env.HAS_SIGNING_KEY == 'true'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          gradle -p mobile-android --no-daemon :app:assembleRelease
+          APK=mobile-android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | head -3
+          mkdir -p dist-apk && cp "$APK" dist-apk/RehberlikMuhasebe.apk
+
+      - name: Build debug APK (no signing key configured)
+        if: env.HAS_SIGNING_KEY != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD secrets are missing: building a debug APK, no release is published."
+          gradle -p mobile-android --no-daemon :app:assembleDebug
+          mkdir -p dist-apk && cp mobile-android/app/build/outputs/apk/debug/app-debug.apk dist-apk/RehberlikMuhasebe.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Rehberlik-Muhasebe-APK
-          path: mobile-android/app/build/outputs/apk/debug/app-debug.apk
+          name: Rehberlik-Muhasebe-APK-${{ env.APP_VERSION }}
+          path: dist-apk/RehberlikMuhasebe.apk
           if-no-files-found: error
 
+      # Only signed builds from main become a release; the app's update check reads the latest release.
       - name: Publish APK release
+        if: env.HAS_SIGNING_KEY == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          APK="mobile-android/app/build/outputs/apk/debug/app-debug.apk"
-          TAG="mobile-v1.1.0"
+          TAG="mobile-v${APP_VERSION}"
+          APK="dist-apk/RehberlikMuhasebe.apk"
+          NOTES_FILE="mobile-android/RELEASE_NOTES.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK#RehberlikMuhasebe.apk" --clobber
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --notes-file "$NOTES_FILE" --latest
           else
-            gh release create "$TAG" "$APK#RehberlikMuhasebe.apk" --target "${GITHUB_SHA}" --title "Rehberlik Muhasebe Android v1.1.0" --notes "Android APK v1.1.0: parmak izi girişi, tasarımlı PDF raporlar, dosya paylaşımı, koyu tema uyumu. Canlı rehberlikmuhasebe.pages.dev sitesini kullanır; web ve APK aynı D1 veritabanını görür."
+            gh release create "$TAG" "$APK" --target "${GITHUB_SHA}" --title "Rehberlik Muhasebe Android v${APP_VERSION}" --notes-file "$NOTES_FILE" --latest
           fi
