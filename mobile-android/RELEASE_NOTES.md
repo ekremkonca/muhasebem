@@ -1,7 +1,8 @@
-## Yenilikler
+## Yenilikler (v1.3.0)
 
-- Uygulama içi güncelleme: Ayarlar → "Güncellemeleri kontrol et". Yeni sürüm varsa tek dokunuşla indirilir ve kurulur.
-- Uygulama açılışta yeni sürümü kendisi de kontrol eder (12 saatte bir).
-- Kalıcı imza: bundan sonraki sürümler eski sürümün üzerine kurulur, kaldırmaya gerek yok.
-
-Canlı rehberlikmuhasebe.pages.dev sitesini kullanır; web ve uygulama aynı veritabanını görür.
+- Hızlı kayıt: sağ alttaki + düğmesiyle alttan açılan sade form. Son turlar ve acentalar tek dokunuşla seçilir.
+- Aşağı çekip yenileme ve sayfalar arasında akıcı geçişler.
+- Piyasa şeridi, telefonda animasyonlar azaltılmış olsa da canlı kayıyor.
+- Yenilenmiş Ev Kasa düzenleme paneli.
+- Arşivde geçmiş sezonlarda arama.
+- Rapor penceresinde Sezon raporu (PDF) ve Acenta performansı.
