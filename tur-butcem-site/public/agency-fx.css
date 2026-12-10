@@ -292,7 +292,7 @@ html.ab-ui.abx body:not(.ab-off) #root .btn:not(.secondary):not(.ghost){
 /* ---------- Respect "reduce motion" ------------------------------------ */
 @media (prefers-reduced-motion:reduce){
   html:not(.abx-force) :is(.abx-blob,.abx-stars,.abx-palette,.abx-palette-backdrop){animation:none!important}
-  html.ab-ui.abx:not(.abx-force) body:not(.ab-off) #root *{animation:none!important}
+  html.ab-ui.abx:not(.abx-force) body:not(.ab-off) #root *:not(.native-market-track){animation:none!important}
   html:not(.abx-force) .abx-nav-indicator{transition:none}
 }
 

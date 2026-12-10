@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import App from "./App.jsx";
 import AssetsNav from "./AssetsNav.jsx";
 import AssetsHeaderBridge from "./AssetsHeaderBridge.jsx";
@@ -242,6 +243,7 @@ function RedirectHome() {
 
 export default function SiteRouter() {
   const [path, setPath] = useState(() => cleanPath(window.location.pathname));
+  const pathRef = useRef(path);
 
   useEffect(() => {
     if (!document.documentElement.classList.contains("native-android-app")) return;
@@ -269,7 +271,17 @@ export default function SiteRouter() {
 
   useEffect(() => {
     getAuthState().catch(() => {});
-    const sync = () => setPath(cleanPath(window.location.pathname));
+    const sync = () => {
+      const next = cleanPath(window.location.pathname);
+      if (next === pathRef.current) return;
+      pathRef.current = next;
+      const smooth = typeof document.startViewTransition === "function" &&
+        document.visibilityState === "visible" &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (!smooth) { setPath(next); return; }
+      try { document.startViewTransition(() => flushSync(() => setPath(next))); }
+      catch { setPath(next); }
+    };
     window.addEventListener("popstate", sync);
     window.addEventListener(SITE_NAV_EVENT, sync);
     return () => {

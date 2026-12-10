@@ -15,6 +15,7 @@ import './styles/budget-track-refresh.css';
 import './styles/gentelella-refresh.css';
 import './styles/ui-polish-v9.css';
 import { SITE_NAV_EVENT } from './navigation.js';
+import { installPullToRefresh } from './pullRefresh.js';
 
 const PUBLIC_ASSET_VERSION='20261208-agency-fx-v1';
 if (window.AndroidAuth) document.documentElement.classList.add('native-android-app');
@@ -119,6 +120,7 @@ headerBrandScript.src = versioned('/header-brand-v8.js');
 headerBrandScript.defer = true;
 document.head.appendChild(headerBrandScript);
 
+installPullToRefresh();
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <SiteRouter />

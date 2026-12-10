@@ -274,3 +274,67 @@ export function printAssetReport({ month, monthLabel, deposit, fund, fundTotal, 
 </body></html>`;
   printHtml(html, `Varliklar-${month}`);
 }
+
+// ---- Season report ---------------------------------------------------------
+function monthBars(months) {
+  const w = 680, h = 210, padL = 44, padB = 26, padT = 12;
+  const max = Math.max(1, ...months.map((m) => Math.max(m.income, m.expense)));
+  const innerW = w - padL - 8, innerH = h - padB - padT;
+  const slot = innerW / Math.max(1, months.length), bw = Math.max(4, Math.min(20, slot / 2 - 4));
+  const y = (v) => padT + innerH - (v / max) * innerH;
+  let out = `<svg viewBox="0 0 ${w} ${h}" class="chart">`;
+  [0, 0.5, 1].forEach((f) => { const t = f * max; out += `<line x1="${padL}" x2="${w - 8}" y1="${y(t)}" y2="${y(t)}" class="grid"/><text x="${padL - 6}" y="${y(t) + 4}" text-anchor="end" class="axis">${esc(compact(t))}</text>`; });
+  months.forEach((m, i) => {
+    const cx = padL + slot * i + slot / 2;
+    if (m.income) out += `<rect x="${cx - bw - 1}" y="${y(m.income)}" width="${bw}" height="${padT + innerH - y(m.income)}" rx="3" fill="${CAT.income}"/>`;
+    if (m.expense) out += `<rect x="${cx + 1}" y="${y(m.expense)}" width="${bw}" height="${padT + innerH - y(m.expense)}" rx="3" fill="${CAT.expense}"/>`;
+    out += `<text x="${cx}" y="${h - 8}" text-anchor="middle" class="axis">${esc(m.short)}</text>`;
+  });
+  return `${out}</svg>`;
+}
+
+export function printSeasonReport({ months, totals: t, agencies, currency, money }) {
+  const first = months[0], last = months[months.length - 1];
+  const title = first && last ? `${first.label} – ${last.label}` : "Sezon";
+  const pctTxt = (n) => (n === null ? "—" : Math.abs(n) < 0.5 ? "≈ %0" : `${n >= 0 ? "▲" : "▼"} %${Math.abs(Math.round(n))}`);
+  const monthRows = months.map((m) => `<tr><td>${esc(m.label)}</td><td class="num">${esc(money(m.income, currency))}</td><td class="num">${esc(money(m.expense, currency))}</td><td class="num" style="color:${m.net < 0 ? "#be123c" : "#111827"}">${esc(money(m.net, currency))}</td><td class="num">${m.tourCount}</td><td class="num" style="color:${m.change === null ? "#9ca3af" : m.change >= 0 ? "#15803d" : "#be123c"}">${pctTxt(m.change)}</td></tr>`).join("");
+  const colors = [CAT.income, CAT.tips, CAT.commission, CAT.expense, "#9ca3af"];
+  const top = agencies.slice(0, 4), rest = agencies.slice(4);
+  const parts = [...top.map((a, i) => ({ label: a.name, emoji: "", value: a.total, color: colors[i] })), ...(rest.length ? [{ label: `Diğer (${rest.length})`, emoji: "", value: rest.reduce((s, a) => s + a.total, 0), color: colors[4] }] : [])];
+  const dayTxt = (d) => (d === null ? "—" : `~${Math.round(d)} gün`);
+  const agencyRows = agencies.map((a, i) => `<tr><td>${i + 1}. ${esc(a.name)}</td><td class="num">${esc(money(a.total, currency))}</td><td class="num">%${Math.round(a.share * 100)}</td><td class="num">${a.tours}</td><td class="num">${a.tours ? esc(money(a.perTour, currency)) : "—"}</td><td class="num">${dayTxt(a.avgDelay)}</td><td class="num">${a.pending > 0 ? `<span class="pill wait">${esc(money(a.pending, currency))}</span>` : `<span class="pill ok">Yok</span>`}</td></tr>`).join("");
+  const printed = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Rehberlik Muhasebe — Sezon raporu</title>
+<style>${BASE_CSS}
+  .kpis.six{grid-template-columns:repeat(3,1fr)}
+  .hl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .hl div{border:1px solid #e9ebef;border-radius:12px;padding:10px 12px}.hl span{display:block;font-size:10px;color:#6b7280;font-weight:600}.hl b{display:block;font-size:14px;margin-top:3px}.hl em{font-style:normal;font-size:10px;color:#6b7280}
+  .page2{break-before:page}
+</style></head><body>
+  <div class="head"><div><small>REHBERLİK MUHASEBE · SEZON RAPORU</small><h1>${esc(title)}</h1></div>
+  <div class="meta">${t.tourCount} tur · ${t.records} kayıt · ${t.activeMonths} aktif ay<br>Para birimi: ${esc(currency)}</div></div>
+  <div class="kpis six">
+    <div class="kpi"><span>💵 Sezon geliri</span><b>${esc(money(t.income, currency))}</b></div>
+    <div class="kpi"><span>🧾 Masraf</span><b>${esc(money(t.expense, currency))}</b></div>
+    <div class="kpi net"><span>✅ Net</span><b>${esc(money(t.net, currency))}</b><em>Kâr marjı %${t.margin}</em></div>
+    <div class="kpi"><span>🚌 Tur</span><b>${t.tourCount}</b><em>Tur başı ${esc(money(t.perTour, currency))}</em></div>
+    <div class="kpi"><span>🪙 Bahşiş + 🤝 komisyon</span><b>${esc(money(t.tips + t.commission, currency))}</b></div>
+    <div class="kpi"><span>⏳ Bekleyen tahsilat</span><b>${esc(money(t.pending, currency))}</b></div>
+  </div>
+  <div class="card section"><h2>Aylara göre gelir ve masraf</h2>${monthBars(months)}
+    <div class="legend"><span><i style="background:${CAT.income}"></i>Gelir</span><span><i style="background:${CAT.expense}"></i>Masraf</span></div>
+    <div class="hl">${t.best ? `<div><span>🏆 En iyi ay</span><b>${esc(t.best.label)}</b><em>${esc(money(t.best.net, currency))} net · ${t.best.tourCount} tur</em></div>` : ""}${t.worst && t.worst.key !== t.best?.key ? `<div><span>📉 En zayıf ay</span><b>${esc(t.worst.label)}</b><em>${esc(money(t.worst.net, currency))} net · ${t.worst.tourCount} tur</em></div>` : ""}</div>
+  </div>
+  <div class="card section"><h2>Ay ay karşılaştırma</h2>
+    <table><thead><tr><th>Ay</th><th class="num">Gelir</th><th class="num">Masraf</th><th class="num">Net</th><th class="num">Tur</th><th class="num">Önceki aya göre</th></tr></thead><tbody>${monthRows}</tbody></table>
+  </div>
+  ${agencies.length ? `<div class="page2">
+    <div class="card section"><h2>Gelir payı (acentalar)</h2>${donut(parts, money, currency)}</div>
+    <div class="card section"><h2>Acenta performansı</h2>
+      <table><thead><tr><th>Acenta</th><th class="num">Gelir</th><th class="num">Pay</th><th class="num">Tur</th><th class="num">Tur başı</th><th class="num">Ödeme</th><th class="num">Bekleyen</th></tr></thead><tbody>${agencyRows}</tbody></table>
+      <p style="color:#9ca3af;font-size:9px;margin:8px 0 0">Ödeme süresi tahminidir; kaydın “Ödendi” yapıldığı zamana göre hesaplanır.</p></div>
+  </div>` : ""}
+  <div class="foot"><span>Rehberlik Muhasebe</span><span>Oluşturulma: ${esc(printed)}</span></div>
+</body></html>`;
+  printHtml(html, "Muhasebe-Sezon-Raporu");
+}

@@ -11,8 +11,11 @@ import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
-import { printMonthlyReport } from './reportPrint.js';
+import { printMonthlyReport, printSeasonReport } from './reportPrint.js';
+import { SeasonView, AgencyView } from './SeasonInsights.jsx';
+import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
+import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
@@ -616,6 +619,17 @@ function EntryModal({ record, onClose, onSave, currency, quickDefaults, agencyOp
 
 function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onClose }) {
   const [month, setMonth] = useState(today().slice(0, 7));
+  const [view, setView] = useState("month");
+  const metricsFor = (list) => monthlyMetrics(
+    list,
+    convert,
+    (r) => convert({ ...r, amount: Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0)) }),
+  );
+  const printSeason = () => {
+    const months = seasonMonths(rows, metricsFor, convert);
+    if (!months.length) return;
+    printSeasonReport({ months, totals: seasonTotals(months), agencies: agencyStats(rows, convert), currency, money });
+  };
   const monthRows = rows.filter((r) => r.date.startsWith(month));
   const paid = monthRows.filter((r) => r.status === "Ödendi");
   const reportMetrics = monthlyMetrics(
@@ -677,13 +691,21 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
       <section className="modal report-modal">
         <div className="modal-head">
           <div>
-            <span className="eyebrow">AYLIK RAPOR</span>
-            <h2>{monthLabel} özeti</h2>
+            <span className="eyebrow">{view === "month" ? "AYLIK RAPOR" : view === "season" ? "SEZON RAPORU" : "ACENTA PERFORMANSI"}</span>
+            <h2>{view === "month" ? `${monthLabel} özeti` : view === "season" ? "Sezon özeti" : "Acentalar"}</h2>
           </div>
           <button className="icon-btn no-print" onClick={onClose}>
             <Icon name="close" />
           </button>
         </div>
+        <div className="report-views no-print" role="tablist" aria-label="Rapor türü">
+          {[["month", "📅 Aylık"], ["season", "📈 Sezon"], ["agency", "🤝 Acentalar"]].map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={view === key} className={view === key ? "on" : ""} onClick={() => setView(key)}>{label}</button>
+          ))}
+        </div>
+        {view === "season" && <SeasonView rows={rows} convert={convert} metricsFor={metricsFor} money={money} currency={currency} onPdf={printSeason} />}
+        {view === "agency" && <AgencyView rows={rows} convert={convert} money={money} currency={currency} onPdf={printSeason} />}
+        {view === "month" && <>
         <div className="report-toolbar no-print">
           <input
             type="month"
@@ -761,6 +783,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
             </tbody>
           </table>
         </div>
+        </>}
       </section>
     </div>
   );
@@ -1280,7 +1303,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           <article className="pulse-cash-card home-cash-kasa-card">
             <span className="pulse-action-ring" aria-hidden="true">₺</span>
             <span className="pulse-action-copy"><small>EV KASA</small><b>{homeCash.map((item)=>money(item.amount,item.code)).join(' · ')}</b></span>
-            <HomeCashEditor balances={homeCash} onSave={onSaveHomeCash}/>
+            <HomeCashEditor balances={homeCash} onSave={onSaveHomeCash} rates={rates}/>
           </article>
           <FinanceOperations rates={rates} movements={cashMovements} onMovementsChange={onCashMovementsChange}/>
         </div>
@@ -2343,6 +2366,7 @@ function Dashboard({ onSignedOut }) {
           </aside>
         </div>
       </main>
+      <QuickEntry rows={rows} currency={currency} onSave={(r) => persist({ ...r, id: uid() })} onOpenFull={() => setModal({ currency })} />
       {modal && (
         <EntryModal
           record={modal?.id ? modal : null}
