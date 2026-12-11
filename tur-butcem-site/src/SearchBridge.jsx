@@ -54,7 +54,7 @@ export default function SearchBridge() {
     const sync = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const input = document.querySelector(".v7-filterbar .searchbox input");
+        const input = document.querySelector(".records-tools .records-search input");
         if (input !== boundInput) {
           boundInput?.removeEventListener("input", activateGlobalSearch);
           boundInput = input;

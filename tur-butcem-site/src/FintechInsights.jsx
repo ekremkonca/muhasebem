@@ -12,7 +12,6 @@ const CATEGORY_COLORS = {
 };
 const OTHER_COLOR = "var(--abc-4)";
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
-const WEEKDAYS_LONG = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const RANGES = [["season", "Tüm sezon"], ["90", "Son 90 gün"], ["30", "Son 30 gün"]];
 
 const compact = (n) => new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(n);
@@ -260,37 +259,6 @@ function ActivityHeatmap({ incomeRows, value, money, currency, onDetail, toItem 
   );
 }
 
-/* ---------------- 5. Income by weekday ---------------- */
-function Weekdays({ incomeRows, value, money, currency, onDetail, toItem }) {
-  const [tip, setTip] = useState(null);
-  const days = useMemo(() => {
-    const out = WEEKDAYS.map((label, i) => ({ label, long: WEEKDAYS_LONG[i], total: 0, rows: [] }));
-    incomeRows.forEach((r) => { const d = parseDay(r.date); if (!d) return; const g = out[(d.getDay() + 6) % 7]; g.total += value(r); g.rows.push(r); });
-    return out;
-  }, [incomeRows, value]);
-  const max = Math.max(1, ...days.map((d) => d.total));
-  const top = days.reduce((b, d) => (d.total > b.total ? d : b), days[0]);
-  return (
-    <article className="ab-card ab-viz ab-viz-week" aria-label="Haftanın günlerine göre gelir" onMouseLeave={() => setTip(null)}>
-      <div className="ab-viz-head"><div><span className="ab-card-label">Haftanın günleri</span><small>{top.total ? <>En güçlü gün: <b>{top.long}</b></> : "Gün bazında gelir"}</small></div></div>
-      <div className="ab-cols">
-        {days.map((d) => (
-          <button
-            type="button" key={d.label} className={d === top && d.total ? "top" : ""}
-            onPointerMove={(e) => e.pointerType === "mouse" && setTip(tipAt(e, e.currentTarget.closest(".ab-viz"), d.long, [money(d.total, currency), `${d.rows.length} kayıt`]))}
-            onClick={() => d.rows.length && onDetail({ label: `${d.long} gelirleri`, value: d.total, items: d.rows.map(toItem) })}
-            aria-label={`${d.long}: ${money(d.total, currency)}`}
-          >
-            <span className="ab-col-track"><i style={{ height: `${Math.max(d.total ? 4 : 0, (d.total / max) * 100)}%` }} /></span>
-            <small>{d.label}</small>
-          </button>
-        ))}
-      </div>
-      <Tip tip={tip} />
-    </article>
-  );
-}
-
 /* ---------------- Block ---------------- */
 export default function FintechInsights({ rows, convert, currency, money, isIncome, normalizeType, onDetail }) {
   const [range, setRange] = useState("season");
@@ -318,7 +286,6 @@ export default function FintechInsights({ rows, convert, currency, money, isInco
         <TopAgencies rows={paidRange} {...shared} />
         <Collection incomeRows={incomeRange} normalizeType={normalizeType} {...shared} />
         <ActivityHeatmap incomeRows={incomeAll} {...shared} />
-        <Weekdays incomeRows={incomeRange} {...shared} />
       </div>
     </section>
   );

@@ -1706,3 +1706,115 @@ html.ptr-on,html.ptr-on body{overscroll-behavior-y:contain}
   #root .ins-donut svg{width:112px;flex-basis:112px}
   #root .ins-tip{min-width:150px}
 }
+
+/* 37. Dec 2026 round: records search, assets total, settings extras, dock tap,
+   new page, income trend, score detail, proverbs, PIN screen -------------- */
+#root .records-tools .records-search{display:flex;align-items:center;gap:7px;flex:1 1 200px;min-width:170px;max-width:340px;height:40px;padding:0 10px;border:1px solid var(--ab-line,#e5e7eb);border-radius:12px;background:var(--ab-soft,#f3f4f6);color:var(--ab-muted,#6b7280)}
+#root .records-tools .records-search:focus-within{border-color:var(--ab-accent,#1ea4dc);box-shadow:0 0 0 3px color-mix(in srgb,var(--ab-accent,#1ea4dc) 18%,transparent)}
+#root .records-tools .records-search input[type="search"][aria-label]{flex:1;min-width:0;height:100%!important;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;padding:0!important;font-size:14px;color:var(--ab-ink,#111827)}
+#root .records-tools .records-search .search-clear-btn{border:0;background:transparent;font-size:18px;line-height:1;color:var(--ab-muted,#6b7280);cursor:pointer;padding:2px 4px}
+@media (max-width:720px){#root .records-tools .records-search{flex-basis:100%;max-width:none;order:-1}}
+
+#root .fast-count.is-pending{display:inline-block;font-size:.62em;font-weight:700;color:var(--ab-muted,#6b7280);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ab-accent,#1ea4dc) 22%,transparent),transparent) 0 0/200% 100% no-repeat;border-radius:8px;padding:2px 8px;animation:ab-pending-shine 1.2s linear infinite}
+@keyframes ab-pending-shine{from{background-position:200% 0}to{background-position:-200% 0}}
+
+.system-shortcut-card.confetti-toggle-card{position:relative}
+.system-shortcut-card.confetti-toggle-card>i{font-style:normal;font-size:17px;line-height:1}
+.system-shortcut-card .mini-switch{display:inline-flex;align-items:center;width:30px;height:18px;margin-left:auto;padding:2px;border-radius:999px;background:var(--ab-line,#d1d5db);transition:background .2s}
+.system-shortcut-card .mini-switch em{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.system-shortcut-card.confetti-toggle-card.is-on .mini-switch{background:var(--ab-green,#12a46c)}
+.system-shortcut-card.confetti-toggle-card.is-on .mini-switch em{transform:translateX(12px)}
+
+/* Bottom bar / sidebar tap feedback: the icon pops and a soft ring spreads. */
+.global-category-nav a,.ab-sidebar .ab-nav a{position:relative;-webkit-tap-highlight-color:transparent}
+.global-category-nav a.nav-tap .nav-icon,.ab-sidebar .ab-nav a.nav-tap .nav-icon{animation:ab-nav-pop .42s cubic-bezier(.3,1.6,.5,1)!important}
+.global-category-nav a.nav-tap::after,.ab-sidebar .ab-nav a.nav-tap::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--ab-accent,#1ea4dc);opacity:.28;pointer-events:none;animation:ab-nav-ring .5s ease-out forwards!important}
+.global-category-nav a:active .nav-icon{transform:scale(.9)}
+@keyframes ab-nav-pop{0%{transform:scale(1)}35%{transform:scale(.78)}70%{transform:scale(1.18) translateY(-2px)}100%{transform:scale(1)}}
+@keyframes ab-nav-ring{from{transform:scale(.3);opacity:.32}to{transform:scale(1.6);opacity:0}}
+
+#root .coming-soon-area{display:grid;place-items:center;min-height:calc(100dvh - 220px);padding:24px 16px}
+#root .coming-soon-card{max-width:440px;text-align:center;padding:34px 26px;border:1px dashed var(--ab-line,#d1d5db);border-radius:24px;background:var(--ab-card,#fff);color:var(--ab-ink,#111827)}
+#root .coming-soon-icon{display:inline-grid;place-items:center;width:64px;height:64px;margin-bottom:12px;border-radius:20px;font-size:30px;background:color-mix(in srgb,var(--ab-accent,#1ea4dc) 14%,transparent)}
+#root .coming-soon-card h1{margin:6px 0 8px;font-size:22px}
+#root .coming-soon-card p{margin:0;color:var(--ab-muted,#6b7280);line-height:1.55;font-size:14.5px}
+
+/* Analytics: heatmap takes the full row now that the weekday chart is gone. */
+html.ab-ui body:not(.ab-off) #root .ab-viz-heat{grid-column:1/-1!important}
+
+/* Gelir trendi */
+#root .income-trend-card .v8-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#root .income-trend-card .it-seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--ab-soft,#f3f4f6)}
+#root .income-trend-card .it-seg button{border:0;background:transparent;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;color:var(--ab-muted,#6b7280);cursor:pointer}
+#root .income-trend-card .it-seg button.active{background:var(--ab-card,#fff);color:var(--ab-ink,#111827);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#root .it-focus{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+#root .it-focus>div:first-child{flex:1;min-width:0}
+#root .it-focus small{display:block;font-size:11.5px;color:var(--ab-muted,#6b7280);text-transform:capitalize}
+#root .it-focus strong{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ab-ink,#111827)}
+#root .it-tours{display:grid;place-items:center;min-width:64px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--ab-accent,#1ea4dc) 12%,transparent)}
+#root .it-tours b{font-size:20px;line-height:1;color:var(--ab-accent,#1ea4dc);font-variant-numeric:tabular-nums}
+#root .it-tours small{font-size:9.5px!important;font-weight:800;letter-spacing:.04em;text-transform:none!important;color:var(--ab-ink,#111827)!important}
+#root .it-focus em{font-style:normal;font-size:12px;font-weight:800;padding:3px 7px;border-radius:8px}
+#root .it-focus em.up{color:#0f8a5a;background:color-mix(in srgb,#12a46c 14%,transparent)}
+#root .it-focus em.down{color:#c2335f;background:color-mix(in srgb,#e0457b 14%,transparent)}
+#root .it-chart{display:block;width:100%;height:auto;overflow:visible}
+#root .it-grid{stroke:var(--ab-line,#e5e7eb);stroke-dasharray:3 4}
+#root .it-bar{cursor:pointer;outline:none}
+#root .it-hit{fill:transparent}
+#root .it-fill{fill:color-mix(in srgb,var(--ab-accent,#1ea4dc) 38%,transparent);transform-box:fill-box;transform-origin:bottom;animation:it-grow .6s cubic-bezier(.2,.8,.2,1) backwards;transition:fill .2s}
+#root .it-bar.on .it-fill,#root .it-bar:focus-visible .it-fill{fill:url(#it-grad)}
+#root .it-label{font-size:10.5px;fill:var(--ab-muted,#6b7280);text-transform:capitalize}
+#root .it-bar.on .it-label{fill:var(--ab-ink,#111827);font-weight:800}
+#root .it-count{font-size:11px;font-weight:800;fill:var(--ab-ink,#111827)}
+#root .it-foot{margin:6px 0 0;font-size:11.5px;color:var(--ab-muted,#6b7280)}
+@keyframes it-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* Finans skoru detayı */
+#root .v8-score-detail .score-parts{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+#root .v8-score-detail .score-parts li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+#root .v8-score-detail .score-parts span b{display:block;font-size:14px}
+#root .v8-score-detail .score-parts span small{font-size:12px;color:var(--ab-muted,#6b7280)}
+#root .v8-score-detail .score-parts em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+#root .v8-score-detail .score-parts i{grid-column:1/-1;height:6px;border-radius:6px;background:var(--ab-soft,#f3f4f6);overflow:hidden}
+#root .v8-score-detail .score-parts s{display:block;height:100%;border-radius:6px;background:var(--ab-accent,#1ea4dc)}
+
+/* Atasözü: tıklanabilir kart altı */
+#root .tour-count-donut-card button.tour-motivation{display:block;width:100%;margin:10px 0 0;padding:6px 4px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:12.5px;line-height:1.45;color:var(--ab-ink,#111827);text-align:center;cursor:pointer}
+#root .tour-count-donut-card button.tour-motivation:hover{background:var(--ab-soft,#f3f4f6)}
+#root .tour-motivation-text{display:block;font-style:italic;animation:ab-fade-in .35s ease}
+#root .tour-count-donut-card button.tour-motivation small{display:block;margin-top:4px;font-size:10px;font-style:normal;color:var(--ab-muted,#6b7280)}
+@keyframes ab-fade-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+#root .event-sync-note{margin:4px 0 0;font-size:12px;color:var(--ab-muted,#6b7280)}
+
+/* PIN ekranı */
+#root .pin-auth{min-height:100dvh;padding:24px 16px;background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--ab-accent,#1ea4dc) 16%,transparent),transparent 60%),var(--ab-bg,#f3f4f6)!important}
+#root .pin-card{width:min(400px,100%);padding:28px 26px 22px!important;text-align:center;display:grid;gap:12px}
+#root .pin-brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:4px}
+#root .pin-brand .auth-logo-image{width:40px;height:40px;margin:0;border-radius:12px;object-fit:contain}
+#root .pin-brand div{text-align:left;line-height:1.2}
+#root .pin-brand strong{display:block;font-size:16px;font-weight:800;color:var(--ab-ink,#111827)}
+#root .pin-brand small{font-size:12.5px;color:var(--ab-muted,#6b7280)}
+#root .pin-lock{justify-self:center;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;color:var(--ab-accent,#1ea4dc);background:color-mix(in srgb,var(--ab-accent,#1ea4dc) 13%,transparent)}
+#root .pin-card h1{margin:0!important;font-size:24px!important;font-weight:800;letter-spacing:-.01em;color:var(--ab-ink,#111827)}
+#root .pin-card>p{margin:0;font-size:15px;line-height:1.5;color:var(--ab-muted,#6b7280)}
+#root .pin-card .pin-field{display:grid;gap:8px;margin:6px 0 0!important;text-align:left;font-size:13px!important;font-weight:700;color:var(--ab-ink,#111827)}
+#root .pin-card .pin-field input{height:54px!important;font-size:24px!important;letter-spacing:.5em;text-align:center;padding:0 12px!important}
+#root .pin-dots{display:flex;justify-content:center;gap:10px;min-height:12px}
+#root .pin-dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ab-line,#d1d5db);transition:background .15s,border-color .15s,transform .15s}
+#root .pin-dots i.on{background:var(--ab-accent,#1ea4dc);border-color:var(--ab-accent,#1ea4dc);transform:scale(1.1)}
+#root .pin-card .auth-error{margin:0;padding:9px 12px;border-radius:10px;font-size:14px;font-weight:650;color:#b42350;background:color-mix(in srgb,#e0457b 12%,transparent)}
+#root .pin-card .auth-submit{height:50px;margin-top:4px;font-size:16px;font-weight:800;border-radius:14px}
+#root .pin-card .auth-submit:disabled{opacity:.55}
+#root .pin-card .auth-biometric{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;font-size:15px;font-weight:700;border-radius:14px;border:1px solid var(--ab-line,#d1d5db);background:var(--ab-card,#fff);color:var(--ab-ink,#111827)}
+#root .pin-foot{font-size:12px;color:var(--ab-muted,#6b7280);margin-top:2px}
+.system-shortcut-card.confetti-toggle-card .mini-switch{position:absolute;top:5px;right:5px;width:22px;height:13px;margin:0;padding:2px}
+.system-shortcut-card.confetti-toggle-card .mini-switch em{width:9px;height:9px}
+.system-shortcut-card.confetti-toggle-card.is-on .mini-switch em{transform:translateX(9px)}
+/* Wide screens: with the planning calendar gone, the planning cards take its
+   place in the right column (two small dials side by side, wide cards below). */
+@media (min-width:1181px){
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights{grid-column:2!important;grid-row:2!important;align-self:start!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights>.planning-goal-card,
+  html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights>.income-trend-card{grid-column:1 / -1!important;height:auto!important}
+}

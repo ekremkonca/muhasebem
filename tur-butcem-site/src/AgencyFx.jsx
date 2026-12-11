@@ -4,8 +4,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  CELEBRATE_EVENT, FX_EVENT, PALETTE_EVENT, RECORD_ADDED_EVENT,
-  fxEnabled, motionAllowed, motionForced, reducedMotion, setFxEnabled, setMotionForced,
+  CELEBRATE_EVENT, CONFETTI_EVENT, FX_EVENT, PALETTE_EVENT, RECORD_ADDED_EVENT,
+  confettiEnabled, setConfettiEnabled, fxEnabled, motionAllowed, motionForced, reducedMotion, setFxEnabled, setMotionForced,
 } from './fx.js';
 
 const GLOW_SELECTOR = [
@@ -21,7 +21,7 @@ const THEMES = [
 ];
 const PAGES = [
   ['/muhasebe/', 'Muhasebe'], ['/varliklar/', 'Varlıklar'], ['/takvim/', 'Takvim'],
-  ['/rota/', 'Rota Defteri'], ['/arsiv/', 'Sezon Arşivi'],
+  ['/rota/', 'Rota Defteri'], ['/yakinda/', 'Yeni Sayfa'], ['/arsiv/', 'Sezon Arşivi'],
 ];
 
 const fold = (s) => String(s || '').toLocaleLowerCase('tr-TR')
@@ -188,8 +188,11 @@ function Confetti() {
       frame = pieces.length ? requestAnimationFrame(tick) : 0;
     };
     const burst = (event) => {
+      if (!confettiEnabled()) return;
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+      // Resizing clears the canvas, so only do it when the size really changed.
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       const x = event.detail?.x ?? innerWidth / 2;
       const y = event.detail?.y ?? innerHeight / 3;
       const palette = colors();
@@ -211,10 +214,13 @@ function Confetti() {
     let stopTimer = 0;
     const clear = () => { pieces = []; cancelAnimationFrame(frame); frame = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); };
     const onVisibility = () => { if (document.hidden) clear(); };
+    const onToggle = (event) => { if (!event.detail) clear(); };
     window.addEventListener(CELEBRATE_EVENT, burst);
+    window.addEventListener(CONFETTI_EVENT, onToggle);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener(CELEBRATE_EVENT, burst);
+      window.removeEventListener(CONFETTI_EVENT, onToggle);
       document.removeEventListener('visibilitychange', onVisibility);
       clearTimeout(stopTimer);
       clear();
@@ -237,7 +243,7 @@ function buildCommands(close) {
   const onAccounting = Boolean(document.querySelector('#root .ab-dashboard'));
   if (onAccounting) {
     list.push({ group: 'İşlemler', label: 'Yeni kayıt ekle', icon: '＋', keywords: 'kayit ekle olustur gelir gider', action: run(() => (findVisible('#root [aria-label="Yeni kayıt"]') || findButtonByText('Yeni kayıt'))?.click()) });
-    list.push({ group: 'İşlemler', label: 'Kayıtlarda ara', icon: '⌕', keywords: 'arama bul filtre', action: run(() => { const input = findVisible('#root .v7-filterbar input, #root input[type="search"]'); input?.focus(); input?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }) });
+    list.push({ group: 'İşlemler', label: 'Kayıtlarda ara', icon: '⌕', keywords: 'arama bul filtre', action: run(() => { const input = findVisible('#root .records-search input, #root input[type="search"]'); input?.focus(); input?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }) });
     list.push({ group: 'İşlemler', label: 'Döviz İşlemleri', icon: '⇄', keywords: 'kur doviz bozdur', action: run(() => findButtonByText('Döviz İşlemleri')?.click()) });
     list.push({ group: 'İşlemler', label: 'Aylık rapor', icon: '▤', keywords: 'rapor ozet ay', action: run(() => findButtonByText('Aylık rapor')?.click()) });
   }
@@ -245,6 +251,7 @@ function buildCommands(close) {
   list.push({ group: 'Görünüm', label: dark ? 'Açık moda geç' : 'Koyu moda geç', icon: dark ? '☀' : '☾', keywords: 'mod karanlik aydinlik dark light', action: run(() => window.dispatchEvent(new CustomEvent('muhasebe:mode-change', { detail: dark ? 'light' : 'dark' }))) });
   // The privacy button may sit inside a closed settings menu; click() still runs its handler.
   if (document.querySelector('.v8-privacy-trigger')) list.push({ group: 'Görünüm', label: hidden ? 'Bakiyeleri göster' : 'Bakiyeleri gizle', icon: '◉', keywords: 'gizlilik bakiye para gizle goster', action: run(() => document.querySelector('.v8-privacy-trigger')?.click()) });
+  list.push({ group: 'Görünüm', label: confettiEnabled() ? 'Konfetiyi kapat' : 'Konfetiyi aç', icon: '🎉', keywords: 'konfeti kutlama animasyon efekt', action: run(() => setConfettiEnabled(!confettiEnabled())) });
   list.push({ group: 'Görünüm', label: fxEnabled() ? 'Sade görünüme geç (efektleri kapat)' : 'Efektleri aç', icon: '✦', keywords: 'efekt animasyon sade gosteris', action: run(() => setFxEnabled(!fxEnabled())) });
   if (fxEnabled() && reducedMotion()) list.push({ group: 'Görünüm', label: motionForced() ? 'Animasyonlar: sistem ayarını izle' : 'Animasyonları yine de göster', icon: '↻', keywords: 'animasyon hareket sistem zorla', action: run(() => setMotionForced(!motionForced())) });
   THEMES.forEach(([id, name]) => list.push({ group: 'Tema', label: `Tema: ${name}`, icon: '●', theme: id, keywords: `tema renk ${name}`, action: run(() => window.dispatchEvent(new CustomEvent('muhasebe:theme-change', { detail: id }))) }));

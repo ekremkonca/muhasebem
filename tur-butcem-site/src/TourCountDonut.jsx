@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { PROVERBS, proverbIndex } from './proverbs.js';
 
 export default function TourCountDonut({ count }) {
   const [replay, setReplay] = useState(0);
   const [progress, setProgress] = useState(1);
+  const [saying, setSaying] = useState(proverbIndex);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,7 +50,7 @@ export default function TourCountDonut({ count }) {
         </svg>
         <strong>{count}</strong>
       </button>
-      <p className="tour-motivation">{['Damlaya damlaya göl olur.', 'İşleyen demir ışıldar.', 'Emek olmadan yemek olmaz.'][Math.floor(Date.now()/86400000)%3]}<small>Türk atasözü · Günün sözü</small></p>
+      <button type="button" className="tour-motivation" onClick={() => setSaying((i) => (i + 1) % PROVERBS.length)} title="Sıradaki atasözü" aria-live="polite"><span key={saying} className="tour-motivation-text">{PROVERBS[saying]}</span><small>Türk atasözü · {saying === proverbIndex() ? 'Günün sözü' : `${saying + 1}/${PROVERBS.length}`} · dokun: sıradaki</small></button>
     </article>
   );
 }

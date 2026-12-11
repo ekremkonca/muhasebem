@@ -1,6 +1,8 @@
 // Calendar projections are display-only: never create another financial entry.
-export function withTourPlans(events = [], rows = []) {
-  const seasonYear = '2026';
+// Only tours from the start of the current year onward are projected, so old
+// seasons do not crowd the calendar (the year moves on by itself).
+export function withTourPlans(events = [], rows = [], fromYear = new Date().getFullYear()) {
+  const firstDay = `${fromYear}-01-01`;
   const dayKey = value => String(value || '').trim().slice(0, 10);
   const occupiedDates = new Set(events.map(event => dayKey(event.date)).filter(Boolean));
   const linked = new Set(events.map(e => String(e.linked_record_id || '')).filter(Boolean));
@@ -11,7 +13,7 @@ export function withTourPlans(events = [], rows = []) {
   for (const row of rows) {
     const date = dayKey(row.date);
     const agency = String(row.agency || '').trim();
-    if (!date.startsWith(`${seasonYear}-`) || !agency) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < firstDay || !agency) continue;
     const agencies = agenciesByDate.get(date) || new Set();
     agencies.add(agency);
     agenciesByDate.set(date, agencies);
@@ -19,8 +21,7 @@ export function withTourPlans(events = [], rows = []) {
 
   for (const row of rows) {
     const date = dayKey(row.date);
-    if (row.type !== 'Tur Geliri' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-    if (!date.startsWith(`${seasonYear}-`)) continue;
+    if (row.type !== 'Tur Geliri' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < firstDay) continue;
     tourCountsByDate.set(date, (tourCountsByDate.get(date) || 0) + 1);
     if (linked.has(String(row.id)) || occupiedDates.has(date)) continue;
 

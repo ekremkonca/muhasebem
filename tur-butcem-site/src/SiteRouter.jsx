@@ -5,12 +5,15 @@ import AssetsNav from "./AssetsNav.jsx";
 import AssetsHeaderBridge from "./AssetsHeaderBridge.jsx";
 import CalendarView from "./CalendarView.jsx";
 import { withTourPlans } from "./tourCalendar.js";
+import { syncTourReminders } from "./nativeReminders.js";
+import PinAuth from "./PinAuth.jsx";
 import HomePage from "./HomePage.jsx";
 import CategoryNavBridge from "./CategoryNavBridge.jsx";
 import ScrollTopButton from "./ScrollTopButton.jsx";
 import SearchBridge from "./SearchBridge.jsx";
 import RouteBook from "./RouteBook.jsx";
 import SeasonArchive from "./SeasonArchive.jsx";
+import ComingSoon from "./ComingSoon.jsx";
 import {
   createEvent,
   createRecord,
@@ -37,97 +40,7 @@ const cleanPath = (value) => {
 };
 
 function CalendarAuth({ configured, onDone }) {
-  const [pin, setPin] = useState(""),
-    [confirm, setConfirm] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [nativeBiometric, setNativeBiometric] = useState(false);
-  useEffect(() => setNativeBiometric(Boolean(window.AndroidAuth)), []);
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (!/^\d{4,8}$/.test(pin)) {
-      setError("PIN 4-8 rakam olmalı.");
-      return;
-    }
-    if (!configured && pin !== confirm) {
-      setError("PIN doğrulaması eşleşmiyor.");
-      return;
-    }
-    setBusy(true);
-    try {
-      configured ? await login(pin) : await setupPin(pin);
-      try { window.AndroidAuth?.savePin(pin); } catch {}
-      onDone();
-    } catch (err) {
-      try {
-        const recovered = await getAuthState(true);
-        if (recovered?.authenticated) {
-          try { window.AndroidAuth?.savePin(pin); } catch {}
-          onDone();
-          return;
-        }
-      } catch {}
-      setError(err.message || "Giriş yapılamadı.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="auth-shell">
-      <form className="auth-card" onSubmit={submit}>
-        <span className="eyebrow">TAKVİM</span>
-        <h1>{configured ? "Giriş" : "İlk güvenlik kurulumu"}</h1>
-        <p>
-          {configured
-            ? "Takvim kayıtlarını görmek için PIN gir."
-            : "4-8 rakamlı PIN oluştur."}
-        </p>
-        <label>
-          PIN
-          <input
-            type="password"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength="8"
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-            autoFocus
-          />
-        </label>
-        {!configured && (
-          <label>
-            PIN tekrar
-            <input
-              type="password"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength="8"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value.replace(/\D/g, ""))}
-            />
-          </label>
-        )}
-        {error && <p className="auth-error">{error}</p>}
-        <button className="btn primary auth-submit" disabled={busy}>
-          {busy
-            ? "Kontrol ediliyor..."
-            : configured
-              ? "Giriş yap"
-              : "PIN’i oluştur"}
-        </button>
-        {nativeBiometric && configured && (
-          <button
-            type="button"
-            className="btn auth-biometric"
-            onClick={() => window.AndroidAuth.authenticate()}
-          >
-            👆 Parmak izi ile giriş
-          </button>
-        )}
-      </form>
-    </div>
-  );
+  return <PinAuth configured={configured} onDone={onDone} subtitle="Takvim" />;
 }
 
 function TakvimPage() {
@@ -158,6 +71,11 @@ function TakvimPage() {
   useEffect(() => {
     if (state.authenticated) load();
   }, [state.authenticated]);
+  // The server mirrors every calendar change into Girdiler (and back), so the
+  // records are re-read after a change to keep both views identical.
+  const refreshRows = () => loadRecords().then(setRows).catch(() => {});
+  const plannedEvents = useMemo(() => withTourPlans(events, rows), [events, rows]);
+  useEffect(() => { if (state.authenticated) syncTourReminders(plannedEvents); }, [plannedEvents, state.authenticated]);
   const persistEvent = async (event) => {
     try {
       const saved = event.id
@@ -167,6 +85,7 @@ function TakvimPage() {
         saved,
         ...current.filter((item) => item.id !== saved.id),
       ]);
+      refreshRows();
       return saved;
     } catch (err) {
       setError(err.message || "Etkinlik kaydedilemedi.");
@@ -177,6 +96,7 @@ function TakvimPage() {
     try {
       await deleteEvent(id);
       setEvents((current) => current.filter((event) => event.id !== id));
+      refreshRows();
     } catch (err) {
       setError(err.message || "Etkinlik silinemedi.");
       throw err;
@@ -222,7 +142,7 @@ function TakvimPage() {
           {error && <p className="system-error">{error}</p>}
           <CalendarView
             rows={[]}
-            events={withTourPlans(events, rows)}
+            events={plannedEvents}
             onCreateEvent={persistEvent}
             onUpdateEvent={persistEvent}
             onDeleteEvent={removeEvent}
@@ -329,6 +249,12 @@ export default function SiteRouter() {
     };
   }, []);
 
+  // Keep the tab title in step with the page after in-app navigation.
+  useEffect(() => {
+    const titles = { "/varliklar": "Varlıklar / Fon", "/takvim": "Muhasebe Takvimi", "/rota": "Rota Defteri", "/arsiv": "Sezon Arşivi", "/yakinda": "Yeni Sayfa" };
+    document.title = titles[path.replace(/\/index$/, "")] || "Rehberlik Muhasebe";
+  }, [path]);
+
   const page = useMemo(() => {
     if (path === "/muhasebe" || path === "/varliklar") return <>
       <App />
@@ -338,6 +264,7 @@ export default function SiteRouter() {
     if (path === "/takvim" || path === "/takvim/index") return <TakvimPage />;
     if (path === "/rota" || path === "/rota/index") return <RouteBook />;
     if (path === "/arsiv" || path === "/arsiv/index") return <SeasonArchive />;
+    if (path === "/yakinda" || path === "/yakinda/index") return <ComingSoon />;
     return <RedirectHome />;
   }, [path]);
 

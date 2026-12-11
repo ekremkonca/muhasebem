@@ -6,6 +6,7 @@ const NavIcon=({name})=>{
   if(name==='Muhasebe')return <svg className="nav-icon nav-icon-accounting" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 6.5v11M7.7 10.2l6.7-2M7.7 13.1l6.7-2M9.5 17.5c3.9 0 6.4-1.9 6.8-5.1"/></svg>;
   if(name==='Varlıklar')return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-11Z"/><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H17"/><path d="M15.5 12h4.5v4h-4.5a2 2 0 0 1 0-4Z"/><circle cx="16" cy="14" r=".5" fill="currentColor" stroke="none"/></svg>;
   if(name==='Rotalar')return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/><circle cx="15" cy="10" r="1.5"/></svg>;
+  if(name==='Yeni')return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>;
   if(name==='Arşiv')return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM3 4h18v3H3z"/><path d="M9 11h6"/></svg>;
   return <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 9.5h17"/><path d="M7.5 13h2M12 13h2M16.5 13h.1M7.5 17h2M12 17h2"/></svg>;
 };
@@ -15,14 +16,16 @@ const LINKS=[
   {href:'/varliklar/',label:'Varlıklar',title:'Varlıklar'},
   {href:'/takvim/',label:'Takvim',title:'Takvim'},
   {href:'/rota/',label:'Rotalar',title:'Rota Defteri'},
-  {href:'/arsiv/',label:'Arşiv',title:'Sezon Arşivi'}
+  {href:'/yakinda/',label:'Yeni',title:'Yeni Sayfa'}
 ];
+const TITLES={'Arşiv':'Sezon Arşivi'};
 const pageKey=()=>{
   const path=(location.pathname||'/').replace(/^\/+|\/+$/g,'');
   if(path.startsWith('varliklar'))return'Varlıklar';
   if(path.startsWith('takvim'))return'Takvim';
   if(path.startsWith('rota'))return'Rotalar';
   if(path.startsWith('arsiv'))return'Arşiv';
+  if(path.startsWith('yakinda'))return'Yeni';
   return'Muhasebe';
 };
 
@@ -46,6 +49,8 @@ export default function CategoryNavBridge(){
   const[mobile,setMobile]=useState(()=>window.matchMedia('(max-width:760px)').matches);
   const[wide,setWide]=useState(()=>window.matchMedia(SIDEBAR_QUERY).matches);
   const[hasHeader,setHasHeader]=useState(false);
+  const[tapped,setTapped]=useState({label:'',n:0});
+  useEffect(()=>{if(!tapped.label)return;const t=setTimeout(()=>setTapped({label:'',n:0}),520);return()=>clearTimeout(t)},[tapped]);
   useEffect(()=>{
     const sync=()=>setActive(pageKey());
     window.addEventListener('popstate',sync);
@@ -70,12 +75,16 @@ export default function CategoryNavBridge(){
     document.documentElement.classList.toggle('ab-has-sidebar',on);
     return()=>document.documentElement.classList.remove('ab-has-sidebar');
   },[wide,hasHeader]);
-  const go=(event,href)=>{
+  const go=(event,href,label)=>{
     if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();navigateTo(href);
+    event.preventDefault();
+    // Short tap feedback on the bottom bar: icon pop + soft ring + tiny haptic.
+    if(label)setTapped(current=>({label,n:current.n+1}));
+    try{navigator.vibrate?.(8)}catch{}
+    navigateTo(href);
   };
-  const links=LINKS.map(({href,label})=><a key={label} href={href} className={active===label?'active':''} aria-current={active===label?'page':undefined} onClick={event=>go(event,href)} title={label}><NavIcon name={label}/><span className="nav-label">{label}</span></a>);
-  const current=LINKS.find(link=>link.label===active)||LINKS[0];
+  const links=LINKS.map(({href,label})=><a key={tapped.label===label?`${label}-${tapped.n}`:label} href={href} className={[active===label?'active':'',tapped.label===label?'nav-tap':''].filter(Boolean).join(' ')||undefined} data-tap={tapped.label===label?tapped.n:undefined} aria-current={active===label?'page':undefined} onClick={event=>go(event,href,label)} title={label}><NavIcon name={label}/><span className="nav-label">{label}</span></a>);
+  const current=LINKS.find(link=>link.label===active)||(TITLES[active]?{title:TITLES[active]}:LINKS[0]);
 
   if(wide){
     if(!hasHeader)return null;

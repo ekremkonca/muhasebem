@@ -7,6 +7,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { categoryTotals, currencyTotals, goalProgress, monthlyMetrics, seasonMetrics } from './accountingSummary.js';
 import './styles/accounting-refresh.css';
 import FinanceScore from './FinanceScore.jsx';
+import IncomeTrend from './IncomeTrend.jsx';
+import PinAuth from './PinAuth.jsx';
+import { financeScore } from './financeScore.js';
 import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
@@ -15,6 +18,8 @@ import { printMonthlyReport, printSeasonReport } from './reportPrint.js';
 import { SeasonView, AgencyView } from './SeasonInsights.jsx';
 import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
+import { ArchiveCard, ConfettiToggle } from "./SettingsExtras.jsx";
+import { syncTourReminders } from "./nativeReminders.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
@@ -342,98 +347,7 @@ function Icon({ name, size = 18 }) {
 }
 
 function AuthScreen({ configured, onDone }) {
-  const [pin, setPin] = useState(""),
-    [confirm, setConfirm] = useState(""),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [nativeBiometric, setNativeBiometric] = useState(false);
-  useEffect(() => setNativeBiometric(Boolean(window.AndroidAuth)), []);
-  const submit = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (!/^\d{4,8}$/.test(pin)) {
-      setError("PIN 4-8 rakam olmalı.");
-      return;
-    }
-    if (!configured && pin !== confirm) {
-      setError("PIN doğrulaması eşleşmiyor.");
-      return;
-    }
-    setBusy(true);
-    try {
-      configured ? await login(pin) : await setupPin(pin);
-      try { window.AndroidAuth?.savePin(pin); } catch {}
-      onDone();
-    } catch (err) {
-      try {
-        const recovered = await getAuthState(true);
-        if (recovered?.authenticated) {
-          try { window.AndroidAuth?.savePin(pin); } catch {}
-          onDone();
-          return;
-        }
-      } catch {}
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="auth-shell">
-      <form className="auth-card" onSubmit={submit}>
-        <img className="auth-logo-image" src="/ek-logo-clean.png" alt="EK" />
-        <span className="eyebrow">MUHASEBE V7</span>
-        <h1>{configured ? "Giriş" : "İlk güvenlik kurulumu"}</h1>
-        <p>
-          {configured
-            ? "Muhasebe verilerine erişmek için PIN gir."
-            : "Bu PIN cihazlar arasında hesabını korur. 4-8 rakam belirle."}
-        </p>
-        <label>
-          PIN
-          <input
-            type="password"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength="8"
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-            autoFocus
-          />
-        </label>
-        {!configured && (
-          <label>
-            PIN tekrar
-            <input
-              type="password"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength="8"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value.replace(/\D/g, ""))}
-            />
-          </label>
-        )}
-        {error && <p className="auth-error">{error}</p>}
-        <button className="btn primary auth-submit" disabled={busy}>
-          {busy
-            ? "Kontrol ediliyor..."
-            : configured
-              ? "Giriş yap"
-              : "PIN’i oluştur"}
-        </button>
-        {nativeBiometric && configured && (
-          <button
-            type="button"
-            className="btn auth-biometric"
-            onClick={() => window.AndroidAuth.authenticate()}
-          >
-            👆 Parmak izi ile giriş
-          </button>
-        )}
-      </form>
-    </div>
-  );
+  return <PinAuth configured={configured} onDone={onDone} subtitle="Muhasebe" />;
 }
 
 function EntryModal({ record, onClose, onSave, currency, quickDefaults, agencyOptions = [], typeOptions = TYPES, currencyOptions = CURRENCIES }) {
@@ -989,19 +903,16 @@ function SystemPanel({
   );
 }
 
-function PlanningInsights({ rows, convert, income, expense, pending, currency, tourCount, net }) {
-  const score = Math.max(0, Math.min(100, Math.round(70 + (income > 0 ? Math.min(20, (income - expense) / Math.max(income, 1) * 20) : 0) - (pending > income * .4 ? 15 : 0))));
+function PlanningInsights({ rows, allRows, convert, income, expense, pending, currency, tourCount, net }) {
+  // Overdue part of the pending income (same converter, unpaid share only).
+  const overdue = rows
+    .filter((r) => r.status === "Ödenmedi" && isIncome(r) && r.due_date && r.due_date < today())
+    .reduce((sum, r) => { const amount = Number(r.amount) || 0; const share = amount > 0 ? Math.max(0, 1 - (Number(r.paid_amount) || 0) / amount) : 1; return sum + convert(r) * share; }, 0);
+  const result = financeScore({ income, expense, pending, overdue });
+  const score = result.score;
   const [goal, setGoal] = useState(() => { try { return JSON.parse(localStorage.getItem("v8-goal") || "null"); } catch { return null; } });
   const [detail, setDetail] = useState(false);
-  const [trendReplay, setTrendReplay] = useState(0);
   const {current: goalCurrent, percent: goalPercent} = goalProgress(net, goal?.target);
-  const monthBars = Array.from({length:6}, (_, i) => {
-    const d = new Date();
-    d.setMonth(d.getMonth()-5+i);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
-    const value = rows.filter(r => String(r.date||"").startsWith(key)).reduce((sum,row) => sum + (row.status === "Ödendi" ? (normalizeType(row.type) === "Tur Masrafı" ? -convert(row) : normalizeType(row.type) === "Tur Geliri" ? convert(row) : 0) : 0), 0);
-    return {label:d.toLocaleDateString("tr-TR",{month:"short"}),value};
-  });
   const setTarget = () => {
     const value = Number(prompt("Hedef tutarı", goal?.target || ""));
     if (!Number.isFinite(value) || value <= 0) return;
@@ -1010,17 +921,14 @@ function PlanningInsights({ rows, convert, income, expense, pending, currency, t
     localStorage.setItem("v8-goal", JSON.stringify(next));
   };
   return <section className="planning-insights" aria-label="Planlama finans göstergeleri">
-    <FinanceScore score={score} onDetails={() => setDetail(true)} />
+    <FinanceScore score={score} message={result.message} onDetails={() => setDetail(true)} />
     <TourCountDonut count={tourCount} />
     <article className="planning-goal-card">
       <div className="v8-card-title"><span>Birikim hedefi</span><button className="v8-link" onClick={setTarget}>Hedef belirle</button></div>
       {goal ? <><strong className="v8-goal-value">{money(goalCurrent,currency)} <small>/ {money(goal.target,currency)}</small></strong><div className="v8-progress"><i style={{width:`${goalPercent}%`}}/></div><small>%{Math.round(goalPercent)} tamamlandı</small></> : <p className="v8-muted">Sezon için birikim hedefi ekle.</p>}
     </article>
-    <article className="planning-trend-card">
-      <div className="v8-card-title"><span>Gelir / gider trendi</span><button className="v8-link trend-replay" onClick={()=>setTrendReplay(value=>value+1)}>↻ Oynat</button></div>
-      <div className="v8-line-chart" key={trendReplay}>{monthBars.map((month,index)=><div key={index} title={`${month.label}: ${money(month.value,currency)}`}><i style={{height:`${Math.max(8,Math.min(100,month.value/(Math.max(...monthBars.map(item=>item.value),1))*100))}%`}}/><small>{month.label}</small></div>)}</div>
-    </article>
-    {detail && <div className="v8-modal-backdrop" onClick={()=>setDetail(false)}><div className="v8-score-detail" onClick={e=>e.stopPropagation()}><button onClick={()=>setDetail(false)}>×</button><h3>Finans skorun {score}/100</h3><p>Gelir-gider dengesi, bekleyen alacaklar ve kayıt düzenine göre hesaplanır.</p><ul><li>Net akış: {money(income-expense,currency)}</li><li>Bekleyen alacak: {money(pending,currency)}</li><li>Takip önerisi: {pending > income*.4 ? "Bekleyen ödemeleri azalt." : "Düzenli takibe devam et."}</li></ul></div></div>}
+    <IncomeTrend rows={allRows || rows} convert={convert} money={money} currency={currency} />
+    {detail && <div className="v8-modal-backdrop" onClick={()=>setDetail(false)}><div className="v8-score-detail" role="dialog" aria-modal="true" aria-label="Finans skoru detayları" onClick={e=>e.stopPropagation()}><button onClick={()=>setDetail(false)} aria-label="Kapat">×</button><h3>Finans skorun {score}/100</h3><p>{result.message} Skor, gelir dengesi kartındaki sayılarla aynı kaynaktan hesaplanır.</p><ul className="score-parts">{result.parts.map((part)=><li key={part.key}><span><b>{part.label}</b><small>{part.detail}</small></span><em>{part.points}/{part.max}</em><i aria-hidden="true"><s style={{width:`${part.max?part.points/part.max*100:0}%`}}/></i></li>)}</ul><ul><li>Gelir: {money(income,currency)} · Gider: {money(expense,currency)}</li><li>Net: {money(result.net,currency)} · Bekleyen: {money(pending,currency)}</li><li>Öneri: {result.tip}</li></ul></div></div>}
   </section>;
 }
 
@@ -1291,7 +1199,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
             <span><strong>{Math.round(tourCount*tourProgress)}</strong><small>TUR</small></span>
           </button>
         </header>
-        <button className="season-net-dial" onClick={(event)=>{setNetReplay(value=>value+1);if(net>0)celebrate(event.clientX,event.clientY)}} aria-label={`${money(net,currency)} sezon net geliri. Animasyonu yeniden başlat`} title="Dolumu yeniden başlat">
+        <button className="season-net-dial" onClick={(event)=>{setNetReplay(value=>value+1);celebrate(event.clientX,event.clientY)}} aria-label={`${money(net,currency)} sezon net geliri. Animasyonu yeniden başlat`} title="Dolumu yeniden başlat">
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="season-net-track" cx="60" cy="60" r="50"/><circle className="season-net-fill" cx="60" cy="60" r="50" pathLength="100" strokeDasharray="100" strokeDashoffset={100-netProgress*100}/></svg>
           <span aria-hidden="true"><strong>{money(net*netProgress,currency)}</strong><small>NET GELİR</small></span>
         </button>
@@ -1449,6 +1357,16 @@ function Dashboard({ onSignedOut }) {
     () => withTourPlans(events, seasonRows),
     [events, seasonRows],
   );
+  // The server keeps records and calendar events in step; refresh the events
+  // after any record change so "Yaklaşan etkinlikler" never shows stale plans.
+  const eventsSynced = useRef(false);
+  useEffect(() => {
+    if (loading) return undefined;
+    if (!eventsSynced.current) { eventsSynced.current = true; return undefined; }
+    const timer = setTimeout(() => { loadEvents().then(setEvents).catch(() => {}); }, 700);
+    return () => clearTimeout(timer);
+  }, [rows, loading]);
+  useEffect(() => { if (!loading) syncTourReminders(calendarEvents); }, [calendarEvents, loading]);
   const accountingRows = useMemo(
     () =>
       rows.filter(
@@ -1504,7 +1422,7 @@ function Dashboard({ onSignedOut }) {
     // Sezon sayacı takvimdeki aylık sayaçlarla aynı birleşik kaynağı kullanır.
     // Böylece eski muhasebe kayıtlarından üretilen planlar da eksiksiz sayılır.
     tourCount = calendarEvents
-      .filter((event) => String(event.date || "").slice(0, 10) >= (activeSeason.startDate||MIN_DATE))
+      .filter((event) => event.status !== "İptal" && String(event.date || "").slice(0, 10) >= (activeSeason.startDate||MIN_DATE))
       .reduce((sum, event) => sum + Math.max(0, Number(event.tourCount ?? 1)), 0),
     average = tourCount ? operatingNet / tourCount : 0;
   const tipTotals = currencyTotals(seasonRows, 'Bahşiş', true);
@@ -1625,6 +1543,8 @@ function Dashboard({ onSignedOut }) {
       ]);
       setModal(null);
       window.dispatchEvent(new CustomEvent(RECORD_ADDED_EVENT, { detail: { id: saved.id, isUpdate } }));
+      const wasPaid = isUpdate && rows.some((x) => x.id === record.id && x.status === "Ödendi");
+      if (record.status === "Ödendi" && INCOME_TYPES.has(record.type) && !wasPaid) celebrate();
       setHistory((await loadHistory(50)).history || []);
     } catch (e) {
       setError(e.message);
@@ -1929,6 +1849,8 @@ function Dashboard({ onSignedOut }) {
             <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kur güncellemesi</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp kutusu</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
+            <ArchiveCard />
+            <ConfettiToggle />
             <AppUpdateCard />
           </div></div></HeaderSettings>
 
@@ -2000,49 +1922,6 @@ function Dashboard({ onSignedOut }) {
           onChangePin={changePinAndKeepSession}
           onLogoutAll={signOutAll}
         />
-        <section className="v7-filterbar">
-          <div className="searchbox">
-            <Icon name="search" size={17} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tur, misafir, acenta, gemi veya not ara..."
-            />
-            {search && (
-              <button
-                type="button"
-                className="search-clear-btn"
-                onClick={() => setSearch("")}
-                aria-label="Aramayı temizle"
-                title="Temizle"
-              >
-                ×
-              </button>
-            )}
-          </div>
-          <div className="filterbar-actions">
-            <div className="quick-filter-pills" role="group" aria-label="Hızlı tür filtresi">
-              {["Tümü", ...TYPES].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={typeFilter === item ? "active" : ""}
-                  onClick={() => setTypeFilter(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="btn primary quick-add-btn"
-              onClick={() => setModal({ currency })}
-            >
-              <Icon name="plus" size={15} />
-              <span>Yeni kayıt</span>
-            </button>
-          </div>
-        </section>
         <div className="accounting-overview-row">
           <div className="accounting-primary-summary">
         <DashboardCommandCenter
@@ -2108,7 +1987,7 @@ function Dashboard({ onSignedOut }) {
                   </div>
                   {recordsCollapsed && <small className="records-collapsed-summary">{filteredRows.length} kayıt · Açmak için oka tıkla</small>}
                 </div>
-                {!recordsCollapsed && <div className="records-tools"><label className="entry-date-filter" title="Girdileri tarihe göre filtrele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 11h18M7 15h3M14 15h3"/></svg><input type="date" aria-label="Girdi tarihi" value={entryDate} onChange={e => { setEntryDate(e.target.value); if(e.target.value) setDatePreset("all"); setSelected([]); }} /></label>{entryDate && <button className="btn secondary" onClick={() => setEntryDate("")} aria-label="Tarih filtresini temizle">×</button>}
+                {!recordsCollapsed && <div className="records-tools"><label className="searchbox records-search"><Icon name="search" size={16} /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Girdilerde ara…" aria-label="Muhasebe kayıtlarında ara" />{search && <button type="button" className="search-clear-btn" onClick={() => setSearch("")} aria-label="Aramayı temizle" title="Temizle">×</button>}</label><label className="entry-date-filter" title="Girdileri tarihe göre filtrele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 11h18M7 15h3M14 15h3"/></svg><input type="date" aria-label="Girdi tarihi" value={entryDate} onChange={e => { setEntryDate(e.target.value); if(e.target.value) setDatePreset("all"); setSelected([]); }} /></label>{entryDate && <button className="btn secondary" onClick={() => setEntryDate("")} aria-label="Tarih filtresini temizle">×</button>}
                   <div className="filter">
                     <Icon name="filter" size={16} />
                     <select
@@ -2346,15 +2225,9 @@ function Dashboard({ onSignedOut }) {
                 )}
               </div>
             </section>
-            <CalendarView
-              rows={[]}
-              events={calendarEvents}
-              onCreateEvent={persistEvent}
-              onUpdateEvent={persistEvent}
-              onDeleteEvent={removeEvent}
-            />
             <PlanningInsights
               rows={seasonRows}
+              allRows={rows}
               convert={accountingValue}
               income={income}
               expense={expense}

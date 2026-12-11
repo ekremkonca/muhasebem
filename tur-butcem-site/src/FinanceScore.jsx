@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './styles/finance-score.css';
 
-export default function FinanceScore({ score, onDetails }) {
+export default function FinanceScore({ score, message, onDetails }) {
   const [active, setActive] = useState(true);
   const [replay, setReplay] = useState(0);
   const [value, setValue] = useState(0);
@@ -32,6 +32,6 @@ export default function FinanceScore({ score, onDetails }) {
       <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="finance-score-track" cx="60" cy="60" r="50"/><circle className="finance-score-fill" cx="60" cy="60" r="50" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - value}/></svg>
       <span aria-hidden="true"><strong>{Math.round(value)}</strong><small>/100</small></span>
     </button>
-    <p>{score >= 80 ? 'Finansal durumun çok iyi.' : score >= 60 ? 'Dengeli gidiyorsun.' : 'Bütçeni biraz daha yakından takip et.'}</p>
+    <p>{message || (score >= 80 ? 'Gelir dengen çok güçlü.' : score >= 60 ? 'Gelir dengen sağlıklı.' : 'Dengede iyileştirme alanı var.')}</p>
   </article>;
 }

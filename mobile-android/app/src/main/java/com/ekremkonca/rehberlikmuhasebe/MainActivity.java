@@ -48,6 +48,8 @@ import javax.crypto.spec.GCMParameterSpec;
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://rehberlikmuhasebe.pages.dev/";
     private static final String APP_HOST = "rehberlikmuhasebe.pages.dev";
+    static final String EXTRA_OPEN_PATH = "open_path";
+    private static final String PREF_ASKED_NOTIFY = "asked_notifications";
     private static final String KEY_ALIAS = "rehberlik_muhasebe_pin";
     private static final String PREFS = "native_auth";
     private static final String PREF_PIN = "pin_cipher";
@@ -93,8 +95,9 @@ public class MainActivity extends Activity {
         configureWebView();
         updater = new AppUpdater(this);
 
+        TourReminder.schedule(this);
         if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
+            webView.loadUrl(urlFor(getIntent()));
             updater.autoCheck();
         } else {
             webView.restoreState(savedInstanceState);
@@ -116,7 +119,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.3");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.4");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -430,6 +433,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setTourPlan(final String json) {
+            TourReminder.savePlan(getApplicationContext(), json);
+            runOnUiThread(MainActivity.this::askNotificationPermissionOnce);
+        }
+
+        @JavascriptInterface
         public String getAppVersion() {
             return updater == null ? "" : updater.currentVersion();
         }
@@ -447,6 +456,30 @@ public class MainActivity extends Activity {
     }
 
     // ---- Lifecycle ---------------------------------------------------------
+
+    /** A reminder notification opens the calendar page directly. */
+    private String urlFor(Intent intent) {
+        String path = intent == null ? null : intent.getStringExtra(EXTRA_OPEN_PATH);
+        if (path == null || !path.matches("^/[a-z/]{0,40}$")) return APP_URL;
+        return "https://" + APP_HOST + path;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null && intent != null && intent.hasExtra(EXTRA_OPEN_PATH)) webView.loadUrl(urlFor(intent));
+    }
+
+    /** Android 13+ needs a runtime permission for notifications; ask once. */
+    private void askNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (prefs.getBoolean(PREF_ASKED_NOTIFY, false)) return;
+        prefs.edit().putBoolean(PREF_ASKED_NOTIFY, true).apply();
+        requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 2100);
+    }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {

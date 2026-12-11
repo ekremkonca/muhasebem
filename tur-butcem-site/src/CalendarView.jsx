@@ -99,7 +99,9 @@ function EventModal({ initialEvent, selectedDate, onClose, onSave, onDelete }) {
   const remove = async () => {
     if (
       !initialEvent?.id ||
-      !window.confirm("Bu etkinlik kalıcı olarak silinsin mi?")
+      !window.confirm(initialEvent.linked_record_id
+        ? "Bu etkinlik silinsin mi? Girdiler'deki bağlı kayıt da çöp kutusuna taşınır."
+        : "Bu etkinlik kalıcı olarak silinsin mi?")
     )
       return;
     setError("");
@@ -223,6 +225,7 @@ function EventModal({ initialEvent, selectedDate, onClose, onSave, onDelete }) {
           </label>
         </div>
 
+        <p className="event-sync-note">↔ Kaydettiğinde Girdiler'e de eklenir; Girdiler'deki değişiklikler de burada görünür.</p>
         {error && <p className="event-form-error">{error}</p>}
         <div className="event-modal-actions">
           {initialEvent && (

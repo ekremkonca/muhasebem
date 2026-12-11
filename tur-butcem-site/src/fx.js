@@ -41,8 +41,20 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', (event) => { lastPoint = { x: event.clientX, y: event.clientY }; }, { capture: true, passive: true });
 }
 
+// Confetti has its own switch (Ayarlar → Konfeti, or Ctrl+K). It is a choice the
+// user made, so it also runs when the phone asks for reduced motion.
+export const CONFETTI_KEY = 'muhasebe-confetti';
+export const CONFETTI_EVENT = 'abx:confetti-change';
+export const confettiEnabled = () => {
+  try { return localStorage.getItem(CONFETTI_KEY) !== 'off'; } catch { return true; }
+};
+export const setConfettiEnabled = (on) => {
+  try { localStorage.setItem(CONFETTI_KEY, on ? 'on' : 'off'); } catch { /* storage unavailable */ }
+  window.dispatchEvent(new CustomEvent(CONFETTI_EVENT, { detail: on }));
+};
+
 export const celebrate = (x, y) => {
-  if (!motionAllowed()) return;
+  if (!confettiEnabled()) return;
   const point = Number.isFinite(x) && Number.isFinite(y) ? { x, y } : lastPoint;
   window.dispatchEvent(new CustomEvent(CELEBRATE_EVENT, { detail: point || {} }));
 };

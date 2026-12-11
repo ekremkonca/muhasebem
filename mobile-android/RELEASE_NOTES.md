@@ -1,8 +1,7 @@
-## Yenilikler (v1.3.0)
+## Yenilikler (v1.4.0)
 
-- Hızlı kayıt: sağ alttaki + düğmesiyle alttan açılan sade form. Son turlar ve acentalar tek dokunuşla seçilir.
-- Aşağı çekip yenileme ve sayfalar arasında akıcı geçişler.
-- Piyasa şeridi, telefonda animasyonlar azaltılmış olsa da canlı kayıyor.
-- Yenilenmiş Ev Kasa düzenleme paneli.
-- Arşivde geçmiş sezonlarda arama.
-- Rapor penceresinde Sezon raporu (PDF) ve Acenta performansı.
+- Tur hatırlatıcı: ertesi gün turun varsa her akşam 21:00'de bildirim gelir (ilk açılışta bildirim izni istenir).
+- Bildirime dokununca uygulama doğrudan Takvim'de açılır.
+- Takvim ve Girdiler birbirine tam eşitlendi.
+- Yeni PIN giriş ekranı, konfeti aç/kapat, alt menüde dokunma animasyonu.
+- Varlıklar genel toplamı artık doğru ve hızlı görünüyor.
