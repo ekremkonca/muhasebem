@@ -1839,3 +1839,52 @@ html[data-mode="dark"] #root .live-earn-value,html[data-mode="dark"] #root .live
 @media (prefers-reduced-motion:reduce){#root .roll-num .roll-d{animation-duration:.2s}}
 html.ab-ui body:not(.ab-off) #root .assets-general-total .live-earn small{color:var(--ab-muted,#6b7280)!important;opacity:1!important;font-size:11.5px!important}
 html.ab-ui body:not(.ab-off) #root .assets-general-total .live-earn .live-earn-label{color:var(--ab-ink,#111827)!important}
+
+/* 39. Varlıklar hero (v2): one tidy card — header, total + live earnings,
+   allocation donut, four equal stat tiles. Web: two columns; phone: stacked. */
+html.ab-ui body:not(.ab-off) #root .ah-hero{
+  display:grid;gap:18px;margin:0 0 var(--ab-gap,16px);padding:22px 24px;
+  background:var(--ab-card,#fff);border:1px solid var(--ab-line,#e5e7eb);border-radius:24px;
+  box-shadow:var(--ab-shadow,0 1px 2px rgba(0,0,0,.05));color:var(--ab-ink,#111827);
+}
+#root .ah-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#root .ah-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.09em;color:var(--ab-muted,#6b7280)}
+#root .ah-report{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--ab-line,#e5e7eb);background:var(--ab-soft,#f3f4f6);color:var(--ab-ink,#111827);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+#root .ah-report:hover{border-color:var(--ab-accent,#1ea4dc)}
+#root .ah-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px}
+#root .ah-figures{display:grid;gap:14px;min-width:0}
+#root .ah-total{display:block;font-size:clamp(30px,4.2vw,46px);font-weight:800;line-height:1.05;letter-spacing:-.02em;color:var(--ab-ink,#111827)}
+#root .ah-total .roll-num{color:inherit}
+#root .ah-live{display:grid;gap:6px;max-width:520px;padding:13px 16px;border-radius:16px;background:color-mix(in srgb,#12a46c 10%,var(--ab-card,#fff));border:1px solid color-mix(in srgb,#12a46c 28%,transparent)}
+#root .ah-live-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#root .ah-live-label{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ab-ink,#111827)}
+#root .ah-live-label i{font-style:normal}
+#root .ah-live-value{font-size:24px;font-weight:800;line-height:1.1;color:#0f8a5a}
+#root .ah-live-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;line-height:1.4;color:var(--ab-muted,#6b7280)}
+#root .ah-live-rate{font-weight:700;color:#0f8a5a}
+#root .ah-live.is-stopped{background:var(--ab-soft,#f3f4f6);border-color:var(--ab-line,#e5e7eb)}
+#root .ah-live.is-stopped .ah-live-value,#root .ah-live.is-stopped .ah-live-rate{color:var(--ab-muted,#6b7280)}
+html[data-mode="dark"] #root .ah-live-value,html[data-mode="dark"] #root .ah-live-rate{color:#3ddc97}
+#root .ah-alloc{min-width:0}
+#root .ah-alloc .ab-alloc{gap:18px}
+#root .ah-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#root .ah-stat{display:grid;gap:4px;align-content:start;min-width:0;padding:13px 14px;border-radius:16px;background:var(--ab-soft,#f3f4f6);border:1px solid var(--ab-line,#e5e7eb)}
+#root .ah-stat span{font-size:12.5px;font-weight:650;color:var(--ab-muted,#6b7280)}
+#root .ah-stat b{font-size:19px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ab-ink,#111827);overflow-wrap:anywhere}
+#root .ah-stat b.up{color:var(--ab-green,#12a46c)}
+#root .ah-stat small{font-size:11.5px;line-height:1.35;color:var(--ab-muted,#6b7280)}
+#root .ah-term i{display:block;height:6px;margin:4px 0 2px;border-radius:6px;background:var(--ab-line,#e5e7eb);overflow:hidden}
+#root .ah-term i em{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ab-accent,#1ea4dc),var(--ab-green,#12a46c))}
+@media (max-width:1100px){#root .ah-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  html.ab-ui body:not(.ab-off) #root .ah-hero{padding:16px;gap:14px;border-radius:20px}
+  #root .ah-main{grid-template-columns:1fr;gap:16px}
+  #root .ah-total{font-size:32px}
+  #root .ah-live{max-width:none;padding:12px 14px}
+  #root .ah-live-value{font-size:21px}
+  #root .ah-alloc .ab-alloc{justify-content:center}
+  #root .ah-alloc .ab-alloc-ring{width:112px;height:112px;flex-basis:112px}
+  #root .ah-report{height:34px;padding:0 11px;font-size:12.5px}
+  #root .ah-stat{padding:11px 12px}
+  #root .ah-stat b{font-size:16.5px}
+}

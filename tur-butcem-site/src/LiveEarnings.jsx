@@ -31,19 +31,21 @@ export function useLiveEarnings(input, enabled) {
 
 export function LiveEarningsLine({ live, format }) {
   const notes = [];
-  if (live.running) notes.push(`saniyede +${format(live.perSecond)}`);
-  if (!live.depositActive) notes.push('mevduat vadesi doldu');
-  if (live.weekend) notes.push('hafta sonu fon işlemiyor');
-  else if (!live.fundActive && live.today > 0) notes.push('fonun bugünkü fiyatı toplamda');
-  if (!live.running) notes.push('sayaç durdu');
-  const status = notes.join(' · ').replace(/^./, (c) => c.toLocaleUpperCase('tr-TR'));
+  if (!live.depositActive) notes.push('Mevduat vadesi doldu');
+  if (live.weekend) notes.push('Hafta sonu fon işlemiyor, pazartesi eklenir');
+  else if (live.publishedToday) notes.push('Fonun bugünkü fiyatı toplamda');
   return (
-    <div className={`live-earn${live.running ? ' is-running' : ' is-stopped'}`}>
-      <span className="live-earn-label"><i aria-hidden="true">⚡</i>Bugünkü kazanç</span>
-      <b className="live-earn-value" aria-label={`Bugünkü kazanç ${format(live.today)}`}>
-        <RollingNumber text={`+${format(live.today)}`} />
-      </b>
-      <small>{status}</small>
+    <div className={`ah-live${live.running ? ' is-running' : ' is-stopped'}`}>
+      <div className="ah-live-row">
+        <span className="ah-live-label"><i aria-hidden="true">⚡</i>Bugünkü kazanç</span>
+        <b className="ah-live-value" aria-label={`Bugünkü kazanç ${format(live.today)}`}>
+          <RollingNumber text={`+${format(live.today)}`} />
+        </b>
+      </div>
+      <div className="ah-live-meta">
+        <span className="ah-live-rate">{live.running ? `Saniyede +${format(live.perSecond)}` : 'Sayaç durdu'}</span>
+        {notes.length > 0 && <span>{notes.join(' · ')}</span>}
+      </div>
     </div>
   );
 }

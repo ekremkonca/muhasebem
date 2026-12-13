@@ -1,41 +1,103 @@
 // Live "earned today" estimate for the Varlıklar page.
 // Money does not really grow every second: the bank books deposit interest
-// once a day and TEFAS publishes one fund price a day. This spreads each day's
-// expected gain evenly over the day so the counter can tick every second.
+// once a day and TEFAS publishes one fund price per business day. This spreads
+// each day's expected gain evenly over the day so the counter can tick.
 const pad = (n) => String(n).padStart(2, '0');
 export const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const DAY = 86400000;
+const noon = (iso) => new Date(`${iso}T12:00:00`);
+const validIso = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+const daysBetween = (from, to) => Math.round((noon(to) - noon(from)) / DAY);
+const isWeekend = (d) => d.getDay() === 0 || d.getDay() === 6;
 
+/**
+ * Fund gain per calendar day from the last two TEFAS prices.
+ * Monday's price carries Saturday + Sunday + Monday, so the change is divided
+ * by the calendar days between the two prices (holidays work the same way).
+ */
+export function fundDayRate({ units = 0, price = 0, history = [], fetchedDay = '', reportedDailyReturn = null } = {}) {
+  const u = Math.max(0, Number(units) || 0);
+  const p = Number(price) || 0;
+  const rows = (Array.isArray(history) ? history : [])
+    .map((r) => ({ date: String(r?.date || '').slice(0, 10), price: Number(r?.price) }))
+    .filter((r) => validIso(r.date) && Number.isFinite(r.price) && r.price > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const last = rows.at(-1);
+  const matches = Boolean(last && Math.abs(last.price - p) < 0.0000005);
+  const priceDate = matches ? last.date : (validIso(fetchedDay) ? fetchedDay : last?.date || '');
+  const prev = matches ? rows.at(-2) : last;
+  if (u > 0 && p > 0 && prev && priceDate && priceDate > prev.date) {
+    const gap = Math.max(1, daysBetween(prev.date, priceDate));
+    const lastGain = u * (p - prev.price);
+    return { perDay: Math.max(0, lastGain / gap), lastGain: Math.max(0, lastGain), priceDate, gap, source: 'prices' };
+  }
+  const r = Number(reportedDailyReturn);
+  const perDay = u > 0 && p > 0 && Number.isFinite(r) && r > -99 ? Math.max(0, u * p - (u * p) / (1 + r / 100)) : 0;
+  return { perDay, lastGain: perDay, priceDate, gap: 1, source: 'rate' };
+}
+
+/**
+ * deposit: { dailyNet, elapsedDays, days, startDate }
+ * fund:    { perDay, lastGain, priceDate }  (from fundDayRate)
+ */
 export function liveEarnings({ now = new Date(), deposit = {}, fund = {} } = {}) {
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const fraction = Math.min(1, Math.max(0, (now - midnight) / 86400000));
+  const fraction = Math.min(1, Math.max(0, (now - midnight) / DAY));
   const today = isoDay(now);
-  const weekday = now.getDay();
-  const weekend = weekday === 0 || weekday === 6;
+  const weekend = isWeekend(now);
 
-  // Deposit: runs from the start date until maturity, every day of the week.
+  // Deposit: from the start date until maturity, every day of the week. The
+  // stored total already holds whole days; only today's part is added here.
   const depositDaily = Math.max(0, Number(deposit.dailyNet) || 0);
-  const started = !deposit.startDate || String(deposit.startDate) <= today;
+  const started = !validIso(deposit.startDate) || deposit.startDate <= today;
   const depositActive = depositDaily > 0 && started && Number(deposit.elapsedDays) < Number(deposit.days);
   const depositToday = depositActive ? depositDaily * fraction : 0;
 
-  // Fund: weekdays only. Once today's TEFAS price is published the whole day is
-  // already in the fund value, so the counter stops adding it separately.
-  const fundDaily = Math.max(0, Number(fund.dailyRate) || 0);
-  const publishedToday = String(fund.publishedDate || '').slice(0, 10) >= today;
+  // Fund: the value uses the last TEFAS price. Business days after that price
+  // accrue (a holiday counts fully, today by the clock); weekends are skipped
+  // and arrive with the next published price.
+  const fundDaily = Math.max(0, Number(fund.perDay) || 0);
+  const priceDate = validIso(fund.priceDate) ? fund.priceDate : '';
+  const publishedToday = Boolean(priceDate) && priceDate >= today;
+  let fundAccrued = 0;
+  let fundTodayPart = 0;
+  if (fundDaily > 0 && priceDate && !publishedToday) {
+    const cursor = noon(priceDate);
+    for (let i = 0; i < 7; i += 1) {
+      cursor.setDate(cursor.getDate() + 1);
+      const day = isoDay(cursor);
+      if (day > today) break;
+      if (isWeekend(cursor)) continue;
+      const share = day === today ? fraction : 1;
+      fundAccrued += fundDaily * share;
+      if (day === today) fundTodayPart = fundDaily * share;
+    }
+  }
   const fundActive = fundDaily > 0 && !weekend && !publishedToday;
-  const fundAccrued = fundActive ? fundDaily * fraction : 0;
-  const fundToday = !weekend && publishedToday ? fundDaily : fundAccrued;
+  const fundToday = publishedToday && !weekend ? Math.max(0, Number(fund.lastGain) || 0) : fundTodayPart;
 
   const perSecond = ((depositActive ? depositDaily : 0) + (fundActive ? fundDaily : 0)) / 86400;
   return {
-    // Added on top of the stored total (deposit counts whole days, fund uses the last price).
     extraOnTotal: depositToday + fundAccrued,
-    // Shown as "Bugünkü kazanç".
     today: depositToday + fundToday,
     perSecond,
     depositActive,
     fundActive,
+    publishedToday,
     weekend,
     running: perSecond > 0,
   };
+}
+
+/** Daily rate and simple forward estimates at today's rates. */
+export function assetForecast({ deposit = {}, fund = {}, today = isoDay(new Date()) } = {}) {
+  const depositDaily = Math.max(0, Number(deposit.dailyNet) || 0);
+  const started = !validIso(deposit.startDate) || deposit.startDate <= today;
+  const depositActive = depositDaily > 0 && Number(deposit.elapsedDays) < Number(deposit.days);
+  const daysLeft = depositActive ? Math.max(0, Number(deposit.days) - Number(deposit.elapsedDays)) : 0;
+  const fundDaily = Math.max(0, Number(fund.perDay) || 0);
+  const daily = (depositActive && started ? depositDaily : 0) + fundDaily;
+  // Deposit counts until maturity only; the fund keeps earning every calendar day.
+  const horizon = (n) => depositDaily * Math.min(n, daysLeft) + fundDaily * n;
+  return { daily, month: horizon(30), year: horizon(365), depositActive, daysLeft };
 }
