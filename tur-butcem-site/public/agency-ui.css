@@ -1818,3 +1818,24 @@ html.ab-ui body:not(.ab-off) #root .ab-viz-heat{grid-column:1/-1!important}
   html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights>.planning-goal-card,
   html.ab-ui body:not(.ab-off) #root .unified-accounting-layout .planning-insights>.income-trend-card{grid-column:1 / -1!important;height:auto!important}
 }
+
+/* 38. Varlıklar: live "earned today" counter -------------------------------- */
+#root .roll-num{display:inline-flex;font-variant-numeric:tabular-nums;white-space:nowrap}
+#root .roll-num>span{display:inline-block}
+#root .roll-num .roll-d{animation:roll-up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes roll-up{from{transform:translateY(.55em);opacity:0}to{transform:none;opacity:1}}
+#root .assets-general-total .eyebrow{display:inline-flex;align-items:center;gap:8px}
+#root .live-dot{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:#0f8a5a}
+#root .live-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#12a46c;box-shadow:0 0 0 0 rgba(18,164,108,.6);animation:live-pulse 1.6s infinite}
+@keyframes live-pulse{0%{box-shadow:0 0 0 0 rgba(18,164,108,.55)}70%{box-shadow:0 0 0 7px rgba(18,164,108,0)}100%{box-shadow:0 0 0 0 rgba(18,164,108,0)}}
+#root .live-earn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 4px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,#12a46c 11%,transparent);border:1px solid color-mix(in srgb,#12a46c 24%,transparent)}
+#root .live-earn-label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ab-ink,#111827)}
+#root .live-earn-label i{font-style:normal}
+#root .live-earn-value{font-size:20px;font-weight:800;color:#0f8a5a;overflow:hidden}
+#root .live-earn small{flex-basis:100%;font-size:11.5px;color:var(--ab-muted,#6b7280)}
+#root .live-earn.is-stopped{background:var(--ab-soft,#f3f4f6);border-color:var(--ab-line,#e5e7eb)}
+#root .live-earn.is-stopped .live-earn-value{color:var(--ab-muted,#6b7280)}
+html[data-mode="dark"] #root .live-earn-value,html[data-mode="dark"] #root .live-dot{color:#3ddc97}
+@media (prefers-reduced-motion:reduce){#root .roll-num .roll-d{animation-duration:.2s}}
+html.ab-ui body:not(.ab-off) #root .assets-general-total .live-earn small{color:var(--ab-muted,#6b7280)!important;opacity:1!important;font-size:11.5px!important}
+html.ab-ui body:not(.ab-off) #root .assets-general-total .live-earn .live-earn-label{color:var(--ab-ink,#111827)!important}
