@@ -101,3 +101,26 @@ export function assetForecast({ deposit = {}, fund = {}, today = isoDay(new Date
   const horizon = (n) => depositDaily * Math.min(n, daysLeft) + fundDaily * n;
   return { daily, month: horizon(30), year: horizon(365), depositActive, daysLeft };
 }
+
+/**
+ * Odometer wheel positions for every digit of `text` (value given in kuruş).
+ * The last digit turns continuously; a higher digit only turns while every
+ * digit to its right is passing 9 → 0, exactly like a car's odometer.
+ */
+export function wheelPositions(text, cents, smooth = true) {
+  const pos = new Array(text.length).fill(null);
+  let place = 0;
+  let carry = 0;
+  let prevDigit = null;
+  for (let i = text.length - 1; i >= 0; i -= 1) {
+    if (!/\d/.test(text[i])) continue;
+    const u = cents / 10 ** place;
+    const d = Math.floor(u) % 10;
+    const c = !smooth ? 0 : place === 0 ? u - Math.floor(u) : prevDigit === 9 ? carry : 0;
+    pos[i] = d + c;
+    carry = c;
+    prevDigit = d;
+    place += 1;
+  }
+  return pos;
+}

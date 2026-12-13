@@ -68,3 +68,14 @@ test('tahmin: mevduat vadeye kadar, fon her gün', () => {
   const matured = assetForecast({ deposit: { dailyNet: 100, elapsedDays: 32, days: 32 }, fund: { perDay: 10 } });
   near(matured.daily, 10); near(matured.month, 300);
 });
+
+import { wheelPositions } from './liveEarnings.js';
+test('sayaç çarkı: son hane akar, üst hane sadece 9→0 geçişinde döner', () => {
+  const p = wheelPositions('₺1.234,59', 123459.5);
+  near(p.at(-1), 9.5); near(p.at(-2), 5 + 0.5); near(p.at(-4), 4);
+  const q = wheelPositions('₺1.234,58', 123458.5);
+  near(q.at(-2), 5);
+  const r = wheelPositions('₺1.299,99', 129999.25);
+  near(r.at(-1), 9.25); near(r.at(-2), 9.25); near(r.at(-4), 9.25); near(r.at(-5), 9.25); near(r.at(-6), 2.25); near(r.at(-8), 1);
+  assert.deepEqual(wheelPositions('₺1,05', 105.7, false).filter((x) => x != null), [1, 0, 5]);
+});

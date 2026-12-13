@@ -3,7 +3,7 @@ import React,{useEffect,useState}from'react';
 import {HeaderToolPanel} from './HomePage.jsx';
 import{adjustFundDailyMetrics}from'./fundCalendar.js';
 import FastCount from './FastCount.jsx';
-import { LiveEarningsLine, RollingNumber, useLiveEarnings } from './LiveEarnings.jsx';
+import { LiveEarningsLine, SmoothMoney, useLiveEarnings } from './LiveEarnings.jsx';
 import { assetForecast, fundDayRate } from './liveEarnings.js';
 import { printAssetReport } from './reportPrint.js';
 import { AllocationDonut, CandleChart, InteractiveBars, InteractiveLine } from './AssetCharts.jsx';
@@ -188,7 +188,7 @@ function AssetsDashboard(){
  </header>
  <div className="ah-main">
   <div className="ah-figures">
-   <strong className="ah-total" aria-label={totalReady?`Genel toplam ${tl(liveTotal)}`:'Toplam hesaplanıyor'}>{totalReady?<RollingNumber text={tl(liveTotal)}/>:<span className="fast-count is-pending">Hesaplanıyor…</span>}</strong>
+   <strong className="ah-total" aria-label={totalReady?`Genel toplam ${tl(liveTotal)}`:'Toplam hesaplanıyor'}>{totalReady?<SmoothMoney format={tl} running={live.running} getValue={()=>generalTotal+live.at(new Date()).extraOnTotal}/>:<span className="fast-count is-pending">Hesaplanıyor…</span>}</strong>
    {totalReady&&<LiveEarningsLine live={live} format={tl}/>}
   </div>
   <div className="ah-alloc"><AllocationDonut parts={[{key:'deposit',label:'Mevduat',value:depositModel.currentTotal,color:'var(--abc-1)',note:`${depositModel.bank} · %${num(depositModel.annualRate,2)}`},{key:'fund',label:'Fon',value:fundCurrentTotal,color:'var(--abc-3)',note:`${fundPortfolio.fundCode||'ALE'} · TEFAS`}]} format={tl} centerLabel="Dağılım"/></div>
