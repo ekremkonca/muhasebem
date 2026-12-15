@@ -23,6 +23,8 @@ import { ArchiveCard, ConfettiToggle } from "./SettingsExtras.jsx";
 import { syncTourReminders } from "./nativeReminders.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
+import TradeTerminal from './TradeTerminal.jsx';
+import { isDemo } from './demoMode.js';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -1939,6 +1941,9 @@ function Dashboard({ onSignedOut }) {
         />
         <div className="accounting-overview-row">
           <div className="accounting-primary-summary">
+        {isDemo && !loading && (
+          <TradeTerminal rows={seasonRows} convert={accountingValue} currency={currency} rates={rates} money={money} isIncome={isIncome} isExpense={isExpense} normalizeType={normalizeType} />
+        )}
         <DashboardCommandCenter
           net={loading ? 0 : net}
           pending={loading ? 0 : pending}
