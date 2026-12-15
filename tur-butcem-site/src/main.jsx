@@ -124,6 +124,15 @@ zarifUi.dataset.agencyUi = 'zf';
 document.head.appendChild(zarifUi);
 document.documentElement.classList.add('zf');
 
+// "EG" clean-finance layer: light grey canvas, top pill nav, KPI strip.
+// Only restyles; removing the eg class restores the previous look.
+const egUi = document.createElement('link');
+egUi.rel = 'stylesheet';
+egUi.href = versioned('/eg-ui.css');
+egUi.dataset.agencyUi = 'eg';
+document.head.appendChild(egUi);
+document.documentElement.classList.add('eg');
+
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');
 headerBrandScript.src = versioned('/header-brand-v8.js');
