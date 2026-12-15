@@ -285,7 +285,7 @@ export default function FintechInsights({ rows, convert, currency, money, isInco
         <IncomeMix rows={paidRange} normalizeType={normalizeType} {...shared} />
         <TopAgencies rows={paidRange} {...shared} />
         <Collection incomeRows={incomeRange} normalizeType={normalizeType} {...shared} />
-        <ActivityHeatmap incomeRows={incomeAll} {...shared} />
+
       </div>
     </section>
   );

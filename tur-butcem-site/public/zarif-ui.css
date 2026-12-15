@@ -184,3 +184,5 @@ html.ab-ui.zf body :is(.modal-backdrop,.overlay,.ab-modal-backdrop){
 }
 html.ab-ui.zf body:not(.ab-off) #root .records-table thead,
 html.ab-ui.zf body:not(.ab-off) #root .records-table thead tr{background:transparent!important}
+/* Tur aktivitesi kaldırıldı: tek kalan analiz kartı tam genişlik. */
+html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>.ab-card:last-child:nth-child(odd){grid-column:1/-1}
