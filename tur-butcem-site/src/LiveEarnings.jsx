@@ -17,9 +17,10 @@ const shapeOf = (s) => s.replace(/\d/g, '0');
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
-// Smoothly flowing money counter. Positions are written straight to the DOM on
-// every animation frame, so React only re-renders when the number gets a new
-// digit (e.g. ₺999 → ₺1.000).
+// Money counter whose digits slide like an odometer: each digit that changes
+// rolls up to its new value (9 → 0 rolls on through the wheel's extra 0).
+// Positions are written straight to the DOM; React only re-renders when the
+// number gets a new digit (e.g. ₺999 → ₺1.000).
 export function SmoothMoney({ getValue, format, prefix = '', running = true, className = '' }) {
   const read = () => Math.max(0, Number(getValue()) || 0) * 100 + EPS;
   const [text, setText] = useState(() => prefix + format(Math.floor(read()) / 100));
@@ -28,23 +29,46 @@ export function SmoothMoney({ getValue, format, prefix = '', running = true, cla
   const cells = useRef([]);
 
   useEffect(() => {
-    let raf = 0;
     let timer = 0;
+    let last = null;
+    const pending = [];
     const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const put = (strip, p, animate) => {
+      strip.style.transition = animate ? '' : 'none';
+      strip.style.transform = `translateY(${(-p / DIGITS.length) * 100}%)`;
+    };
     const frame = () => {
       const cents = Math.max(0, Number(getRef.current()) || 0) * 100 + EPS;
       const next = prefix + format(Math.floor(cents) / 100);
       if (shapeOf(next) !== shapeOf(text)) { setText(next); return; }
-      const pos = wheelPositions(next, cents, !reduce);
+      const pos = wheelPositions(next, cents, false);
+      const up = last == null || cents >= last;
       for (let i = 0; i < pos.length; i += 1) {
         const strip = cells.current[i];
-        if (strip && pos[i] != null) strip.style.transform = `translateY(${(-pos[i] / DIGITS.length) * 100}%)`;
+        const d = pos[i];
+        if (!strip || d == null) continue;
+        const prev = strip.dataset.p == null ? null : Number(strip.dataset.p);
+        if (prev === d) continue;
+        strip.dataset.p = String(d);
+        if (strip.dataset.wrap) continue; // finishes on the latest digit below
+        if (prev == null || reduce || !up) put(strip, d, false);
+        else if (d < prev) {
+          strip.dataset.wrap = '1';
+          put(strip, 10, true);
+          pending.push(setTimeout(() => {
+            delete strip.dataset.wrap;
+            put(strip, 0, false);
+            void strip.offsetHeight;
+            const now = Number(strip.dataset.p) || 0;
+            if (now > 0) put(strip, now, true);
+          }, 300));
+        } else put(strip, d, true);
       }
-      if (running && !reduce) raf = requestAnimationFrame(frame);
-      else timer = setTimeout(frame, 1000);
+      last = cents;
+      timer = setTimeout(frame, running && !reduce ? 100 : 1000);
     };
     frame();
-    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+    return () => { clearTimeout(timer); pending.forEach(clearTimeout); };
   }, [text, running, format, prefix]);
 
   return (
@@ -74,22 +98,30 @@ export function useLiveEarnings(input, enabled) {
   return { ...liveEarnings({ now, ...input }), at: (date) => liveEarnings({ now: date, ...input }) };
 }
 
-export function LiveEarningsLine({ live, format }) {
-  const notes = [];
-  if (!live.depositActive) notes.push('Mevduat vadesi doldu');
-  if (live.weekend) notes.push('Hafta sonu fon işlemiyor, pazartesi eklenir');
-  else if (live.publishedToday) notes.push('Fonun bugünkü fiyatı toplamda');
+export function LiveEarningsPanel({ live, format }) {
+  const depositNote = live.depositActive ? 'İşliyor' : 'Vade doldu';
+  const fundNote = live.weekend ? 'Hafta sonu · pazartesi eklenir'
+    : live.publishedToday ? 'Bugünkü fiyat toplamda'
+      : live.fundActive ? 'İşliyor' : 'Durdu';
+  const fundOn = !live.weekend && (live.fundActive || live.publishedToday);
   return (
     <div className={`ah-live${live.running ? ' is-running' : ' is-stopped'}`}>
-      <div className="ah-live-row">
+      <div className="ah-live-main">
         <span className="ah-live-label"><i aria-hidden="true">⚡</i>Bugünkü kazanç</span>
         <b className="ah-live-value" aria-label={`Bugünkü kazanç ${format(live.today)}`}>
           <SmoothMoney prefix="+" format={format} running={live.running} getValue={() => live.at(new Date()).today} />
         </b>
-      </div>
-      <div className="ah-live-meta">
         <span className="ah-live-rate">{live.running ? `Saniyede +${format(live.perSecond)}` : 'Sayaç durdu'}</span>
-        {notes.length > 0 && <span>{notes.join(' · ')}</span>}
+      </div>
+      <div className="ah-live-part">
+        <span><em className="dep" />Mevduat</span>
+        <b>+{format(live.depositToday)}</b>
+        <small className={live.depositActive ? 'on' : ''}>{depositNote}</small>
+      </div>
+      <div className="ah-live-part">
+        <span><em className="fund" />Fon</span>
+        <b>+{format(live.fundToday)}</b>
+        <small className={fundOn ? 'on' : ''}>{fundNote}</small>
       </div>
     </div>
   );

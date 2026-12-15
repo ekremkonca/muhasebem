@@ -80,6 +80,8 @@ export function liveEarnings({ now = new Date(), deposit = {}, fund = {} } = {})
   return {
     extraOnTotal: depositToday + fundAccrued,
     today: depositToday + fundToday,
+    depositToday,
+    fundToday,
     perSecond,
     depositActive,
     fundActive,

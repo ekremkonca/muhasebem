@@ -3,7 +3,7 @@ import React,{useEffect,useState}from'react';
 import {HeaderToolPanel} from './HomePage.jsx';
 import{adjustFundDailyMetrics}from'./fundCalendar.js';
 import FastCount from './FastCount.jsx';
-import { LiveEarningsLine, SmoothMoney, useLiveEarnings } from './LiveEarnings.jsx';
+import { LiveEarningsPanel, SmoothMoney, useLiveEarnings } from './LiveEarnings.jsx';
 import { assetForecast, fundDayRate } from './liveEarnings.js';
 import { printAssetReport } from './reportPrint.js';
 import { AllocationDonut, CandleChart, InteractiveBars, InteractiveLine } from './AssetCharts.jsx';
@@ -183,16 +183,18 @@ function AssetsDashboard(){
  const liveTotal=generalTotal+live.extraOnTotal;
  return <main className="assets-fund-page"><section className="assets-fund-shell"><section className="ah-hero" aria-label="Genel toplam">
  <header className="ah-head">
-  <span className="ah-eyebrow">GENEL TOPLAM{totalReady&&live.running&&<em className="live-dot">CANLI</em>}</span>
+  <div className="ah-title">
+   {totalReady&&live.running&&<em className="live-dot">CANLI</em>}
+   <span className="ah-eyebrow">GENEL TOPLAM</span>
+   <strong className="ah-total" aria-label={totalReady?`Genel toplam ${tl(liveTotal)}`:'Toplam hesaplanıyor'}>{totalReady?<SmoothMoney format={tl} running={live.running} getValue={()=>generalTotal+live.at(new Date()).extraOnTotal}/>:<span className="fast-count is-pending">Hesaplanıyor…</span>}</strong>
+  </div>
   <button type="button" className="ah-report" onClick={()=>setReportOpen(true)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Aylık rapor</button>
  </header>
- <div className="ah-main">
-  <div className="ah-figures">
-   <strong className="ah-total" aria-label={totalReady?`Genel toplam ${tl(liveTotal)}`:'Toplam hesaplanıyor'}>{totalReady?<SmoothMoney format={tl} running={live.running} getValue={()=>generalTotal+live.at(new Date()).extraOnTotal}/>:<span className="fast-count is-pending">Hesaplanıyor…</span>}</strong>
-   {totalReady&&<LiveEarningsLine live={live} format={tl}/>}
-  </div>
-  <div className="ah-alloc"><AllocationDonut parts={[{key:'deposit',label:'Mevduat',value:depositModel.currentTotal,color:'var(--abc-1)',note:`${depositModel.bank} · %${num(depositModel.annualRate,2)}`},{key:'fund',label:'Fon',value:fundCurrentTotal,color:'var(--abc-3)',note:`${fundPortfolio.fundCode||'ALE'} · TEFAS`}]} format={tl} centerLabel="Dağılım"/></div>
- </div>
+  {(()=>{const sum=depositModel.currentTotal+fundCurrentTotal,dp=sum>0?Math.round(depositModel.currentTotal/sum*100):0,fp=sum>0?100-dp:0;return <div className="ah-split">
+  <div className="ah-split-bar" role="img" aria-label={`Dağılım: Mevduat %${dp}, Fon %${fp}`}><i className="dep" style={{width:`${dp}%`}}/><i className="fund" style={{width:`${fp}%`}}/></div>
+  <div className="ah-split-legend"><span><em className="dep"/>Mevduat · {depositModel.bank} <b>{tl(depositModel.currentTotal)}</b><small>%{dp}</small></span><span><em className="fund"/>Fon · {fundPortfolio.fundCode||'ALE'} <b>{tl(fundCurrentTotal)}</b><small>%{fp}</small></span></div>
+ </div>})()}
+ {totalReady&&<LiveEarningsPanel live={live} format={tl}/>}
  <div className="ah-stats">
   <div className="ah-stat"><span>💹 Günlük gelir</span><b className="up">+{tl(forecast.daily)}</b><small>{forecast.depositActive?'Mevduat + fon':'Yalnız fon · vade doldu'}</small></div>
   <div className="ah-stat"><span>📅 30 günlük tahmin</span><b className="up">+{tl(forecast.month)}</b><small>{forecast.depositActive&&forecast.daysLeft<30?`Mevduat ${forecast.daysLeft} gün · fon 30 gün`:'Bugünkü oranlarla'}</small></div>
