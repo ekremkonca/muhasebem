@@ -1,3 +1,4 @@
+import './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
