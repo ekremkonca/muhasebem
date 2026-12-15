@@ -331,6 +331,8 @@ function findD1(env) {
   return null;
 }
 
+let schemaReady = null;
+
 export async function getDb(context) {
   const db = findD1(context.env);
   if (!db) {
@@ -352,7 +354,10 @@ export async function getDb(context) {
       { status: 500 },
     );
   }
-  await ensureSchema(db);
+  // The schema check runs dozens of statements; do it once per isolate
+  // instead of on every request (retried if it ever fails).
+  if (!schemaReady) schemaReady = ensureSchema(db).catch((error) => { schemaReady = null; throw error; });
+  await schemaReady;
   return db;
 }
 
