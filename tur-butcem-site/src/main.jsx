@@ -1,4 +1,4 @@
-import './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
+import { isDemo } from './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
@@ -123,6 +123,16 @@ zarifUi.href = versioned('/zarif-ui.css');
 zarifUi.dataset.agencyUi = 'zf';
 document.head.appendChild(zarifUi);
 document.documentElement.classList.add('zf');
+
+// "EG" clean-finance layer: on the design preview only until approved.
+if (isDemo) {
+  const egUi = document.createElement('link');
+  egUi.rel = 'stylesheet';
+  egUi.href = versioned('/eg-ui.css');
+  egUi.dataset.agencyUi = 'eg';
+  document.head.appendChild(egUi);
+  document.documentElement.classList.add('eg');
+}
 
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');

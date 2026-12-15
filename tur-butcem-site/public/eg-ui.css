@@ -1,0 +1,280 @@
+/* ==========================================================================
+   EG — "clean finance" layer (loaded after zarif-ui.css).
+   Light grey canvas, white cards with hairlines, a horizontal pill nav on
+   wide screens, one KPI strip with dividers, solid colour icon chips,
+   soft status pills, an orange highlight card. Restyles only; scoped to
+   html.ab-ui.zf.eg so dropping the class restores the previous look.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+html.ab-ui.zf.eg,
+html.ab-ui.zf.eg[data-theme]{
+  --ab-bg:#eef0f3;
+  --ab-card:#ffffff;
+  --ab-soft:#f4f5f7;
+  --ab-soft-2:#eceef1;
+  --ab-line:#e6e8ec;
+  --ab-ink:#121316;
+  --ab-ink-2:#33363d;
+  --ab-muted:#80848d;
+  --ab-accent:#5b5ef4;
+  --ab-accent-soft:#eef0ff;
+  --ab-blue:#3d5af1;--ab-blue-soft:#eaeefe;
+  --ab-green:#1f9d4c;--ab-green-soft:#e6f6ec;
+  --ab-orange:#f47b20;--ab-orange-soft:#fff1e6;
+  --ab-red:#ef4a2f;--ab-red-soft:#feece8;
+  --abc-1:#5b5ef4;--abc-2:#f47b20;--abc-3:#1f9d4c;--abc-4:#ef4a2f;
+  --ab-radius:20px;
+  --ab-radius-sm:12px;
+  --ab-shadow:0 1px 2px rgba(18,19,22,.04);
+  --ab-shadow-pop:0 24px 60px -18px rgba(18,19,22,.28),0 2px 8px rgba(18,19,22,.06);
+  --zf-hi:0 0 0 0 transparent;
+  --zf-num:-0.03em;
+  --eg-dark:#18191c;
+  --eg-on-dark:#ffffff;
+}
+html.ab-ui.zf.eg[data-mode="dark"],
+html.ab-ui.zf.eg[data-mode="dark"][data-theme]{
+  --ab-bg:#0c0d10;
+  --ab-card:#15171b;
+  --ab-soft:#1c1f24;
+  --ab-soft-2:#23262c;
+  --ab-line:#24272d;
+  --ab-ink:#f3f4f6;
+  --ab-ink-2:#cfd2d8;
+  --ab-muted:#8d929c;
+  --ab-accent:#8486ff;
+  --ab-accent-soft:#22234a;
+  --ab-blue:#6b84ff;--ab-blue-soft:#1d2550;
+  --ab-green:#3ccf74;--ab-green-soft:#14301f;
+  --ab-orange:#ff9447;--ab-orange-soft:#3a2312;
+  --ab-red:#ff6b52;--ab-red-soft:#3b1a15;
+  --abc-1:#8486ff;--abc-2:#ff9447;--abc-3:#3ccf74;--abc-4:#ff6b52;
+  --ab-shadow:0 0 0 0 transparent;
+  --eg-dark:#f3f4f6;
+  --eg-on-dark:#121316;
+}
+html.ab-ui.zf.eg,html.ab-ui.zf.eg.abx{background:var(--ab-bg)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root main::before,
+html.ab-ui.zf.eg body:not(.ab-off) #root main::after{display:none!important}
+
+/* ---------- 2. Cards: white, hairline, no glow --------------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(
+  .ab-card,.command-net,.accounting-currency-panel,.workspace-records,.records,
+  .compact-receivables,.upcoming-panel,.calendar-panel,.planning-insights>article,
+  .planning-insights>.finance-score,.v7-filterbar,.pulse-cash-card,.finance-operations,
+  .finance-tools,.ah-hero,.ah-stat,.fund-side,.deposit-side,.compact-details-card,
+  .route-card,.coming-soon,.season-card,.archive-card){
+  border:1px solid var(--ab-line)!important;
+  box-shadow:var(--ab-shadow)!important;
+  border-radius:var(--ab-radius)!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-kpi,.ab-card):hover{transform:none!important;box-shadow:var(--ab-shadow)!important;border-color:var(--ab-line)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(h1,h2,h3,.ab-section-title,.ab-analytics-bar h2,.records-head h2,.ab-card h2,.ab-card h3){font-weight:600!important;letter-spacing:-.02em!important;color:var(--ab-ink)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-card,.command-net,.records,.workspace-records)>header :is(h2,h3),
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-card-head :is(h2,h3){font-size:19px!important}
+
+/* ---------- 3. Wide screens: sidebar becomes a top bar with pill nav ----- */
+@media (min-width:1100px){
+  html.ab-ui.zf.eg,html.ab-ui.zf.eg[data-theme]{--ab-side-w:0px}
+  html.ab-ui.zf.eg body .ab-sidebar{
+    top:16px!important;left:16px!important;right:16px!important;bottom:auto!important;
+    width:auto!important;height:72px!important;
+    flex-direction:row!important;align-items:center!important;gap:12px!important;
+    padding:0 250px 0 22px!important;overflow:visible!important;
+    background:var(--ab-card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    border:1px solid var(--ab-line)!important;border-radius:22px!important;box-shadow:var(--ab-shadow)!important;
+  }
+  html.ab-ui.zf.eg body .ab-brand{padding:0!important;margin:0!important;border:0!important;gap:10px!important;justify-content:flex-start!important}
+  html.ab-ui.zf.eg body .ab-brand-mark{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:11px!important;background:var(--eg-dark)!important}
+  html.ab-ui.zf.eg[data-mode="dark"] body .ab-brand-mark img{filter:none!important}
+  html.ab-ui.zf.eg body .ab-brand-name{display:flex!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.02em}
+  html.ab-ui.zf.eg body .ab-brand-name{flex-direction:row!important;gap:5px!important;align-items:baseline!important}
+  html.ab-ui.zf.eg body .ab-brand-name small{display:inline!important;font:inherit!important;color:var(--ab-ink)!important}
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav{
+    position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+    flex-direction:row!important;gap:2px!important;padding:4px!important;
+    background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:999px!important;
+  }
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a{
+    width:auto!important;height:38px!important;min-height:38px!important;padding:0 18px!important;gap:8px!important;
+    border-radius:999px!important;font:500 14px/1 var(--ab-font)!important;color:var(--ab-ink-2)!important;justify-content:center!important;
+  }
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a .nav-icon{display:none!important}
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a .nav-label{display:inline!important}
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a:hover{background:var(--ab-card)!important;color:var(--ab-ink)!important}
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a.active,
+  html.ab-ui.zf.eg body .ab-sidebar .ab-nav a[aria-current="page"]{
+    background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;font-weight:500!important;
+    box-shadow:0 2px 6px rgba(18,19,22,.18)!important;
+  }
+  html.ab-ui.zf.eg body .ab-sidebar .ab-logout{
+    position:absolute!important;right:22px!important;top:50%!important;transform:translateY(-50%)!important;
+    width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;justify-content:center!important;
+    margin:0!important;border:1px solid var(--ab-line)!important;border-radius:999px!important;background:var(--ab-card)!important;
+  }
+  html.ab-ui.zf.eg body .ab-sidebar .ab-logout .nav-label{display:none!important}
+  html.ab-ui.zf.eg body .ab-sidebar .ab-logout .nav-icon{width:19px!important;height:19px!important;min-width:19px!important;flex-basis:19px!important}
+
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root{
+    margin:0 auto!important;max-width:1480px!important;padding:108px 22px 32px!important;
+  }
+  /* Page header: no card; actions sit in the top bar like icon buttons. */
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root .v7-header{
+    background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    min-height:0!important;padding:4px 2px 0!important;margin:0 0 14px!important;
+    position:static!important;z-index:auto!important;
+  }
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root .v7-header .ab-page-title{font:600 30px/1.15 var(--ab-font)!important;letter-spacing:-.03em!important}
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root:has(.ab-hello) .v7-header{min-height:0!important;height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root:has(.ab-hello) .v7-header .ab-page-title{display:none!important}
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root .v7-header .header-actions{
+    position:fixed!important;top:31px!important;right:84px!important;z-index:61!important;gap:8px!important;margin:0!important;
+  }
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root .v7-header .header-actions :is(.icon-btn,.btn){
+    height:42px!important;min-height:42px!important;border-radius:999px!important;
+    background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;box-shadow:none!important;color:var(--ab-ink)!important;
+  }
+  html.ab-ui.zf.eg.ab-has-sidebar body:not(.ab-off) #root .v7-header .header-actions .icon-btn{width:42px!important;min-width:42px!important;padding:0!important}
+}
+
+/* ---------- 4. Greeting row --------------------------------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h1,
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h2{font-size:30px!important;font-weight:600!important;letter-spacing:-.03em!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello p{color:var(--ab-muted)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-cmdk{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:999px!important;box-shadow:none!important;
+}
+
+/* ---------- 5. Ticker: quiet strip --------------------------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .market-ticker-host{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:16px!important;margin-bottom:18px!important;overflow:hidden!important;
+}
+
+/* ---------- 6. KPI strip: one card, four columns, dividers --------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi-grid{
+  gap:0!important;padding:6px!important;
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:22px!important;box-shadow:var(--ab-shadow)!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi{
+  position:relative!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:16px!important;
+  padding:20px 20px 18px!important;min-height:0!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi+.ab-kpi::after{
+  content:""!important;display:block!important;position:absolute!important;left:0!important;top:20px!important;bottom:20px!important;
+  width:1px!important;background:var(--ab-line)!important;border-radius:0!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi:hover{background:var(--ab-soft)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-top{position:absolute!important;top:18px!important;right:18px!important;margin:0!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-badge{display:none!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-icon{
+  width:42px!important;height:42px!important;border-radius:13px!important;
+  background:var(--tone)!important;color:#fff!important;box-shadow:0 6px 14px -6px var(--tone)!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-icon svg{width:21px!important;height:21px!important;stroke:#fff!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-label{
+  display:block!important;max-width:calc(100% - 56px)!important;margin:2px 0 22px!important;
+  font:500 14px/1.3 var(--ab-font)!important;color:var(--ab-ink-2)!important;text-transform:none!important;letter-spacing:0!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-value{font:600 31px/1.05 var(--ab-font)!important;letter-spacing:-.035em!important;color:var(--ab-ink)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-spark{opacity:.9}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-trend{margin-top:10px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-trend b{border-radius:999px!important;width:auto!important;padding:0 6px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar{height:6px!important;border-radius:99px!important;margin-top:12px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar i{border-radius:99px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 55%,#fff),var(--tone))!important}
+
+/* ---------- 7. Highlight card (net balance ring) in warm orange ----------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net{
+  background:linear-gradient(150deg,#ff7a3d 0%,#ff5a2c 100%)!important;border-color:transparent!important;color:#fff!important;
+  position:relative!important;overflow:hidden!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net::after{
+  content:""!important;position:absolute!important;right:-70px!important;bottom:-90px!important;width:260px!important;height:260px!important;
+  border:1.5px solid rgba(255,255,255,.28)!important;border-radius:50%!important;pointer-events:none!important;display:block!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net *{color:#fff!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net :is(small,span,p,em){color:rgba(255,255,255,.86)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net :is(.season-net-dial,.season-tour-counter){
+  background:transparent!important;border:0!important;box-shadow:none!important;filter:none!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net :is(.season-net-dial,.season-tour-counter) *{filter:none!important;text-shadow:none!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net :is(.season-net-track,.season-tour-track){stroke:rgba(255,255,255,.24)!important;filter:none!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net :is(.season-net-fill,.season-tour-fill){stroke:#fff!important;filter:none!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net .season-net-dial strong{font-weight:600!important;letter-spacing:-.03em!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .command-net .season-net-head>span{letter-spacing:.02em!important;font-weight:500!important}
+
+/* ---------- 8. Buttons, chips, segmented --------------------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .btn.secondary,
+html.ab-ui.zf.eg body:not(.ab-off) #root button.secondary{
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink)!important;box-shadow:none!important;border-radius:999px!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .btn.primary,
+html.ab-ui.zf.eg body:not(.ab-off) #root button.primary,
+html.ab-ui.zf.eg body .qe-fab{background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;border-color:transparent!important;border-radius:999px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-analytics-bar .ab-tabs){
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-tabs) button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
+  background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;box-shadow:none!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]){
+  background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:12px!important;
+}
+
+/* ---------- 9. Status pills (Ödendi / Ödenmedi / İade) ------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .status{
+  display:inline-flex!important;align-items:center!important;gap:6px!important;
+  padding:5px 11px 5px 7px!important;border-radius:999px!important;font:500 12.5px/1 var(--ab-font)!important;
+  border:1px solid transparent!important;white-space:nowrap!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status::before{
+  content:""!important;display:inline-block!important;width:14px!important;height:14px!important;border-radius:50%!important;flex:0 0 14px!important;
+  background-position:center!important;background-repeat:no-repeat!important;background-size:10px 10px!important;
+}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.done{background:var(--ab-green-soft)!important;color:var(--ab-green)!important;border-color:color-mix(in srgb,var(--ab-green) 22%,transparent)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.done::before{background-color:var(--ab-green)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.open{background:var(--ab-orange-soft)!important;color:var(--ab-orange)!important;border-color:color-mix(in srgb,var(--ab-orange) 24%,transparent)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.open::before{background-color:transparent!important;border:2px dotted var(--ab-orange)!important;width:12px!important;height:12px!important;flex-basis:12px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.refunded{background:var(--ab-soft)!important;color:var(--ab-muted)!important;border-color:var(--ab-line)!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .status.refunded::before{background-color:var(--ab-muted)!important}
+
+/* ---------- 10. Records: grouped list feel ------------------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root .records-table thead th{background:var(--ab-soft)!important;color:var(--ab-muted)!important;font-weight:500!important;border:0!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .records-table thead th:first-child{border-radius:12px 0 0 12px!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .records-table thead th:last-child{border-radius:0 12px 12px 0!important}
+html.ab-ui.zf.eg body:not(.ab-off) #root .records-table tbody td{padding-top:14px!important;padding-bottom:14px!important}
+
+/* ---------- 11. Progress bars: soft gradient fills ----------------------- */
+html.ab-ui.zf.eg body:not(.ab-off) #root :is(.progress,.ab-progress,.goal-bar,.savings-progress,.ah-split-bar){
+  border-radius:999px!important;background:var(--ab-soft-2)!important;overflow:hidden!important;
+}
+
+/* ---------- 12. Narrow screens: dock + header ---------------------------- */
+@media (max-width:1099px){
+  html.ab-ui.zf.eg body:not(.ab-off) #root .v7-header{
+    background:color-mix(in srgb,var(--ab-bg) 82%,transparent)!important;border-color:transparent!important;
+  }
+  html.ab-ui.zf.eg body .global-category-nav{
+    background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:24px!important;
+    box-shadow:0 10px 30px -12px rgba(18,19,22,.25)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  html.ab-ui.zf.eg body .global-category-nav a{color:var(--ab-muted)!important;border-radius:18px!important;background:transparent!important}
+  html.ab-ui.zf.eg body .global-category-nav a.active,
+  html.ab-ui.zf.eg body .global-category-nav a[aria-current="page"]{background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;box-shadow:none!important}
+  html.ab-ui.zf.eg body .global-category-nav a.active :is(svg,.nav-icon){stroke:var(--eg-on-dark)!important;color:var(--eg-on-dark)!important}
+}
+@media (max-width:760px){
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi-grid{grid-template-columns:1fr 1fr!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi{padding:16px 14px 14px!important;border-radius:0!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi+.ab-kpi::after{display:none!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi:nth-child(even){border-left:1px solid var(--ab-line)!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi:nth-child(n+3){border-top:1px solid var(--ab-line)!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-top{top:14px!important;right:12px!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-icon{width:34px!important;height:34px!important;border-radius:11px!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-icon svg{width:17px!important;height:17px!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-label{max-width:calc(100% - 40px)!important;font-size:13px!important;margin-bottom:16px!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-value{font-size:21px!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h1,
+  html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h2{font-size:24px!important}
+}
