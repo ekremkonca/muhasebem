@@ -1,0 +1,186 @@
+/* ==========================================================================
+   ZARİF — visual layer (loaded after agency-ui.css and agency-fx.css)
+   Calm, premium finance look: near-black / paper-white surfaces, hairline
+   borders, colour only where the data is, big confident numbers.
+   Restyles only. Scoped to html.ab-ui.zf so removing the class restores the
+   previous look instantly.
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------------------------------------------------- */
+html.ab-ui.zf,
+html.ab-ui.zf[data-theme]{
+  --ab-bg:#f3f4f6;
+  --ab-card:#ffffff;
+  --ab-soft:#f4f5f7;
+  --ab-soft-2:#eceef2;
+  --ab-line:rgba(15,23,42,.075);
+  --ab-ink:#0b0f17;
+  --ab-ink-2:#2b3240;
+  --ab-muted:#6b7280;
+  --ab-green:#0f9f68;
+  --ab-red:#e5484d;
+  --ab-orange:#f08c1a;
+  --ab-radius:22px;
+  --ab-radius-sm:14px;
+  --ab-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -18px rgba(15,23,42,.18);
+  --ab-shadow-pop:0 30px 70px -20px rgba(15,23,42,.35),0 4px 14px rgba(15,23,42,.06);
+  --zf-hi:inset 0 1px 0 rgba(255,255,255,.9);
+  --zf-glow:transparent;
+  --zf-num:-0.025em;
+}
+html.ab-ui.zf[data-mode="dark"],
+html.ab-ui.zf[data-mode="dark"][data-theme]{
+  --ab-bg:#060709;
+  --ab-card:#0e1014;
+  --ab-soft:#15181e;
+  --ab-soft-2:#1b1f27;
+  --ab-line:rgba(255,255,255,.065);
+  --ab-ink:#f2f3f5;
+  --ab-ink-2:#c9ccd3;
+  --ab-muted:#878c97;
+  --ab-green:#34d399;
+  --ab-red:#ff6b6b;
+  --ab-orange:#fbbf24;
+  --ab-shadow:none;
+  --ab-shadow-pop:0 30px 80px rgba(0,0,0,.65);
+  --zf-hi:inset 0 1px 0 rgba(255,255,255,.035);
+  --zf-glow:color-mix(in srgb,var(--ab-accent) 7%,transparent);
+}
+
+/* ---------- 2. Canvas ---------------------------------------------------- */
+html.ab-ui.zf .abx-bg{display:none!important}
+html.ab-ui.zf,
+html.ab-ui.zf.abx{
+  background:
+    radial-gradient(1200px 520px at 50% -180px,var(--zf-glow),transparent 70%),
+    var(--ab-bg)!important;
+  background-attachment:fixed!important;
+}
+html.ab-ui.zf body{background:transparent!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+
+/* ---------- 3. Surfaces: one calm card everywhere ------------------------ */
+html.ab-ui.zf body:not(.ab-off) #root :is(
+  .ab-card,.ab-kpi,.command-net,.accounting-currency-panel,.workspace-records,.records,
+  .compact-receivables,.upcoming-panel,.calendar-panel,.planning-insights>article,
+  .planning-insights>.finance-score,.v7-filterbar,.pulse-cash-card,.finance-operations,
+  .finance-tools,.ah-hero,.ah-stat,.fund-side,.deposit-side,.compact-details-card,
+  .route-card,.coming-soon,.season-card,.archive-card){
+  background:var(--ab-card)!important;
+  background-image:none!important;
+  border:1px solid var(--ab-line)!important;
+  box-shadow:var(--zf-hi),var(--ab-shadow)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-card,.ab-kpi,.command-net,.workspace-records,.records,.ah-hero,.accounting-currency-panel,.pulse-cash-card,.finance-tools,.planning-insights>article,.planning-insights>.finance-score,.upcoming-panel,.calendar-panel){
+  border-radius:var(--ab-radius)!important;
+}
+/* Pointer spotlight + glow layers off: calm, not flashy. */
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-kpi,.ab-card,.command-net)::before,
+html.ab-ui.zf body:not(.ab-off) #root .abx-lit::after,
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi .ab-kpi-top::after{display:none!important}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-kpi,.ab-card):hover{
+  transform:translateY(-1px)!important;
+  border-color:color-mix(in srgb,var(--ab-ink) 14%,transparent)!important;
+  box-shadow:var(--zf-hi),0 14px 34px -20px rgba(15,23,42,.35)!important;
+}
+html.ab-ui.zf[data-mode="dark"] body:not(.ab-off) #root :is(.ab-kpi,.ab-card):hover{box-shadow:var(--zf-hi)!important;border-color:rgba(255,255,255,.12)!important}
+
+/* ---------- 4. Header, ticker, navigation -------------------------------- */
+html.ab-ui.zf body:not(.ab-off) #root .v7-header,
+html.ab-ui.zf body .ab-sidebar{
+  background:color-mix(in srgb,var(--ab-bg) 78%,transparent)!important;
+  backdrop-filter:blur(20px) saturate(1.6)!important;-webkit-backdrop-filter:blur(20px) saturate(1.6)!important;
+  border-color:var(--ab-line)!important;
+  box-shadow:none!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .v7-header h1,
+html.ab-ui.zf body:not(.ab-off) #root .v7-header .page-title{letter-spacing:-.02em!important;font-weight:750!important}
+html.ab-ui.zf body:not(.ab-off) #root .market-ticker-host{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-top:1px solid var(--ab-line)!important;border-bottom:1px solid var(--ab-line)!important;border-radius:0!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .native-market-card{background:transparent!important;border:0!important;box-shadow:none!important}
+html.ab-ui.zf body:not(.ab-off) #root .native-market-card+.native-market-card{border-left:1px solid var(--ab-line)!important}
+
+/* Sidebar items + bottom dock: soft pill for the active page. */
+html.ab-ui.zf body .ab-sidebar a,
+html.ab-ui.zf body .ab-sidebar button{border-radius:14px!important}
+html.ab-ui.zf body :is(.ab-sidebar a.active,.ab-sidebar a[aria-current="page"]){
+  background:color-mix(in srgb,var(--ab-accent) 13%,transparent)!important;
+  color:var(--ab-accent)!important;box-shadow:none!important;border-color:transparent!important;
+}
+
+/* ---------- 5. Typography & numbers -------------------------------------- */
+html.ab-ui.zf body:not(.ab-off) #root :is(h1,h2,h3){letter-spacing:-.02em}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-kpi strong,.ab-kpi-value,.ab-cashflow strong,.command-net strong,.ah-total,.ah-stat b,.ah-live-value,.fund-kpi strong,.combined-currency-row strong){
+  font-variant-numeric:tabular-nums;letter-spacing:var(--zf-num)!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .ab-hello h1,
+html.ab-ui.zf body:not(.ab-off) #root .ab-hello h2{font-weight:750!important;letter-spacing:-.03em!important}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-section-title,.ab-analytics-bar h2,.records-head h2){font-weight:700!important;letter-spacing:-.02em!important}
+
+/* ---------- 6. KPI cards: flat, colour lives in the icon chip ------------ */
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important}
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi-icon{
+  background:color-mix(in srgb,var(--tone) 14%,transparent)!important;
+  color:var(--tone)!important;box-shadow:none!important;border-radius:12px!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi-bar{height:4px!important;background:var(--ab-soft-2)!important;border-radius:4px!important}
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi-bar i{background:var(--tone)!important;box-shadow:none!important;border-radius:4px!important}
+html.ab-ui.zf body:not(.ab-off) #root .ab-kpi :is(.ab-kpi-badge,.ab-kpi-tag,.ab-kpi-top em){
+  background:color-mix(in srgb,var(--tone) 12%,transparent)!important;color:var(--tone)!important;
+  border:0!important;border-radius:999px!important;
+}
+
+/* ---------- 7. Buttons, chips, inputs ------------------------------------ */
+html.ab-ui.zf body:not(.ab-off) #root :is(.btn,button.ah-report,.assets-report-button,.v7-header button){
+  border-radius:999px!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .btn.primary,
+html.ab-ui.zf body:not(.ab-off) #root button.primary{
+  background:var(--ab-ink)!important;color:var(--ab-bg)!important;border-color:transparent!important;box-shadow:none!important;
+}
+html.ab-ui.zf[data-mode="dark"] body:not(.ab-off) #root .btn.primary,
+html.ab-ui.zf[data-mode="dark"] body:not(.ab-off) #root button.primary{background:#f2f3f5!important;color:#0b0d11!important}
+html.ab-ui.zf body:not(.ab-off) #root :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]){
+  border-radius:14px!important;background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;box-shadow:none!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root :is(input,select,textarea):focus{
+  outline:none!important;border-color:color-mix(in srgb,var(--ab-accent) 60%,transparent)!important;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--ab-accent) 16%,transparent)!important;
+}
+/* Segmented controls (Günlük/Haftalık/Aylık, Tüm sezon/90 gün …). */
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-analytics-bar .ab-tabs){
+  background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;border-radius:999px!important;padding:3px!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-tabs) button{border-radius:999px!important}
+html.ab-ui.zf body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-tabs) button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
+  background:var(--ab-card)!important;color:var(--ab-ink)!important;box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px var(--ab-line)!important;
+}
+
+/* ---------- 8. Records table: airy rows, hairlines ----------------------- */
+html.ab-ui.zf body:not(.ab-off) #root .records-table{border-collapse:separate!important;border-spacing:0!important}
+html.ab-ui.zf body:not(.ab-off) #root .records-table thead th{
+  background:transparent!important;color:var(--ab-muted)!important;font-size:11.5px!important;font-weight:650!important;
+  text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid var(--ab-line)!important;
+}
+html.ab-ui.zf body:not(.ab-off) #root .records-table tbody tr{background:transparent!important}
+html.ab-ui.zf body:not(.ab-off) #root .records-table tbody td{border-bottom:1px solid var(--ab-line)!important;background:transparent!important}
+html.ab-ui.zf body:not(.ab-off) #root .records-table tbody tr:hover td{background:var(--ab-soft)!important}
+html.ab-ui.zf body:not(.ab-off) #root .records-table tbody tr:last-child td{border-bottom:0!important}
+
+/* ---------- 9. Pop-ups: sheet-like, crisp -------------------------------- */
+html.ab-ui.zf body :is(.modal,.modal-card,.dialog,.ab-modal,.settings-menu,.header-settings-menu,.theme-panel){
+  border-radius:24px!important;border:1px solid var(--ab-line)!important;box-shadow:var(--ab-shadow-pop)!important;
+}
+html.ab-ui.zf body :is(.modal-backdrop,.overlay,.ab-modal-backdrop){
+  background:rgba(4,6,10,.55)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;
+}
+
+/* ---------- 10. Mobile -------------------------------------------------- */
+@media (max-width:760px){
+  html.ab-ui.zf{--ab-radius:20px}
+  html.ab-ui.zf body:not(.ab-off) #root .v7-header{border-radius:18px!important}
+}
+html.ab-ui.zf body:not(.ab-off) #root .records-table thead,
+html.ab-ui.zf body:not(.ab-off) #root .records-table thead tr{background:transparent!important}

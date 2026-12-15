@@ -114,6 +114,15 @@ agencyFx.href = versioned('/agency-fx.css');
 agencyFx.dataset.agencyUi = 'fx';
 document.head.appendChild(agencyFx);
 
+// "Zarif" visual layer: calm premium surfaces. Loaded after the effects layer;
+// only restyles. Removing the zf class restores the previous look.
+const zarifUi = document.createElement('link');
+zarifUi.rel = 'stylesheet';
+zarifUi.href = versioned('/zarif-ui.css');
+zarifUi.dataset.agencyUi = 'zf';
+document.head.appendChild(zarifUi);
+document.documentElement.classList.add('zf');
+
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');
 headerBrandScript.src = versioned('/header-brand-v8.js');
