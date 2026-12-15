@@ -189,3 +189,7 @@ html.ab-ui.zf body:not(.ab-off) #root .records-table thead tr{background:transpa
 html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>.ab-viz-mix{grid-column:1/-1!important}
 html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>:is(.ab-viz-agencies,.ab-viz-gauge){grid-column:span 6!important}
 @media (max-width:900px){html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>:is(.ab-viz-agencies,.ab-viz-gauge){grid-column:1/-1!important}}
+/* Hızlı kayıt: dar ekranda tür adları ("Komisyon") kesilmesin. */
+@media (max-width:420px){
+  .qe-types button{padding:0 4px!important;font-size:11.5px!important;letter-spacing:-.01em;white-space:nowrap;overflow:visible!important;text-overflow:clip!important}
+}

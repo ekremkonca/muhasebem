@@ -265,6 +265,17 @@ const normalizeRecord = (r) => ({
 const isIncome = (r) => INCOME_TYPES.has(normalizeType(r.type));
 const isExpense = (r) => EXPENSE_TYPES.has(normalizeType(r.type));
 
+// Closes a dialog with the Escape key (ignored while an inner select/date picker owns it).
+function useEscapeClose(onClose) {
+  const ref = useRef(onClose);
+  ref.current = onClose;
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === "Escape" && !event.defaultPrevented) ref.current?.(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
 function Icon({ name, size = 18 }) {
   const p = {
     plus: <path d="M12 5v14M5 12h14" />,
@@ -352,6 +363,7 @@ function AuthScreen({ configured, onDone }) {
 }
 
 function EntryModal({ record, onClose, onSave, currency, quickDefaults, agencyOptions = [], typeOptions = TYPES, currencyOptions = CURRENCIES }) {
+  useEscapeClose(onClose);
   const editing = Boolean(record?.id);
   const [form, setForm] = useState(
     normalizeRecord(
@@ -409,7 +421,7 @@ function EntryModal({ record, onClose, onSave, currency, quickDefaults, agencyOp
             </span>
             <h2>{editing ? "Kaydı güncelle" : "Tur kaydı ekle"}</h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose}>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Kapat" title="Kapat">
             <Icon name="close" />
           </button>
         </div>
@@ -533,6 +545,7 @@ function EntryModal({ record, onClose, onSave, currency, quickDefaults, agencyOp
 }
 
 function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onClose }) {
+  useEscapeClose(onClose);
   const [month, setMonth] = useState(today().slice(0, 7));
   const [view, setView] = useState("month");
   const metricsFor = (list) => monthlyMetrics(
@@ -609,7 +622,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
             <span className="eyebrow">{view === "month" ? "AYLIK RAPOR" : view === "season" ? "SEZON RAPORU" : "ACENTA PERFORMANSI"}</span>
             <h2>{view === "month" ? `${monthLabel} özeti` : view === "season" ? "Sezon özeti" : "Acentalar"}</h2>
           </div>
-          <button className="icon-btn no-print" onClick={onClose}>
+          <button type="button" className="icon-btn no-print" onClick={onClose} aria-label="Kapat" title="Kapat">
             <Icon name="close" />
           </button>
         </div>
@@ -755,6 +768,7 @@ function SystemPanel({
   onChangePin,
   onLogoutAll,
 }) {
+  useEscapeClose(onClose);
   if (!tab) return null;
   const actionLabel = {
     create: "Kayıt oluşturuldu",
@@ -782,7 +796,7 @@ function SystemPanel({
                     : "Çöp kutusu"}
           </h2>
         </div>
-        <button className="icon-btn" onClick={onClose}>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Kapat" title="Kapat">
           <Icon name="close" />
         </button>
       </div>
