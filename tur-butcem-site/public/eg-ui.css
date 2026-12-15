@@ -278,3 +278,15 @@ html.ab-ui.zf.eg body:not(.ab-off) #root :is(.progress,.ab-progress,.goal-bar,.s
   html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h1,
   html.ab-ui.zf.eg body:not(.ab-off) #root .ab-hello h2{font-size:24px!important}
 }
+
+/* ---------- 13. Dark mode: calmer highlight card ------------------------- */
+html.ab-ui.zf.eg[data-mode="dark"] body:not(.ab-off) #root .command-net{background:linear-gradient(150deg,#e8652f 0%,#c4441c 100%)!important}
+html.ab-ui.zf.eg[data-mode="dark"] body .ab-brand-mark img{filter:brightness(0)!important}
+
+/* ---------- 14. Entries collapsed: side cards use the full width --------- */
+@media (min-width:1100px){
+  html.ab-ui.zf.eg body:not(.ab-off) #root .unified-accounting-layout:has(.workspace-records>.records-head:only-child){grid-template-columns:minmax(0,1fr)!important}
+  html.ab-ui.zf.eg body:not(.ab-off) #root .unified-accounting-layout:has(.workspace-records>.records-head:only-child) .entries-side-cards{
+    grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))!important;gap:16px!important;align-items:start!important;
+  }
+}
