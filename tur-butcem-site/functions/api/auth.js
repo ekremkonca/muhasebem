@@ -1,4 +1,12 @@
-import { clearSessionCookie, createSession, deleteCurrentSession, errorResponse, getDb, hashPin, isAuthenticated, json, makeSalt, requireSession, sessionCookie } from '../_lib.js';
+import { LEGACY_PIN_ITERATIONS, PIN_ITERATIONS, clearSessionCookie, createSession, deleteCurrentSession, errorResponse, getDb, hashPin, isAuthenticated, json, makeSalt, requireSession, sessionCookie } from '../_lib.js';
+
+// Constant-time comparison of two hex strings.
+const sameHash = (a, b) => {
+  const x = String(a || ''), y = String(b || '');
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i += 1) diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return diff === 0;
+};
 
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -45,7 +53,7 @@ async function handlePost(context) {
     if (!/^\d{4,8}$/.test(pin)) return json({ error: 'PIN 4-8 rakam olmalı.' }, 400);
     const salt = makeSalt();
     const pinHash = await hashPin(pin, salt);
-    const inserted = await db.prepare('INSERT OR IGNORE INTO admin_auth (id, salt, pin_hash) VALUES (1, ?, ?)').bind(salt, pinHash).run();
+    const inserted = await db.prepare('INSERT OR IGNORE INTO admin_auth (id, salt, pin_hash, pin_iterations) VALUES (1, ?, ?, ?)').bind(salt, pinHash, PIN_ITERATIONS).run();
     if (!inserted.meta?.changes) return json({ error: 'PIN daha önce ayarlanmış.' }, 409);
     const token = await createSession(db);
     return json({ ok: true, configured: true, authenticated: true }, 200, { 'set-cookie': sessionCookie(token) });
@@ -54,14 +62,25 @@ async function handlePost(context) {
   if (action === 'login') {
     const id = await checkLoginLimit(db, context);
     const pin = String(body?.pin || '');
-    const admin = await db.prepare('SELECT salt, pin_hash FROM admin_auth WHERE id = 1').first();
+    const admin = await db.prepare('SELECT salt, pin_hash, pin_iterations FROM admin_auth WHERE id = 1').first();
     if (!admin?.salt) return json({ error: 'Önce ilk kurulum PIN’i oluşturulmalı.' }, 409);
-    const pinHash = await hashPin(pin, admin.salt);
-    if (pinHash !== admin.pin_hash) {
+    if (!/^\d{4,8}$/.test(pin)) {
+      await recordLoginFailure(db, id);
+      return json({ error: 'PIN yanlış.' }, 401);
+    }
+    const rounds = Number(admin.pin_iterations) || LEGACY_PIN_ITERATIONS;
+    const pinHash = await hashPin(pin, admin.salt, rounds);
+    if (!sameHash(pinHash, admin.pin_hash)) {
       await recordLoginFailure(db, id);
       return json({ error: 'PIN yanlış.' }, 401);
     }
     await clearLoginFailures(db, id);
+    if (rounds !== PIN_ITERATIONS) {
+      // One-time upgrade of an old hash so later logins stay light.
+      const salt = makeSalt();
+      const upgraded = await hashPin(pin, salt, PIN_ITERATIONS);
+      await db.prepare('UPDATE admin_auth SET salt=?, pin_hash=?, pin_iterations=?, updated_at=CURRENT_TIMESTAMP WHERE id=1').bind(salt, upgraded, PIN_ITERATIONS).run();
+    }
     const token = await createSession(db);
     return json({ ok: true, authenticated: true }, 200, { 'set-cookie': sessionCookie(token) });
   }
@@ -72,7 +91,7 @@ async function handlePost(context) {
     if (!/^\d{4,8}$/.test(pin)) return json({ error: 'PIN 4-8 rakam olmalı.' }, 400);
     const salt = makeSalt();
     const pinHash = await hashPin(pin, salt);
-    await db.prepare('UPDATE admin_auth SET salt=?, pin_hash=? WHERE id=1').bind(salt, pinHash).run();
+    await db.prepare('UPDATE admin_auth SET salt=?, pin_hash=?, pin_iterations=?, updated_at=CURRENT_TIMESTAMP WHERE id=1').bind(salt, pinHash, PIN_ITERATIONS).run();
     await db.prepare('DELETE FROM sessions').run();
     const token = await createSession(db);
     return json({ ok: true, configured: true, authenticated: true }, 200, { 'set-cookie': sessionCookie(token) });

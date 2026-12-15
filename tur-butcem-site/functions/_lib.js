@@ -20,7 +20,14 @@ const randomHex = (bytes = 32) => {
   return bytesToHex(data);
 };
 
-export async function hashPin(pin, saltHex) {
+// PIN hashing. 100k PBKDF2 rounds cost several times the Workers Free plan's
+// ~10 ms CPU budget per request; new hashes use PIN_ITERATIONS. Old hashes
+// (stored without a round count) are verified at LEGACY_PIN_ITERATIONS once and
+// re-hashed on the next successful login.
+export const PIN_ITERATIONS = 10000;
+export const LEGACY_PIN_ITERATIONS = 100000;
+
+export async function hashPin(pin, saltHex, iterations = PIN_ITERATIONS) {
   const salt = new Uint8Array(
     saltHex.match(/.{1,2}/g).map((x) => parseInt(x, 16)),
   );
@@ -32,7 +39,7 @@ export async function hashPin(pin, saltHex) {
     ["deriveBits"],
   );
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
     key,
     256,
   );
@@ -174,6 +181,7 @@ export async function ensureSchema(db) {
   )`,
     )
     .run();
+  await ensureColumn(db, "admin_auth", "pin_iterations", "INTEGER DEFAULT NULL");
   await ensureColumn(db, "calendar_events", "category", "TEXT NOT NULL DEFAULT 'Plan'");
   await ensureColumn(db, "calendar_events", "amount", "REAL NOT NULL DEFAULT 0");
   await ensureColumn(db, "calendar_events", "currency", "TEXT NOT NULL DEFAULT 'TRY'");

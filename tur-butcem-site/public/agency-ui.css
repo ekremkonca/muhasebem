@@ -1939,3 +1939,4 @@ html[data-mode="dark"] #root .ah-live-part small.on{color:#3ddc97}
   #root .ah-split-legend{gap:4px 14px;font-size:12px}
 }
 @media (max-width:760px){#root .ah-hero .ah-report{display:none}}
+#root .auth-wait-note,.auth-wait-note{font-size:13px;opacity:.75;margin-top:-4px}

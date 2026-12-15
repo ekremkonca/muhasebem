@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ServerWait from "./ServerWait.jsx";
 import { flushSync } from "react-dom";
 import App from "./App.jsx";
 import AssetsNav from "./AssetsNav.jsx";
@@ -125,7 +126,7 @@ function TakvimPage() {
     }
   };
   if (!state.loading && state.error)
-    return <div className="auth-shell"><div className="auth-card"><h2>Sunucu bağlantısı bekleniyor</h2><p>{state.error}</p><button className="btn primary auth-submit" onClick={() => window.location.reload()}>Tekrar dene</button></div></div>;
+    return <ServerWait error={state.error} onRetry={() => window.location.reload()} />;
   if (!state.loading && !state.authenticated)
     return (
       <CalendarAuth

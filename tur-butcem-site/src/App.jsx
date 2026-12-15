@@ -3,7 +3,8 @@ import HomeCashEditor from './HomeCashEditor.jsx';
 import FinanceOperations from './FinanceOperations.jsx';
 import './styles/web-september-refresh.css';
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ServerWait from "./ServerWait.jsx";
 import { categoryTotals, currencyTotals, goalProgress, monthlyMetrics, seasonMetrics } from './accountingSummary.js';
 import './styles/accounting-refresh.css';
 import FinanceScore from './FinanceScore.jsx';
@@ -2279,14 +2280,14 @@ export default function App() {
     authenticated: false,
     error: "",
   });
-  const loadAuth = () => {
+  const loadAuth = useCallback(() => {
     setState((s) => ({ ...s, loading: true, error: "" }));
     getAuthStateWithRetry()
       .then((s) => setState({ loading: false, ...s, error: "" }))
       .catch((error) =>
         setState((s) => ({ ...s, loading: false, error: error.message || "Sunucuya bağlanılamadı." })),
       );
-  };
+  }, []);
   useEffect(() => {
     loadAuth();
   }, []);
@@ -2298,16 +2299,7 @@ export default function App() {
         </div>
       </div>
     );
-  if (state.error)
-    return (
-      <div className="auth-shell">
-        <div className="auth-card">
-          <h2>Sunucu bağlantısı bekleniyor</h2>
-          <p>{state.error}</p>
-          <button className="btn primary auth-submit" onClick={loadAuth}>Tekrar dene</button>
-        </div>
-      </div>
-    );
+  if (state.error) return <ServerWait error={state.error} onRetry={loadAuth} />;
   if (!state.authenticated)
     return (
       <AuthScreen

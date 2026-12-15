@@ -113,7 +113,18 @@
     raf = requestAnimationFrame(patch);
   };
 
+  const useShared = json => {
+    if (json?.deposit) {
+      deposit = json.deposit;
+      patch();
+    }
+  };
+  window.addEventListener('muhasebe:assets', event => useShared(event.detail));
+
   const refreshSettings = async () => {
+    // The page already loaded these settings recently: reuse them.
+    const shared = window.__muhasebeAssets;
+    if (shared && Date.now() - shared.at < 60 * 1000) { useShared(shared.data); return; }
     try {
       const response = await fetch(`/api/assets?_=${Date.now()}`, { cache: 'no-store' });
       if (!response.ok) return;
@@ -128,7 +139,8 @@
   const observer = new MutationObserver(schedulePatch);
   observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
-  refreshSettings();
+  if (window.__muhasebeAssets) useShared(window.__muhasebeAssets.data);
+  else setTimeout(refreshSettings, 1500);
   setInterval(patch, 60 * 1000);
   setInterval(refreshSettings, 5 * 60 * 1000);
   addEventListener('focus', refreshSettings);
