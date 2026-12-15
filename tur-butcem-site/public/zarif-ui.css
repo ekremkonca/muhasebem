@@ -185,4 +185,7 @@ html.ab-ui.zf body :is(.modal-backdrop,.overlay,.ab-modal-backdrop){
 html.ab-ui.zf body:not(.ab-off) #root .records-table thead,
 html.ab-ui.zf body:not(.ab-off) #root .records-table thead tr{background:transparent!important}
 /* Tur aktivitesi kaldırıldı: tek kalan analiz kartı tam genişlik. */
-html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>.ab-card:last-child:nth-child(odd){grid-column:1/-1}
+/* Gelir dağılımı üstte tam genişlik; Acente sıralaması ve Tahsilat performansı yan yana. */
+html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>.ab-viz-mix{grid-column:1/-1!important}
+html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>:is(.ab-viz-agencies,.ab-viz-gauge){grid-column:span 6!important}
+@media (max-width:900px){html.ab-ui.zf body:not(.ab-off) #root .ab-analytics-grid>:is(.ab-viz-agencies,.ab-viz-gauge){grid-column:1/-1!important}}
