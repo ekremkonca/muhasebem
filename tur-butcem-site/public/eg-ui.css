@@ -184,9 +184,19 @@ html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-trend b{border-radius:9
 html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar{height:6px!important;border-radius:99px!important;margin-top:12px!important}
 html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar i{border-radius:99px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 55%,#fff),var(--tone))!important}
 
-/* ---------- 7. Highlight card (net balance ring) in warm orange ----------- */
+/* ---------- 7. Highlight card (net balance ring) in the theme accent ------ */
+html.ab-ui.zf.eg{--eg-hero:#1e8fd0}
+html.ab-ui.zf.eg[data-theme="ocean"]{--eg-hero:#1e8fd0}
+html.ab-ui.zf.eg[data-theme="emerald"]{--eg-hero:#12976a}
+html.ab-ui.zf.eg[data-theme="royal"]{--eg-hero:#4a62e6}
+html.ab-ui.zf.eg[data-theme="violet"]{--eg-hero:#8250e8}
+html.ab-ui.zf.eg[data-theme="fuchsia"]{--eg-hero:#d63c86}
+html.ab-ui.zf.eg[data-theme="coral"]{--eg-hero:#e8603f}
+html.ab-ui.zf.eg[data-theme="sunset"]{--eg-hero:#e07d10}
+html.ab-ui.zf.eg[data-theme="pearl"]{--eg-hero:#55657d}
+html.ab-ui.zf.eg[data-theme="neon"]{--eg-hero:#0899b8}
 html.ab-ui.zf.eg body:not(.ab-off) #root .command-net{
-  background:linear-gradient(150deg,#ff7a3d 0%,#ff5a2c 100%)!important;border-color:transparent!important;color:#fff!important;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--eg-hero) 90%,#fff) 0%,color-mix(in srgb,var(--eg-hero) 80%,#000) 100%)!important;border-color:transparent!important;color:#fff!important;
   position:relative!important;overflow:hidden!important;
 }
 html.ab-ui.zf.eg body:not(.ab-off) #root .command-net::after{
@@ -280,7 +290,7 @@ html.ab-ui.zf.eg body:not(.ab-off) #root :is(.progress,.ab-progress,.goal-bar,.s
 }
 
 /* ---------- 13. Dark mode: calmer highlight card ------------------------- */
-html.ab-ui.zf.eg[data-mode="dark"] body:not(.ab-off) #root .command-net{background:linear-gradient(150deg,#e8652f 0%,#c4441c 100%)!important}
+html.ab-ui.zf.eg[data-mode="dark"] body:not(.ab-off) #root .command-net{background:linear-gradient(150deg,color-mix(in srgb,var(--eg-hero) 82%,#000) 0%,color-mix(in srgb,var(--eg-hero) 60%,#000) 100%)!important}
 html.ab-ui.zf.eg[data-mode="dark"] body .ab-brand-mark img{filter:brightness(0)!important}
 
 /* ---------- 14. Entries collapsed: side cards use the full width --------- */
