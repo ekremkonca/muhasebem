@@ -92,3 +92,104 @@ async function runPhoneBackup({ loadBackups, exportBackup, createBackup }, { for
   if (where) { try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch { /* ignore */ } }
   return where || '';
 }
+
+// ---- Ana ekran widget'ı ve akıllı bildirimler ----
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const SHORT = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const day = (r) => String(r?.date || '').slice(0, 10);
+const signed = (v) => (v < 0 ? `-${tl(-v)}` : tl(v));
+const shortDate = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${SHORT[m - 1]}`; };
+const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+/** Texts for the Android home screen widget. hidden=true masks every amount. */
+export function widgetData(rows = [], events = [], { isIncome, isExpense, valueTRY, outstandingTRY, hidden = false, now = new Date() } = {}) {
+  const month = isoDay(now).slice(0, 7);
+  let net = 0, pending = 0, pendingCount = 0;
+  for (const r of rows) {
+    if (!r) continue;
+    const income = isIncome(r);
+    if (day(r).startsWith(month)) {
+      if (income) net += valueTRY(r);
+      else if (isExpense(r)) net -= valueTRY(r);
+    }
+    if (income && r.status === 'Ödenmedi') {
+      const open = outstandingTRY(r);
+      if (open > 0) { pending += open; pendingCount += 1; }
+    }
+  }
+  const today = isoDay(now);
+  const tomorrow = isoDay(new Date(now.getTime() + DAY));
+  const next = events
+    .filter((e) => e && e.status !== 'İptal' && day(e) >= today)
+    .sort((a, b) => `${day(a)} ${a.time || ''}`.localeCompare(`${day(b)} ${b.time || ''}`))[0];
+  const when = !next ? '' : day(next) === today ? 'Bugün' : day(next) === tomorrow ? 'Yarın' : shortDate(day(next));
+  const mask = (text) => (hidden ? '••••' : text);
+  return {
+    month: MONTHS[now.getMonth()],
+    net: mask(signed(net)),
+    netLabel: 'Bu ay net',
+    pending: pendingCount ? `Bekleyen ${mask(tl(pending))} · ${pendingCount} kayıt` : 'Bekleyen tahsilat yok',
+    next: next ? `${when}${next.time ? ` ${String(next.time).slice(0, 5)}` : ''} · ${String(next.title || 'Tur').slice(0, 60)}` : '',
+    updated: `Güncellendi ${shortDate(today)} ${hhmm(now)}`,
+  };
+}
+
+let lastWidget = '';
+export function syncWidget(data) {
+  if (typeof window === 'undefined' || !window.AndroidAuth?.setWidgetData) return;
+  const { updated, ...rest } = data;
+  const key = JSON.stringify(rest);
+  if (key === lastWidget) return;
+  lastWidget = key;
+  try { window.AndroidAuth.setWidgetData(JSON.stringify(data)); } catch { /* bridge unavailable */ }
+}
+
+/** Pazar 20:00 haftalık özet (o haftanın pazartesi–pazar kayıtları). */
+export function weeklyNotice(rows = [], { isIncome, isTour, valueTRY, outstandingTRY, now = new Date() } = {}) {
+  const at = new Date(now);
+  at.setHours(20, 0, 0, 0);
+  at.setDate(at.getDate() + ((7 - at.getDay()) % 7)); // bu haftanın pazarı
+  if (at <= now) at.setDate(at.getDate() + 7);
+  const monday = new Date(at); monday.setDate(monday.getDate() - 6);
+  const from = isoDay(monday), to = isoDay(at);
+  let income = 0, tours = 0, tips = 0, pending = 0;
+  for (const r of rows) {
+    if (!r || !isIncome(r)) continue;
+    if (r.status === 'Ödenmedi') pending += Math.max(0, outstandingTRY(r));
+    const d = day(r);
+    if (d < from || d > to) continue;
+    income += valueTRY(r);
+    if (isTour(r)) tours += 1;
+    else if (String(r.type).startsWith('Bah')) tips += valueTRY(r);
+  }
+  const lines = [];
+  lines.push(tours ? `${tours} tur${tips > 0 ? ` · bahşiş ${tl(tips)}` : ''}` : 'Bu hafta tur kaydı yok.');
+  if (pending > 0) lines.push(`Bekleyen tahsilat ${tl(pending)}`);
+  return {
+    at: at.getTime(),
+    title: income > 0 ? `Bu hafta ${tl(income)} kazandın` : 'Haftalık özet',
+    body: lines.join('\n'),
+    path: '/muhasebe/',
+  };
+}
+
+/** Mevduat vadesi: 3 gün önce ve vade günü 10:00. endDate: 'YYYY-MM-DD'. */
+export function depositNotices({ bank = '', endDate = '', total = 0 } = {}, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) return { 'deposit-3d': null, 'deposit-end': null };
+  const at = (offset) => { const d = new Date(`${endDate}T10:00:00`); d.setDate(d.getDate() - offset); return d.getTime(); };
+  const label = `${bank ? `${bank} · ` : ''}${tl(total)} · vade ${shortDate(endDate)}`;
+  const soon = at(3), end = at(0);
+  return {
+    'deposit-3d': soon > now.getTime() ? { at: soon, title: 'Mevduat vadesine 3 gün kaldı', body: label, path: '/varliklar/' } : null,
+    'deposit-end': end > now.getTime() ? { at: end, title: 'Mevduat vadesi bugün doluyor', body: `${label}\nYeni vadeyi Varlıklar'dan girebilirsin.`, path: '/varliklar/' } : null,
+  };
+}
+
+const lastNotice = {};
+export function syncNotice(id, notice) {
+  if (typeof window === 'undefined' || !window.AndroidAuth?.setNotice) return;
+  const json = notice ? JSON.stringify(notice) : '';
+  if (lastNotice[id] === json) return;
+  lastNotice[id] = json;
+  try { window.AndroidAuth.setNotice(id, json); } catch { /* bridge unavailable */ }
+}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { haptic, hapticsAvailable, hapticsEnabled, setHapticsEnabled } from './haptics.js';
 import './styles/themes.css';
 import './styles/neon-calendar-fix.css';
 import './styles/privacy.css';
@@ -79,6 +80,7 @@ export default function PreferencesPanel() {
   const [forced, setForced] = useState(motionForced);
   const [confetti, setConfetti] = useState(confettiEnabled);
   const [hidden, setHidden] = useState(privacyHidden);
+  const [vibe, setVibe] = useState(hapticsEnabled);
   const wide = useMedia('(min-width: 1540px)');
   const desk = useMedia('(min-width: 1100px)');
   useEffect(() => {
@@ -148,6 +150,7 @@ export default function PreferencesPanel() {
         <Switch label="Bakiyeleri gizle" note="Tutarlar •••• olarak görünür" on={hidden} onChange={() => setPrivacyHidden(!hidden)} />
         <Switch label="Efektler" note={fx ? 'Animasyon ve geçişler açık' : 'Sade görünüm'} on={fx} onChange={() => setFxEnabled(!fx)} />
         {fx && reducedMotion() && <Switch label="Animasyonları zorla" note="Sistemde animasyonlar kapalı" on={forced} onChange={() => setMotionForced(!forced)} />}
+        {hapticsAvailable() && <Switch label="Titreşim" note="Dokunuşlarda hafif titreşim" on={vibe} onChange={() => { const next = !vibe; setHapticsEnabled(next); setVibe(next); if (next) haptic('tick'); }} />}
         <Switch label="Konfeti" note="Kayıt ekleyince kutlama" on={confetti} onChange={(e) => { const next = !confetti; setConfettiEnabled(next); if (next && e?.clientX) celebrate(e.clientX, e.clientY); }} />
       </div>
 

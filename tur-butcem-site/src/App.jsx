@@ -21,7 +21,9 @@ import { SeasonView, AgencyView } from './SeasonInsights.jsx';
 import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
 import { ArchiveCard, PhoneBackupCard } from "./SettingsExtras.jsx";
-import { collectSummary, savePhoneBackup, syncCollectReminder, syncTourReminders } from "./nativeReminders.js";
+import { haptic } from "./haptics.js";
+import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncTourReminders, syncWidget, weeklyNotice, widgetData } from "./nativeReminders.js";
+import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
@@ -1401,6 +1403,20 @@ function Dashboard({ onSignedOut }) {
       outstandingTRY: (r) => convertAmount(Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0)), r.currency, "TRY"),
     }));
   }, [rows, rates, loading]);
+  // Android: ana ekran widget'ı ve pazar 20:00 haftalık özet.
+  const [maskTick, setMaskTick] = useState(0);
+  useEffect(() => {
+    const onMask = () => setMaskTick((n) => n + 1);
+    window.addEventListener("muhasebe:privacy-change", onMask);
+    return () => window.removeEventListener("muhasebe:privacy-change", onMask);
+  }, []);
+  useEffect(() => {
+    if (loading) return;
+    const valueTRY = (r) => convertAmount(r.amount, r.currency, "TRY");
+    const outstandingTRY = (r) => convertAmount(Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0)), r.currency, "TRY");
+    syncWidget(widgetData(rows, calendarEvents, { isIncome, isExpense, valueTRY, outstandingTRY, hidden: privacyHidden() }));
+    syncNotice("weekly", weeklyNotice(rows, { isIncome, isTour: (r) => normalizeType(r.type) === "Tur Geliri", valueTRY, outstandingTRY }));
+  }, [rows, calendarEvents, rates, loading, maskTick]);
   // Android: haftada bir en yeni yedeği telefona kaydet (sessizce, hata olursa sonra yine dener).
   const phoneBackupTried = useRef(false);
   useEffect(() => {
@@ -1646,7 +1662,7 @@ function Dashboard({ onSignedOut }) {
     setRows((x) => x.map((a) => (a.id === r.id ? { ...a, status: next, paid_amount: next === "Ödendi" ? a.amount : 0 } : a)));
     try {
       await updateRecordStatus(r.id, next);
-      if (next === "Ödendi") celebrate();
+      if (next === "Ödendi") { haptic("success"); celebrate(); }
       setHistory((await loadHistory(50)).history || []);
     } catch (e) {
       setRows((x) => x.map((a) => (a.id === r.id ? old : a)));
@@ -1658,6 +1674,7 @@ function Dashboard({ onSignedOut }) {
     await setRecordStatus(r, next);
   };
   const armUndo = (deletedRows) => {
+    haptic("warning");
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndo({ rows: deletedRows, seconds: 10 });
     undoTimer.current = setTimeout(() => setUndo(null), 10000);

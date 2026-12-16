@@ -1,6 +1,7 @@
 import './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
 import { installPrefs } from './preferences.js';
 import { installPrivacy } from './privacy.js';
+import { installHaptics } from './haptics.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
@@ -40,6 +41,7 @@ const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 try{
   installPrefs();
   installPrivacy();
+  installHaptics();
 
   // Font size switching was removed. Clear all legacy preferences so the
   // fixed typography system is the only source of text sizing.

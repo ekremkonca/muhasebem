@@ -6,6 +6,7 @@ import FastCount from './FastCount.jsx';
 import { LiveEarningsPanel, SmoothMoney, useLiveEarnings } from './LiveEarnings.jsx';
 import { assetForecast, fundDayRate } from './liveEarnings.js';
 import { printAssetReport } from './reportPrint.js';
+import { depositNotices, syncNotice } from './nativeReminders.js';
 import { AllocationDonut, CandleChart, InteractiveBars, InteractiveLine } from './AssetCharts.jsx';
 
 const DEFAULT_DEPOSIT={bank:'AKBANK',principal:2000000,annualRate:40.25,startDate:'2026-08-24',days:32,withholdingRate:17.5};
@@ -183,6 +184,8 @@ function AssetsDashboard(){
  const fundRate=fundMetrics?.fundRate||{};
  const live=useLiveEarnings({deposit:depositModel,fund:fundRate},totalReady);
  const forecast=assetForecast({deposit:depositModel,fund:fundRate,today:todayIso()});
+ // Android: mevduat vadesinden 3 gün önce ve vade günü bildirim.
+ useEffect(()=>{if(!assetsLoaded)return;const list=depositNotices({bank:depositModel.bank,endDate:depositModel.endDate,total:depositModel.netEnd});for(const[id,n]of Object.entries(list))syncNotice(id,n)},[assetsLoaded,depositModel.bank,depositModel.endDate,depositModel.netEnd]);
  const liveTotal=generalTotal+live.extraOnTotal;
  return <main className="assets-fund-page"><section className="assets-fund-shell"><section className="ah-hero" aria-label="Genel toplam">
  <header className="ah-head">

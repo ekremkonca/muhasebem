@@ -1,5 +1,10 @@
 ## Yenilikler (v1.5.0)
 
+- Açılış ekranı: uygulama logolu bir ekranla açılır; site dosyaları telefonda saklandığı için sonraki açılışlar daha hızlıdır.
+- Titreşim: menüde, + düğmesinde ve seçicilerde hafif titreşim; kayıt eklenince ya da ödendi yapılınca onay, silince uyarı titreşimi. Ayarlar > Titreşim ile kapatılabilir.
+- Ana ekran widget'ı: bu ayın net geliri, bekleyen tahsilat ve sıradaki tur. Ana ekrana uzun bas > Widget'lar > Rehberlik Muhasebe.
+- Haftalık özet: her pazar 20:00'de "Bu hafta ₺… kazandın" bildirimi.
+- Mevduat uyarısı: vadeden 3 gün önce ve vade günü 10:00'da bildirim.
 - Tahsilat hatırlatıcı: ödemesi 30 günü geçen kayıtlar her pazartesi 10:00'da bildirim olarak gelir; dokununca Muhasebe açılır.
 - Haftalık yedek telefona: uygulama haftada bir en yeni yedeği İndirilenler/RehberlikMuhasebe klasörüne kaydeder (son 8 yedek tutulur).
 - Ayarlar > Araçlar > "Telefona yedekle" ile istediğin an elle de yedek alınabilir.
