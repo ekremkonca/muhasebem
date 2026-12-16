@@ -1,4 +1,6 @@
 import './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
+import { installPrefs } from './preferences.js';
+import { installPrivacy } from './privacy.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
@@ -36,10 +38,8 @@ if (window.AndroidAuth?.setSystemBars) {
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
 try{
-  const theme=localStorage.getItem('muhasebe-theme');
-  const mode=localStorage.getItem('muhasebe-color-mode');
-  if(theme)document.documentElement.dataset.theme=theme;
-  if(mode==='dark'||mode==='light')document.documentElement.dataset.mode=mode;
+  installPrefs();
+  installPrivacy();
 
   // Font size switching was removed. Clear all legacy preferences so the
   // fixed typography system is the only source of text sizing.
