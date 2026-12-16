@@ -140,6 +140,8 @@ public final class TourReminder extends BroadcastReceiver {
             if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
                 schedule(context);
                 CollectReminder.schedule(context);
+                SmartNotice.scheduleAll(context);
+                SummaryWidget.updateAll(context);
             }
         }
     }
