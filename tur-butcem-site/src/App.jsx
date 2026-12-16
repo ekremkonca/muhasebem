@@ -23,6 +23,8 @@ import { ArchiveCard, ConfettiToggle } from "./SettingsExtras.jsx";
 import { syncTourReminders } from "./nativeReminders.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
+import LedgerFront from './LedgerFront.jsx';
+import { isDemo } from './demoMode.js';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -1166,6 +1168,8 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
   };
   return (
     <section className="command-dashboard ab-dashboard" aria-label="Sezon özeti">
+      {isDemo && <LedgerFront values={values} onOpen={setDetail} rows={rows} convert={convert} currency={currency} money={money} tourCount={tourCount} normalizeType={normalizeType} onCommand={() => window.dispatchEvent(new Event(PALETTE_EVENT))} />}
+      {!isDemo && <>
       <div className="ab-hello">
         <div>
           <h2>{hello.greeting}, Ekrem <span className="ab-hello-wave" aria-hidden="true">👋</span></h2>
@@ -1201,6 +1205,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           </button>;
         })}
       </div>
+      </>}
       <div className="ab-hero-grid">
       <CashflowChart days={cashflowDays} currency={currency} money={money} />
       <article className="command-net">
