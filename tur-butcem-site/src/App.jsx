@@ -19,12 +19,10 @@ import { printMonthlyReport, printSeasonReport } from './reportPrint.js';
 import { SeasonView, AgencyView } from './SeasonInsights.jsx';
 import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
-import { ArchiveCard, ConfettiToggle } from "./SettingsExtras.jsx";
+import { ArchiveCard } from "./SettingsExtras.jsx";
 import { syncTourReminders } from "./nativeReminders.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
-import LedgerFront from './LedgerFront.jsx';
-import { isDemo } from './demoMode.js';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -92,7 +90,6 @@ import MarketTicker from "./MarketTicker";
 import CalendarView, { UpcomingEvents } from "./CalendarView";
 import { withTourPlans } from "./tourCalendar.js";
 import { navigateTo } from "./navigation";
-import ThemeSwitcher from "./ThemeSwitcher";
 import "./features.css";
 import "./v5.css";
 import "./v7.css";
@@ -1168,8 +1165,6 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
   };
   return (
     <section className="command-dashboard ab-dashboard" aria-label="Sezon özeti">
-      {isDemo && <LedgerFront values={values} onOpen={setDetail} rows={rows} convert={convert} currency={currency} money={money} tourCount={tourCount} normalizeType={normalizeType} onCommand={() => window.dispatchEvent(new Event(PALETTE_EVENT))} />}
-      {!isDemo && <>
       <div className="ab-hello">
         <div>
           <h2>{hello.greeting}, Ekrem <span className="ab-hello-wave" aria-hidden="true">👋</span></h2>
@@ -1205,7 +1200,6 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           </button>;
         })}
       </div>
-      </>}
       <div className="ab-hero-grid">
       <CashflowChart days={cashflowDays} currency={currency} money={money} />
       <article className="command-net">
@@ -1862,17 +1856,16 @@ function Dashboard({ onSignedOut }) {
               Uygulamayı kur
             </button>
           )}
-          <HeaderSettings><div className="header-tool-grid"><ThemeSwitcher />
+          <HeaderSettings>
           <div className="system-shortcuts" aria-label="Sistem araçları">
             <button className="system-shortcut-card" onClick={() => reloadSide("backups")} title="Yedekler"><Icon name="backup" /><span>Yedekler</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("history")} title="İşlem geçmişi"><Icon name="history" /><span>İşlem geçmişi</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kur güncellemesi</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp kutusu</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
-            <ArchiveCard />
-            <ConfettiToggle />
+            <ArchiveCard />
             <AppUpdateCard />
-          </div></div></HeaderSettings>
+          </div></HeaderSettings>
 
           <button
             className="btn secondary"

@@ -1,4 +1,6 @@
-import { isDemo } from './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
+import './demoMode.js'; // must stay first: answers /api/* with fake data on the design preview only
+import { installPrefs } from './preferences.js';
+import { installPrivacy } from './privacy.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import SiteRouter from './SiteRouter.jsx';
@@ -36,10 +38,8 @@ if (window.AndroidAuth?.setSystemBars) {
 const versioned=path=>`${path}?v=${PUBLIC_ASSET_VERSION}`;
 
 try{
-  const theme=localStorage.getItem('muhasebe-theme');
-  const mode=localStorage.getItem('muhasebe-color-mode');
-  if(theme)document.documentElement.dataset.theme=theme;
-  if(mode==='dark'||mode==='light')document.documentElement.dataset.mode=mode;
+  installPrefs();
+  installPrivacy();
 
   // Font size switching was removed. Clear all legacy preferences so the
   // fixed typography system is the only source of text sizing.
@@ -132,15 +132,6 @@ egUi.href = versioned('/eg-ui.css');
 egUi.dataset.agencyUi = 'eg';
 document.head.appendChild(egUi);
 document.documentElement.classList.add('eg');
-// Design preview only: "Rehberin defteri" layer on top.
-if (isDemo) {
-  const defterUi = document.createElement('link');
-  defterUi.rel = 'stylesheet';
-  defterUi.href = versioned('/defter-ui.css');
-  defterUi.dataset.agencyUi = 'df';
-  document.head.appendChild(defterUi);
-  document.documentElement.classList.add('df');
-}
 
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');

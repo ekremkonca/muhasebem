@@ -1,8 +1,7 @@
 import HeaderSettings from './HeaderSettings.jsx';
 import AppUpdateCard from './AppUpdateCard.jsx';
-import { ArchiveCard, ConfettiToggle } from './SettingsExtras.jsx';
+import { ArchiveCard } from './SettingsExtras.jsx';
 import React from 'react';
-import ThemeSwitcher from './ThemeSwitcher.jsx';
 import MarketTicker from './MarketTicker.jsx';
 import {logout,loadBackups,loadHistory,loadRecords,createBackup,restoreBackup,exportBackup,deleteBackup,deleteAllBackups,deleteHistory,deleteAllHistory,restoreRecord,permanentDeleteRecord,permanentDeleteAllTrash,changePin,logoutAllSessions} from './api.js';
 import {navigateTo} from './navigation.js';
@@ -46,16 +45,15 @@ export default function HomePage({children,contentClassName=''}){
         </div>
       </div>
       <div className="header-actions home-header-actions">
-        <HeaderSettings><div className="header-tool-grid"><ThemeSwitcher/>
+        <HeaderSettings>
         <div className="system-shortcuts" aria-label="Sistem araçları">
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Yedekler')} title="Yedekler"><Icon name="backup"/><span>Yedekler</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('İşlem geçmişi')} title="İşlem geçmişi"><Icon name="history"/><span>İşlem geçmişi</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Çöp kutusu')} title="Çöp kutusu"><Icon name="box"/><span>Çöp kutusu</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Güvenlik')} title="Güvenlik"><Icon name="settings"/><span>Güvenlik</span></button>
-          <ArchiveCard/>
-          <ConfettiToggle/>
+          <ArchiveCard/>
           <AppUpdateCard/>
-        </div></div></HeaderSettings>
+        </div></HeaderSettings>
         <button className="btn secondary" type="button" onClick={()=>openAccountingTool('Aylık rapor')}><Icon name="report"/>Aylık rapor</button>
         <button className="btn primary" type="button" onClick={()=>openAccountingTool('Yeni kayıt')}><Icon name="plus"/>Yeni kayıt</button>
         <button className="icon-btn header-tool" type="button" onClick={signOut} title="Çıkış" aria-label="Çıkış yap"><Icon name="logout"/></button>
