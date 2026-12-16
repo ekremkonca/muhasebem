@@ -4,6 +4,7 @@ import FinanceOperations from './FinanceOperations.jsx';
 import './styles/web-september-refresh.css';
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import ServerWait from "./ServerWait.jsx";
 import { categoryTotals, currencyTotals, goalProgress, monthlyMetrics, seasonMetrics } from './accountingSummary.js';
 import './styles/accounting-refresh.css';
@@ -768,6 +769,13 @@ function SystemPanel({
   onLogoutAll,
 }) {
   useEscapeClose(onClose);
+  // Açıkken arka sayfa kaymasın.
+  useEffect(() => {
+    if (!tab) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [tab]);
   if (!tab) return null;
   const actionLabel = {
     create: "Kayıt oluşturuldu",
@@ -778,8 +786,10 @@ function SystemPanel({
     purge: "Kalıcı silindi",
     backup_restore: "Yedek geri yüklendi",
   };
-  return (
-    <section className="system-panel">
+  const host = document.getElementById("root") || document.body;
+  return createPortal(
+    <div className="sp-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <section className="system-panel sp-modal" role="dialog" aria-modal="true" aria-label="Sistem aracı">
       <div className="system-panel-head">
         <div>
           <span className="eyebrow">SİSTEM</span>
@@ -914,6 +924,8 @@ function SystemPanel({
       )}
       {tab === "security" && <SecurityPanel onChangePin={onChangePin} onLogoutAll={onLogoutAll} />}
     </section>
+    </div>,
+    host,
   );
 }
 

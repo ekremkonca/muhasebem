@@ -151,3 +151,44 @@ html[data-pf-ticker="off"] #root [class*="market-ticker"]{display:none!important
 }
 /* Ayarlar açıkken hızlı kayıt düğmesi paneli örtmesin. */
 body:has(.unified-settings.is-open) .qe-fab{opacity:0!important;pointer-events:none!important}
+
+/* ---------------- Sistem araçları penceresi ---------------- */
+#root#root .sp-backdrop{
+  position:fixed!important;inset:0!important;z-index:1300!important;display:grid!important;place-items:center!important;
+  padding:24px!important;background:rgba(10,12,18,.48)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  animation:sp-fade .18s ease-out both;overscroll-behavior:contain;
+}
+#root#root .sp-backdrop>.system-panel.sp-modal{
+  position:relative!important;inset:auto!important;width:min(760px,100%)!important;max-width:100%!important;
+  max-height:min(84dvh,780px)!important;overflow:auto!important;margin:0!important;grid-column:auto!important;
+  padding:22px 24px 24px!important;border-radius:20px!important;
+  box-shadow:0 30px 80px -20px rgba(8,10,16,.5),0 2px 10px rgba(8,10,16,.12)!important;
+  animation:sp-pop .24s cubic-bezier(.2,.9,.3,1.12) both;overscroll-behavior:contain;
+}
+#root#root .sp-modal .system-panel-head{position:sticky!important;top:-22px!important;z-index:2!important;margin:-22px -24px 16px!important;padding:20px 24px 14px!important;background:var(--ab-card,#fff)!important;border-bottom:1px solid var(--ab-line,#e5e7eb)!important}
+@keyframes sp-fade{from{opacity:0}to{opacity:1}}
+@keyframes sp-pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  #root#root .sp-backdrop{place-items:end stretch!important;padding:0!important}
+  #root#root .sp-backdrop>.system-panel.sp-modal{
+    width:100%!important;max-height:88dvh!important;border-radius:22px 22px 0 0!important;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))!important;animation-name:sp-sheet;
+  }
+  #root#root .sp-modal .system-panel-head{top:-18px!important;margin:-18px -16px 14px!important;padding:16px 16px 12px!important}
+}
+@keyframes sp-sheet{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#root#root .sp-backdrop,#root#root .sp-backdrop>.sp-modal{animation:none}}
+/* Varlıklar sayfasındaki araç penceresi de aynı görünümde. */
+#root#root .header-tool-panel-backdrop{
+  position:fixed!important;inset:0!important;z-index:1300!important;display:grid!important;place-items:center!important;
+  padding:24px!important;background:rgba(10,12,18,.48)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:sp-fade .18s ease-out both;
+}
+#root#root .header-tool-panel-backdrop>.header-tool-panel{
+  width:min(760px,100%)!important;max-height:min(84dvh,780px)!important;overflow:auto!important;margin:0!important;
+  border-radius:20px!important;box-shadow:0 30px 80px -20px rgba(8,10,16,.5),0 2px 10px rgba(8,10,16,.12)!important;
+  animation:sp-pop .24s cubic-bezier(.2,.9,.3,1.12) both;
+}
+@media (max-width:760px){
+  #root#root .header-tool-panel-backdrop{place-items:end stretch!important;padding:0!important}
+  #root#root .header-tool-panel-backdrop>.header-tool-panel{width:100%!important;max-height:88dvh!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;animation-name:sp-sheet}
+}
