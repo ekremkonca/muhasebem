@@ -23,7 +23,7 @@ import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
 import { ArchiveCard, PhoneBackupCard } from "./SettingsExtras.jsx";
 import { haptic } from "./haptics.js";
-import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncTourReminders, syncWidget, weeklyNotice, widgetData } from "./nativeReminders.js";
+import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncTourReminders, syncWidget, syncCalendarWidget, calendarWidgetData, weeklyNotice, widgetData } from "./nativeReminders.js";
 import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
@@ -1417,6 +1417,7 @@ function Dashboard({ onSignedOut }) {
     const valueTRY = (r) => convertAmount(r.amount, r.currency, "TRY");
     const outstandingTRY = (r) => convertAmount(Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0)), r.currency, "TRY");
     syncWidget(widgetData(rows, calendarEvents, { isIncome, isExpense, valueTRY, outstandingTRY, hidden: privacyHidden() }));
+    syncCalendarWidget(calendarWidgetData(calendarEvents));
     syncNotice("weekly", weeklyNotice(rows, { isIncome, isTour: (r) => normalizeType(r.type) === "Tur Geliri", valueTRY, outstandingTRY }));
   }, [rows, calendarEvents, rates, loading, maskTick]);
   // Android: haftada bir en yeni yedeği telefona kaydet (sessizce, hata olursa sonra yine dener).

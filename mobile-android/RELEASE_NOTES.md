@@ -1,4 +1,10 @@
-## Yenilikler (v1.6.0)
+## Yenilikler (v1.7.0)
+
+- Özet widget'ı yenilendi: büyük "Bugünkü kazanç" sayacı, bu ayın geliri (tur + bahşiş + komisyon), tahsil edilmeyen işlem sayısı ve son 12 ayın nakit akışı grafiği.
+- Yeni Takvim widget'ı: ayın takvimi, tur olan günler renkli, bugün işaretli, altında sıradaki tur.
+- Yeni uygulama simgesi.
+
+## Önceki sürüm (v1.6.0)
 
 - Widget'ta canlı "Bugünkü kazanç" sayacı: mevduat ve fon kazancı uygulama kapalıyken de saniye saniye artar.
 - Widget'ta tahsil edilmeyen işlem sayısı, bu ayın neti ve sıradaki tur.

@@ -142,6 +142,7 @@ public final class TourReminder extends BroadcastReceiver {
                 CollectReminder.schedule(context);
                 SmartNotice.scheduleAll(context);
                 SummaryWidget.updateAll(context);
+                CalendarWidget.updateAll(context);
             }
         }
     }

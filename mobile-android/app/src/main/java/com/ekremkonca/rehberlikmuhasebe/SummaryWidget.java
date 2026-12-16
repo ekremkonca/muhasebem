@@ -7,11 +7,19 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
 import android.net.Uri;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
@@ -105,6 +113,64 @@ public final class SummaryWidget extends AppWidgetProvider {
             AlarmManager.INTERVAL_FIFTEEN_MINUTES, refreshIntent(context));
     }
 
+    /** Mini cash-flow sparkline (last 12 months): soft area, line and a dot on this month. */
+    private static Bitmap chart(Context context, JSONArray flow) {
+        if (flow == null || flow.length() < 2) return null;
+        int n = flow.length();
+        double[] v = new double[n];
+        double min = 0, max = 0;
+        for (int i = 0; i < n; i++) {
+            v[i] = flow.optDouble(i, 0);
+            min = Math.min(min, v[i]);
+            max = Math.max(max, v[i]);
+        }
+        if (max - min < 1) max = min + 1;
+        final int w = 720, h = 150, pad = 10;
+        Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        int accent = context.getColor(R.color.widget_accent);
+        float[] xs = new float[n], ys = new float[n];
+        for (int i = 0; i < n; i++) {
+            xs[i] = pad + (w - 2f * pad) * i / (n - 1);
+            ys[i] = (float) (pad + (h - 2f * pad) * (1 - (v[i] - min) / (max - min)));
+        }
+        Path line = new Path();
+        line.moveTo(xs[0], ys[0]);
+        for (int i = 1; i < n; i++) {
+            float cx = (xs[i - 1] + xs[i]) / 2f;
+            line.cubicTo(cx, ys[i - 1], cx, ys[i], xs[i], ys[i]);
+        }
+        Path area = new Path(line);
+        area.lineTo(xs[n - 1], h);
+        area.lineTo(xs[0], h);
+        area.close();
+        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        fill.setShader(new LinearGradient(0, 0, 0, h, (accent & 0x00FFFFFF) | 0x55000000, accent & 0x00FFFFFF, Shader.TileMode.CLAMP));
+        canvas.drawPath(area, fill);
+        if (min < 0) {
+            float zero = (float) (pad + (h - 2f * pad) * (1 - (0 - min) / (max - min)));
+            Paint base = new Paint(Paint.ANTI_ALIAS_FLAG);
+            base.setColor(context.getColor(R.color.widget_muted));
+            base.setAlpha(110);
+            base.setStrokeWidth(2f);
+            base.setPathEffect(new DashPathEffect(new float[] {8f, 8f}, 0));
+            canvas.drawLine(pad, zero, w - pad, zero, base);
+        }
+        Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(5f);
+        stroke.setStrokeCap(Paint.Cap.ROUND);
+        stroke.setStrokeJoin(Paint.Join.ROUND);
+        stroke.setColor(accent);
+        canvas.drawPath(line, stroke);
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(context.getColor(R.color.widget_bg));
+        canvas.drawCircle(xs[n - 1], ys[n - 1], 9f, dot);
+        dot.setColor(accent);
+        canvas.drawCircle(xs[n - 1], ys[n - 1], 6f, dot);
+        return bitmap;
+    }
+
     private static RemoteViews build(Context context, int widgetId) {
         JSONObject data;
         try {
@@ -114,12 +180,18 @@ public final class SummaryWidget extends AppWidgetProvider {
         }
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_summary);
         boolean empty = data.length() == 0;
-        views.setTextViewText(R.id.w_month, data.optString("month", ""));
-        views.setTextViewText(R.id.w_net, empty ? "—" : data.optString("net", "—"));
+        String month = data.optString("month", "");
+        views.setTextViewText(R.id.w_month, month);
+        views.setViewVisibility(R.id.w_month, month.isEmpty() ? View.GONE : View.VISIBLE);
+        views.setTextViewText(R.id.w_income, empty ? "—" : data.optString("income", data.optString("net", "—")));
         views.setTextViewText(R.id.w_pending, empty ? "—" : data.optString("pending", "—"));
-        String next = data.optString("next", "");
-        views.setTextViewText(R.id.w_next, next);
-        views.setViewVisibility(R.id.w_next, next.isEmpty() ? View.GONE : View.VISIBLE);
+        Bitmap chart = chart(context, data.optJSONArray("flow"));
+        if (chart != null) {
+            views.setImageViewBitmap(R.id.w_chart, chart);
+            views.setViewVisibility(R.id.w_chart, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.w_chart, View.INVISIBLE);
+        }
 
         Intent open = new Intent(context, MainActivity.class)
             .putExtra(MainActivity.EXTRA_OPEN_PATH, "/muhasebe/")

@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.6");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.7");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -228,7 +228,7 @@ public class MainActivity extends Activity {
         box.setClickable(true); // swallow touches while loading
 
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.ic_launcher);
+        logo.setImageResource(R.drawable.ic_logo);
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(84), dp(84));
         box.addView(logo, logoParams);
 
@@ -552,6 +552,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setWidgetData(final String json) {
             SummaryWidget.saveData(getApplicationContext(), json);
+        }
+
+        /** Busy days and upcoming tours for the calendar widget. */
+        @JavascriptInterface
+        public void setCalendarData(final String json) {
+            CalendarWidget.saveData(getApplicationContext(), json);
         }
 
         /** Today's-earnings plan for the widget's ticking counter. */

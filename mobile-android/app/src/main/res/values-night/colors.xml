@@ -6,4 +6,7 @@
     <color name="widget_accent">#6CC0EE</color>
     <color name="widget_up">#45D08A</color>
     <color name="widget_warn">#FFA556</color>
+    <color name="widget_soft">#23262C</color>
+    <color name="widget_accent_soft">#806CC0EE</color>
+    <color name="widget_on_accent">#0E1013</color>
 </resources>

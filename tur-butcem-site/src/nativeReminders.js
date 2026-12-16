@@ -104,13 +104,22 @@ const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinu
 /** Texts for the Android home screen widget. hidden=true masks every amount. */
 export function widgetData(rows = [], events = [], { isIncome, isExpense, valueTRY, outstandingTRY, hidden = false, now = new Date() } = {}) {
   const month = isoDay(now).slice(0, 7);
-  let net = 0, pending = 0, pendingCount = 0;
+  let net = 0, gross = 0, pending = 0, pendingCount = 0;
+  // Nakit akışı: son 12 ay, tahsil edilen gelir − ödenen masraf (sitedeki grafikle aynı kural).
+  const flowKeys = Array.from({ length: 12 }, (_, i) => isoDay(new Date(now.getFullYear(), now.getMonth() - 11 + i, 1)).slice(0, 7));
+  const flow = flowKeys.map(() => 0);
   for (const r of rows) {
     if (!r) continue;
     const income = isIncome(r);
+    const expense = !income && isExpense(r);
     if (day(r).startsWith(month)) {
       if (income) net += valueTRY(r);
-      else if (isExpense(r)) net -= valueTRY(r);
+      else if (expense) net -= valueTRY(r);
+      if (income && r.status !== 'İade edildi') gross += valueTRY(r);
+    }
+    if (r.status === 'Ödendi' && (income || expense)) {
+      const k = flowKeys.indexOf(day(r).slice(0, 7));
+      if (k >= 0) flow[k] += income ? valueTRY(r) : -valueTRY(r);
     }
     if (income && r.status === 'Ödenmedi') {
       const open = outstandingTRY(r);
@@ -128,6 +137,8 @@ export function widgetData(rows = [], events = [], { isIncome, isExpense, valueT
     month: MONTHS[now.getMonth()],
     net: mask(signed(net)),
     netLabel: 'Bu ay net',
+    income: mask(tl(gross)),
+    flow: hidden ? [] : flow.map((v) => Math.round(v)),
     pending: pendingCount ? `${pendingCount} işlem` : 'Yok',
     pendingCount,
     next: next ? `${when}${next.time ? ` ${String(next.time).slice(0, 5)}` : ''} · ${String(next.title || 'Tur').slice(0, 60)}` : '',
@@ -213,4 +224,37 @@ export function syncEarningsPlan(plan) {
     window.addEventListener('muhasebe:privacy-change', sendPlan);
   }
   sendPlan();
+}
+
+// ---- Takvim widget'ı: gün gün dolu/boş bilgisi ----
+export function calendarWidgetData(events = [], now = new Date()) {
+  const from = isoDay(new Date(now.getFullYear(), now.getMonth() - 2, 1));
+  const to = isoDay(new Date(now.getFullYear(), now.getMonth() + 4, 0));
+  const days = {};
+  for (const e of events) {
+    if (!e || e.status === 'İptal') continue;
+    const d = day(e);
+    if (d < from || d > to) continue;
+    days[d] = (days[d] || 0) + 1;
+  }
+  const today = isoDay(now);
+  const tomorrow = isoDay(new Date(now.getTime() + DAY));
+  const upcoming = events
+    .filter((e) => e && e.status !== 'İptal' && day(e) >= today)
+    .sort((a, b) => `${day(a)} ${a.time || '99'}`.localeCompare(`${day(b)} ${b.time || '99'}`))
+    .slice(0, 3)
+    .map((e) => {
+      const when = day(e) === today ? 'Bugün' : day(e) === tomorrow ? 'Yarın' : shortDate(day(e));
+      return `${when}${e.time ? ` ${String(e.time).slice(0, 5)}` : ''} · ${String(e.title || 'Tur').slice(0, 40)}`;
+    });
+  return { days, upcoming };
+}
+
+let lastCalendar = '';
+export function syncCalendarWidget(data) {
+  if (typeof window === 'undefined' || !window.AndroidAuth?.setCalendarData) return;
+  const json = JSON.stringify(data);
+  if (json === lastCalendar) return;
+  lastCalendar = json;
+  try { window.AndroidAuth.setCalendarData(json); } catch { /* bridge unavailable */ }
 }

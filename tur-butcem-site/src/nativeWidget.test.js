@@ -50,3 +50,29 @@ test('mevduat: geçmiş tarihler iptal, gelecekler planlanır', () => {
   assert.equal(past['deposit-3d'], null);
   assert.ok(past['deposit-end']);
 });
+
+test('widget: bu ay gelir (tur + bahşiş + komisyon), 12 aylık nakit akışı, takvim günleri', async () => {
+  const { widgetData, calendarWidgetData } = await import('./nativeReminders.js');
+  const now = new Date('2026-12-16T12:00:00');
+  const rows = [
+    { date: '2026-12-02', type: 'Tur Geliri', amount: 10000, status: 'Ödendi' },
+    { date: '2026-12-03', type: 'Bahşiş', amount: 1000, status: 'Ödenmedi' },
+    { date: '2026-12-04', type: 'Komisyon', amount: 500, status: 'İade edildi' },
+    { date: '2026-12-05', type: 'Tur Masrafı', amount: 2000, status: 'Ödendi' },
+    { date: '2026-11-20', type: 'Tur Geliri', amount: 4000, status: 'Ödendi' },
+  ];
+  const isIncome = (r) => r.type !== 'Tur Masrafı';
+  const w = widgetData(rows, [], { isIncome, isExpense: (r) => r.type === 'Tur Masrafı', valueTRY: (r) => r.amount, outstandingTRY: (r) => r.amount, now });
+  assert.equal(w.income, '₺11.000');
+  assert.equal(w.flow.length, 12);
+  assert.equal(w.flow[11], 8000);
+  assert.equal(w.flow[10], 4000);
+  const c = calendarWidgetData([
+    { date: '2026-12-17', title: 'Efes', time: '09:00' },
+    { date: '2026-12-17', title: 'Şirince' },
+    { date: '2026-12-20', title: 'İptal tur', status: 'İptal' },
+  ], now);
+  assert.equal(c.days['2026-12-17'], 2);
+  assert.equal(c.days['2026-12-20'], undefined);
+  assert.equal(c.upcoming[0], 'Yarın 09:00 · Efes');
+});
