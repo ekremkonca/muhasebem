@@ -48,8 +48,8 @@ export default function HomePage({children,contentClassName=''}){
         <HeaderSettings>
         <div className="system-shortcuts" aria-label="Sistem araçları">
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Yedekler')} title="Yedekler"><Icon name="backup"/><span>Yedekler</span></button>
-          <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('İşlem geçmişi')} title="İşlem geçmişi"><Icon name="history"/><span>İşlem geçmişi</span></button>
-          <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Çöp kutusu')} title="Çöp kutusu"><Icon name="box"/><span>Çöp kutusu</span></button>
+          <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('İşlem geçmişi')} title="İşlem geçmişi"><Icon name="history"/><span>Geçmiş</span></button>
+          <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Çöp kutusu')} title="Çöp kutusu"><Icon name="box"/><span>Çöp</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Güvenlik')} title="Güvenlik"><Icon name="settings"/><span>Güvenlik</span></button>
           <ArchiveCard/>
           <PhoneBackupCard/>

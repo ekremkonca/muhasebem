@@ -4,4 +4,6 @@
     <color name="widget_ink">#121316</color>
     <color name="widget_muted">#80848D</color>
     <color name="widget_accent">#1E8FD0</color>
+    <color name="widget_up">#14935A</color>
+    <color name="widget_warn">#D9771F</color>
 </resources>

@@ -79,3 +79,18 @@ test('sayaç çarkı: son hane akar, üst hane sadece 9→0 geçişinde döner',
   near(r.at(-1), 9.25); near(r.at(-2), 9.25); near(r.at(-4), 9.25); near(r.at(-5), 9.25); near(r.at(-6), 2.25); near(r.at(-8), 1);
   assert.deepEqual(wheelPositions('₺1,05', 105.7, false).filter((x) => x != null), [1, 0, 5]);
 });
+
+test('widget planı: gün başı değeri ve saniyelik hız, hafta sonu fon yok, vade sonrası durur', async () => {
+  const { earningsPlan } = await import('./liveEarnings.js');
+  const now = new Date('2026-12-16T15:00:00'); // Çarşamba
+  const deposit = { dailyNet: 1728, startDate: '2026-12-01', days: 20, elapsedDays: 15 };
+  const fund = { perDay: 864, priceDate: '2026-12-15' };
+  const plan = earningsPlan({ deposit, fund, now, days: 6 });
+  assert.equal(plan[0].date, '2026-12-16');
+  assert.ok(Math.abs(plan[0].perSecond - (1728 + 864) / 86400) < 1e-6);
+  assert.ok(plan[0].start < 0.05);
+  const sat = plan.find((p) => p.date === '2026-12-19');
+  assert.ok(Math.abs(sat.perSecond - 1728 / 86400) < 1e-6); // hafta sonu yalnız mevduat
+  const mon = plan.find((p) => p.date === '2026-12-21'); // elapsed 20 → vade doldu
+  assert.ok(Math.abs(mon.perSecond - 864 / 86400) < 1e-6);
+});

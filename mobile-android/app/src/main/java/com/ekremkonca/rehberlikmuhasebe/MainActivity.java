@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.5");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.6");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -554,6 +554,12 @@ public class MainActivity extends Activity {
             SummaryWidget.saveData(getApplicationContext(), json);
         }
 
+        /** Today's-earnings plan for the widget's ticking counter. */
+        @JavascriptInterface
+        public void setEarningsPlan(final String json) {
+            SummaryWidget.saveEarningsPlan(getApplicationContext(), json);
+        }
+
         /** Plans (or with an empty value cancels) a one-off notification such as the weekly summary. */
         @JavascriptInterface
         public void setNotice(final String id, final String json) {
@@ -627,11 +633,22 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        if (!onAppPage()) {
+            // Offline page or similar: plain history back, else leave.
+            if (webView.canGoBack()) webView.goBack();
+            else moveTaskToBack(true);
+            return;
+        }
+        // The site closes an open window / settings first, then returns to Muhasebe.
+        webView.evaluateJavascript(
+            "(function(){try{return !!(window.__appBack&&window.__appBack());}catch(e){return false;}})()",
+            handled -> {
+                if (!"true".equals(handled)) moveTaskToBack(true);
+            });
     }
 
     @Override

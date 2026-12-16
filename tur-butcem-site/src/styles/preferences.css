@@ -195,3 +195,46 @@ body:has(.unified-settings.is-open) .qe-fab{opacity:0!important;pointer-events:n
 /* Telefona yedek kartı: tam genişlik, altında son yedek zamanı. */
 #root#root .pf-panel .pf-tools .phone-backup-card{grid-column:1/-1!important}
 #root#root .pf-panel .pf-tools .system-shortcut-card span small{display:block!important;margin-top:2px!important;font-size:11.5px!important;font-weight:400!important;color:var(--pf-mute)!important}
+
+/* ---- Kompakt tercihler (simge kareleri + alt pencereler) ---- */
+#root#root .unified-settings .unified-settings-panel.pf-panel{width:340px!important;--pf-acc:var(--ab-accent,#2387d9)}
+#root#root .pf-panel .pf-body{gap:12px!important;padding:14px 14px 12px!important}
+#root#root .pf-panel .pf-head h2{font-size:15px!important}
+#root#root .pf-panel .pf-tiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#root#root .pf-panel .pf-body button.pf-tile{
+  display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;min-width:0!important;
+  padding:9px 2px 8px!important;border-radius:14px!important;text-align:center!important;color:var(--pf-ink)!important;background:var(--pf-soft)!important;border:1px solid transparent!important
+}
+#root#root .pf-panel .pf-body button.pf-tile:active{transform:scale(.96)!important}
+#root#root .pf-panel .pf-tile-ic{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:11px!important;background:var(--pf-card)!important;color:var(--pf-ink)!important;transition:background .15s,color .15s}
+#root#root .pf-panel .pf-tile-ic .pf-dot{width:18px!important;height:18px!important}
+#root#root .pf-panel .pf-tile-l{display:block!important;font-size:11.5px!important;font-weight:600!important;line-height:1.15!important}
+#root#root .pf-panel .pf-tile small{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10.5px!important;line-height:1.1!important;color:var(--pf-mute)!important}
+#root#root .pf-panel .pf-body button.pf-tile.on{background:color-mix(in srgb,var(--pf-acc) 12%,var(--pf-card))!important;border-color:color-mix(in srgb,var(--pf-acc) 35%,transparent)!important}
+#root#root .pf-panel .pf-tile.on .pf-tile-ic{background:var(--pf-acc)!important;color:#fff!important}
+
+#root#root .pf-panel .pf-subhead{display:flex!important;align-items:center!important;gap:8px!important}
+#root#root .pf-panel .pf-subhead h2{all:unset!important;font-size:15px!important;font-weight:700!important;color:var(--pf-ink)!important}
+#root#root .pf-panel .pf-body button.pf-back{display:grid!important;place-items:center!important;width:32px!important;height:32px!important;border-radius:10px!important;background:var(--pf-soft)!important;color:var(--pf-ink)!important}
+#root#root .pf-panel .pf-sub{animation:pf-in .18s ease-out both}
+@keyframes pf-in{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+#root#root .pf-panel .pf-swatches{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#root#root .pf-panel .pf-body .pf-swatches button{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;padding:10px 4px!important;border-radius:14px!important;border:1px solid var(--pf-line)!important;font-size:11.5px!important;font-weight:600!important;text-align:center!important;color:var(--pf-ink)!important}
+#root#root .pf-panel .pf-body .pf-swatches button.on{border-color:var(--pf-ink)!important;box-shadow:0 0 0 1px var(--pf-ink) inset!important}
+#root#root .pf-panel .pf-swatches .pf-dot{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;color:#fff!important}
+#root#root .pf-panel .pf-fonts{display:grid!important;gap:4px!important}
+#root#root .pf-panel .pf-body .pf-fonts button{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:11px 12px!important;border-radius:11px!important;font-size:14.5px!important;color:var(--pf-ink)!important}
+#root#root .pf-panel .pf-body .pf-fonts button.on{background:var(--pf-soft)!important;font-weight:600!important}
+#root#root .pf-panel:has(.pf-sub) .pf-tools{display:none!important}
+
+/* Araçlar: 4'lü simge ızgarası, kısa adlar */
+#root#root .pf-panel .pf-tools{gap:8px!important;padding:12px 14px 14px!important}
+#root#root .pf-panel .pf-tools .system-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+#root#root .pf-panel .pf-tools .system-shortcut-card{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;
+  min-height:0!important;padding:9px 2px 8px!important;border-radius:14px!important;text-align:center!important;grid-column:auto!important
+}
+#root#root .pf-panel .pf-tools .system-shortcut-card svg{width:19px!important;height:19px!important;color:var(--pf-ink)!important}
+#root#root .pf-panel .pf-tools .system-shortcut-card span{font-size:11px!important;font-weight:600!important;line-height:1.15!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#root#root .pf-panel .pf-tools .system-shortcut-card span small{display:none!important}
+#root#root .pf-panel .pf-tools :is(.app-update-card,.phone-backup-card){grid-column:auto!important}

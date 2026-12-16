@@ -20,7 +20,7 @@ export function ArchiveCard() {
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="4" width="18" height="4" rx="1.2" /><path d="M5 8v10.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8" /><path d="M10 12h4" />
       </svg>
-      <span>Sezon Arşivi</span>
+      <span>Arşiv</span>
     </button>
   );
 }
@@ -75,7 +75,7 @@ export function PhoneBackupCard() {
       setLast(lastPhoneBackup());
     } catch { setState('fail'); }
   };
-  const label = state === 'busy' ? 'Kaydediliyor…' : state === 'ok' ? 'Telefona kaydedildi ✓' : state === 'fail' ? 'Kaydedilemedi, tekrar dene' : 'Telefona yedekle';
+  const label = state === 'busy' ? 'Kaydediliyor…' : state === 'ok' ? 'Kaydedildi ✓' : state === 'fail' ? 'Tekrar dene' : 'Tel. yedek';
   return (
     <button className="system-shortcut-card phone-backup-card stay-open" data-local="1" type="button" onClick={run} title="İndirilenler/RehberlikMuhasebe klasörüne kaydeder">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

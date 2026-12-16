@@ -1,4 +1,11 @@
-## Yenilikler (v1.5.0)
+## Yenilikler (v1.6.0)
+
+- Widget'ta canlı "Bugünkü kazanç" sayacı: mevduat ve fon kazancı uygulama kapalıyken de saniye saniye artar.
+- Widget'ta tahsil edilmeyen işlem sayısı, bu ayın neti ve sıradaki tur.
+- Geri tuşu: önce açık pencereyi ya da ayarları kapatır, başka sayfadaysan Muhasebe'ye döner.
+- Ayarlar paneli kompakt simgelerle yenilendi; Girdiler araç çubuğu tek satıra indi.
+
+## Önceki sürüm (v1.5.0)
 
 - Açılış ekranı: uygulama logolu bir ekranla açılır; site dosyaları telefonda saklandığı için sonraki açılışlar daha hızlıdır.
 - Titreşim: menüde, + düğmesinde ve seçicilerde hafif titreşim; kayıt eklenince ya da ödendi yapılınca onay, silince uyarı titreşimi. Ayarlar > Titreşim ile kapatılabilir.

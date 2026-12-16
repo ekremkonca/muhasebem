@@ -1,0 +1,40 @@
+/* Girdiler araç çubuğu: tek satır (arama · tarih · filtre · yeni kayıt), seçenekler açılır bölümde. */
+#root#root .records-tools.rt-compact{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;height:auto!important;max-height:none!important;overflow:visible!important;gap:8px!important;width:100%!important;margin:0!important;padding:0!important;flex:1 1 100%!important}
+#root#root .rt-compact .rt-main{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+#root#root .rt-compact .rt-main .records-search{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:none!important;height:40px!important;margin:0!important}
+#root#root .rt-compact .rt-icon{
+  position:relative!important;flex:none!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;
+  margin:0!important;padding:0!important;border-radius:12px!important;border:1px solid var(--ab-line,#e5e7eb)!important;background:var(--ab-card,#fff)!important;
+  color:var(--ab-ink,#16181d)!important;box-shadow:none!important;cursor:pointer!important;overflow:visible!important
+}
+#root#root .rt-compact .rt-icon svg{width:19px!important;height:19px!important;margin:0!important}
+#root#root .rt-compact .rt-icon.on,#root#root .rt-compact .rt-icon.active,#root#root .rt-compact .entry-date-filter.has-value{border-color:var(--ab-accent,#2387d9)!important;color:var(--ab-accent,#2387d9)!important;background:color-mix(in srgb,var(--ab-accent,#2387d9) 9%,var(--ab-card,#fff))!important}
+#root#root .rt-compact .rt-icon b{position:absolute!important;top:-5px!important;right:-5px!important;min-width:17px!important;height:17px!important;padding:0 4px!important;border-radius:9px!important;display:grid!important;place-items:center!important;font-size:10.5px!important;font-weight:700!important;line-height:1!important;color:#fff!important;background:var(--ab-accent,#2387d9)!important}
+/* Tarih: görünmez yerel tarih seçici simgenin üstüne serilir. */
+#root#root .rt-compact .entry-date-filter input[type="date"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;cursor:pointer!important;background:none!important}
+#root#root .rt-compact .entry-date-filter input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#root#root .rt-compact .rt-new{flex:none!important;height:40px!important;margin:0!important;white-space:nowrap!important}
+
+#root#root .rt-compact .rt-more{display:grid!important;gap:10px!important;padding:12px!important;border:1px solid var(--ab-line,#e5e7eb)!important;border-radius:14px!important;background:var(--ab-soft,#f4f5f7)!important;animation:rt-open .16s ease-out both}
+@keyframes rt-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#root#root .rt-compact .rt-group{display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;align-items:start!important;gap:8px!important}
+#root#root .rt-compact .rt-group>span{padding-top:7px!important;font-size:12px!important;font-weight:600!important;color:var(--ab-muted,#80848d)!important}
+#root#root .rt-compact :is(.rt-chips,.rt-actions,.rt-active){display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#root#root .rt-compact .rt-actions{padding-top:2px!important}
+#root#root .rt-compact button.rt-chip{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;height:31px!important;min-height:0!important;margin:0!important;padding:0 12px!important;
+  border-radius:999px!important;border:1px solid var(--ab-line,#e5e7eb)!important;background:var(--ab-card,#fff)!important;color:var(--ab-ink,#16181d)!important;
+  font-size:12.5px!important;font-weight:500!important;line-height:1!important;box-shadow:none!important;cursor:pointer!important;white-space:nowrap!important
+}
+#root#root .rt-compact button.rt-chip.on{background:var(--eg-sel,var(--ab-accent,#2387d9))!important;border-color:transparent!important;color:var(--eg-on-sel,#fff)!important}
+#root#root .rt-compact button.rt-chip.danger{color:#fff!important;background:var(--ab-red,#ef4a2f)!important;border-color:transparent!important}
+#root#root .rt-compact button.rt-chip svg{width:15px!important;height:15px!important}
+#root#root .rt-compact .rt-selbar{display:flex!important;align-items:center!important;gap:6px!important;padding:6px 6px 6px 12px!important;border-radius:12px!important;background:color-mix(in srgb,var(--ab-accent,#2387d9) 10%,var(--ab-card,#fff))!important}
+#root#root .rt-compact .rt-selbar span{flex:1!important;font-size:13px!important;font-weight:600!important;color:var(--ab-ink,#16181d)!important}
+@media (max-width:760px){
+  #root#root .rt-compact .rt-new{display:none!important}
+}
+#root#root .rt-compact>*{grid-column:1/-1!important;width:auto!important;min-width:0!important;height:auto;margin:0!important}
+#root#root .rt-compact .rt-main{height:40px!important}
+#root#root .rt-compact :is(.rt-more,.rt-selbar,.rt-active,.rt-group,.rt-chips,.rt-actions){height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;flex-direction:row}
+#root#root .rt-compact .rt-more{display:grid!important}

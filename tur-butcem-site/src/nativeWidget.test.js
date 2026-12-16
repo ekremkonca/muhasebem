@@ -24,7 +24,7 @@ test('widget: bu ay net, bekleyen ve sıradaki tur', () => {
   const w = widgetData(rows, events, { isIncome, isExpense, valueTRY, outstandingTRY, now });
   assert.equal(w.month, 'Aralık');
   assert.equal(w.net, '₺5.500');
-  assert.equal(w.pending, 'Bekleyen ₺3.000 · 1 kayıt');
+  assert.equal(w.pending, '1 işlem');
   assert.equal(w.next, 'Yarın 09:00 · Efes');
   assert.equal(w.updated, 'Güncellendi 16 Ara 14:05');
 });
@@ -32,7 +32,7 @@ test('widget: bu ay net, bekleyen ve sıradaki tur', () => {
 test('widget: bakiyeler gizliyken tutarlar maskelenir', () => {
   const w = widgetData(rows, events, { isIncome, isExpense, valueTRY, outstandingTRY, hidden: true, now });
   assert.equal(w.net, '••••');
-  assert.equal(w.pending, 'Bekleyen •••• · 1 kayıt');
+  assert.equal(w.pending, '1 işlem');
 });
 
 test('haftalık özet: bu pazar 20:00, pazartesiden itibaren', () => {

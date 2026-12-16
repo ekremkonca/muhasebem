@@ -128,7 +128,8 @@ export function widgetData(rows = [], events = [], { isIncome, isExpense, valueT
     month: MONTHS[now.getMonth()],
     net: mask(signed(net)),
     netLabel: 'Bu ay net',
-    pending: pendingCount ? `Bekleyen ${mask(tl(pending))} · ${pendingCount} kayıt` : 'Bekleyen tahsilat yok',
+    pending: pendingCount ? `${pendingCount} işlem` : 'Yok',
+    pendingCount,
     next: next ? `${when}${next.time ? ` ${String(next.time).slice(0, 5)}` : ''} · ${String(next.title || 'Tur').slice(0, 60)}` : '',
     updated: `Güncellendi ${shortDate(today)} ${hhmm(now)}`,
   };
@@ -192,4 +193,24 @@ export function syncNotice(id, notice) {
   if (lastNotice[id] === json) return;
   lastNotice[id] = json;
   try { window.AndroidAuth.setNotice(id, json); } catch { /* bridge unavailable */ }
+}
+
+// ---- Widget: canlı "Bugünkü kazanç" sayacı için günlük plan ----
+let lastPlan = null, lastPlanSent = '', planListener = false;
+const sendPlan = () => {
+  if (!lastPlan || typeof window === 'undefined' || !window.AndroidAuth?.setEarningsPlan) return;
+  let hidden = false;
+  try { hidden = localStorage.getItem('muhasebe-balances-hidden') === '1'; } catch { /* ignore */ }
+  const json = JSON.stringify({ hidden, days: lastPlan });
+  if (json === lastPlanSent) return;
+  lastPlanSent = json;
+  try { window.AndroidAuth.setEarningsPlan(json); } catch { /* bridge unavailable */ }
+};
+export function syncEarningsPlan(plan) {
+  lastPlan = plan;
+  if (!planListener && typeof window !== 'undefined') {
+    planListener = true;
+    window.addEventListener('muhasebe:privacy-change', sendPlan);
+  }
+  sendPlan();
 }

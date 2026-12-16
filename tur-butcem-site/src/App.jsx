@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import ServerWait from "./ServerWait.jsx";
 import { categoryTotals, currencyTotals, goalProgress, monthlyMetrics, seasonMetrics } from './accountingSummary.js';
 import './styles/accounting-refresh.css';
+import './styles/records-tools.css';
 import FinanceScore from './FinanceScore.jsx';
 import IncomeTrend from './IncomeTrend.jsx';
 import PinAuth from './PinAuth.jsx';
@@ -1292,6 +1293,7 @@ function Dashboard({ onSignedOut }) {
     [trash, setTrash] = useState([]),
     [undo, setUndo] = useState(null),
     [installPrompt, setInstallPrompt] = useState(null),
+    [recordToolsOpen, setRecordToolsOpen] = useState(false),
     [recordsCollapsed, setRecordsCollapsed] = useState(() => {
       try {
         return localStorage.getItem("records-collapsed") === "1";
@@ -1904,9 +1906,9 @@ function Dashboard({ onSignedOut }) {
           <HeaderSettings>
           <div className="system-shortcuts" aria-label="Sistem araçları">
             <button className="system-shortcut-card" onClick={() => reloadSide("backups")} title="Yedekler"><Icon name="backup" /><span>Yedekler</span></button>
-            <button className="system-shortcut-card" onClick={() => reloadSide("history")} title="İşlem geçmişi"><Icon name="history" /><span>İşlem geçmişi</span></button>
-            <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kur güncellemesi</span></button>
-            <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp kutusu</span></button>
+            <button className="system-shortcut-card" onClick={() => reloadSide("history")} title="İşlem geçmişi"><Icon name="history" /><span>Geçmiş</span></button>
+            <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kurlar</span></button>
+            <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
             <ArchiveCard />
             <PhoneBackupCard />
@@ -2046,66 +2048,27 @@ function Dashboard({ onSignedOut }) {
                   </div>
                   {recordsCollapsed && <small className="records-collapsed-summary">{filteredRows.length} kayıt · Açmak için oka tıkla</small>}
                 </div>
-                {!recordsCollapsed && <div className="records-tools"><label className="searchbox records-search"><Icon name="search" size={16} /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Girdilerde ara…" aria-label="Muhasebe kayıtlarında ara" />{search && <button type="button" className="search-clear-btn" onClick={() => setSearch("")} aria-label="Aramayı temizle" title="Temizle">×</button>}</label><label className="entry-date-filter" title="Girdileri tarihe göre filtrele"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 11h18M7 15h3M14 15h3"/></svg><input type="date" aria-label="Girdi tarihi" value={entryDate} onChange={e => { setEntryDate(e.target.value); if(e.target.value) setDatePreset("all"); setSelected([]); }} /></label>{entryDate && <button className="btn secondary" onClick={() => setEntryDate("")} aria-label="Tarih filtresini temizle">×</button>}
-                  <div className="filter">
-                    <Icon name="filter" size={16} />
-                    <select
-                      value={typeFilter}
-                      onChange={(e) => setTypeFilter(e.target.value)}
-                    >
-                      <option>Tümü</option>
-                      {TYPES.map((t) => (
-                        <option key={t}>{t}</option>
-                      ))}
-                    </select>
+                {!recordsCollapsed && <div className="records-tools rt-compact">
+                  <div className="rt-main">
+                    <label className="searchbox records-search"><Icon name="search" size={16} /><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Girdilerde ara…" aria-label="Muhasebe kayıtlarında ara" />{search && <button type="button" className="search-clear-btn" onClick={() => setSearch("")} aria-label="Aramayı temizle" title="Temizle">×</button>}</label>
+                    <label className={`entry-date-filter rt-icon${entryDate ? " has-value" : ""}`} title="Girdileri tarihe göre filtrele"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 11h18M7 15h3M14 15h3"/></svg><input type="date" aria-label="Girdi tarihi" value={entryDate} onChange={e => { setEntryDate(e.target.value); if(e.target.value) setDatePreset("all"); setSelected([]); }} /></label>
+                    {(() => { const n = (typeFilter !== "Tümü") + (statusFilter !== "Tümü") + (sortOrder !== "desc"); return (
+                      <button type="button" className={`rt-icon rt-filter-btn${recordToolsOpen ? " on" : ""}${n ? " active" : ""}`} onClick={() => setRecordToolsOpen((o) => !o)} aria-expanded={recordToolsOpen} aria-label="Filtre ve seçenekler" title="Filtre ve seçenekler">
+                        <Icon name="filter" size={18} />{n > 0 && <b>{n}</b>}
+                      </button>); })()}
+                    <button className="btn primary rt-new" onClick={() => setModal({ currency })} aria-label="Yeni kayıt" title="Yeni kayıt"><Icon name="plus" />Yeni kayıt</button>
                   </div>
-                  <div className="filter">
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                    >
-                      <option value="Tümü">Tümü</option>
-                      <option>Ödendi</option>
-                      <option>Ödenmedi</option>
-                      <option>İade edildi</option>
-                    </select>
-                  </div>
-                  <div className="filter records-sort">
-                    <select
-                      value={sortOrder}
-                      onChange={(e) => setSortOrder(e.target.value)}
-                    >
-                      <option value="desc">En yeni</option>
-                      <option value="asc">En eski</option>
-                    </select>
-                  </div>
-                  <button
-                    className="btn secondary"
-                    onClick={() => setSelected(all ? [] : ids)}
-                    aria-label={all ? "Seçimi kaldır" : "Tümünü seç"}
-                    title={all ? "Seçimi kaldır" : "Tümünü seç"}
-                  >
-                    {all ? "Seçimi kaldır" : "Tümünü seç"}
-                  </button>
-                  <button
-                    className="btn secondary"
-                    onClick={removeSelected}
-                    aria-label="Seçilenleri sil"
-                    title="Seçilenleri sil"
-                    disabled={!selected.length}
-                  >
-                    <Icon name="trash" />
-                    Sil
-                  </button>
-                  <button
-                    className="btn primary"
-                    onClick={() => setModal({ currency })}
-                    aria-label="Yeni kayıt"
-                    title="Yeni kayıt"
-                  >
-                    <Icon name="plus" />
-                    Yeni kayıt
-                  </button>
+                  {entryDate && <div className="rt-active"><button type="button" className="rt-chip on" onClick={() => setEntryDate("")} aria-label="Tarih filtresini temizle">{new Date(`${entryDate}T12:00:00`).toLocaleDateString("tr-TR", { day: "numeric", month: "short", year: "numeric" })} ×</button></div>}
+                  {recordToolsOpen && <div className="rt-more">
+                    <div className="rt-group"><span>Tür</span><div className="rt-chips">{["Tümü", ...TYPES].map((t) => <button key={t} type="button" className={`rt-chip${typeFilter === t ? " on" : ""}`} aria-pressed={typeFilter === t} onClick={() => setTypeFilter(t)}>{t}</button>)}</div></div>
+                    <div className="rt-group"><span>Durum</span><div className="rt-chips">{["Tümü", "Ödendi", "Ödenmedi", "İade edildi"].map((t) => <button key={t} type="button" className={`rt-chip${statusFilter === t ? " on" : ""}`} aria-pressed={statusFilter === t} onClick={() => setStatusFilter(t)}>{t}</button>)}</div></div>
+                    <div className="rt-group"><span>Sıra</span><div className="rt-chips">{[["desc", "En yeni"], ["asc", "En eski"]].map(([v, l]) => <button key={v} type="button" className={`rt-chip${sortOrder === v ? " on" : ""}`} aria-pressed={sortOrder === v} onClick={() => setSortOrder(v)}>{l}</button>)}</div></div>
+                    <div className="rt-actions">
+                      <button type="button" className="rt-chip" onClick={() => setSelected(all ? [] : ids)}>{all ? "Seçimi kaldır" : "Tümünü seç"}</button>
+                      {(typeFilter !== "Tümü" || statusFilter !== "Tümü" || sortOrder !== "desc") && <button type="button" className="rt-chip" onClick={() => { setTypeFilter("Tümü"); setStatusFilter("Tümü"); setSortOrder("desc"); }}>Filtreleri sıfırla</button>}
+                    </div>
+                  </div>}
+                  {selected.length > 0 && <div className="rt-selbar" role="status"><span>{selected.length} kayıt seçildi</span><button type="button" className="rt-chip" onClick={() => setSelected([])}>Vazgeç</button><button type="button" className="rt-chip danger" onClick={removeSelected} aria-label="Seçilenleri sil"><Icon name="trash" size={15} />Sil</button></div>}
                 </div>}
               </div>
               {!recordsCollapsed && <>

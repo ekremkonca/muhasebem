@@ -126,3 +126,22 @@ export function wheelPositions(text, cents, smooth = true) {
   }
   return pos;
 }
+
+/**
+ * Plan for the Android widget's ticking counter: for each of the next `days` days,
+ * today's-earnings value at midnight and the per-second rate during that day.
+ * The widget advances it on its own, without the app running.
+ */
+export function earningsPlan({ deposit = {}, fund = {}, now = new Date(), days = 8 } = {}) {
+  const out = [];
+  for (let d = 0; d < days; d += 1) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+    const dep = { ...deposit, elapsedDays: Number(deposit.elapsedDays || 0) + d };
+    const from = new Date(day.getTime() + 500);
+    const to = new Date(day.getTime() + DAY - 500);
+    const a = liveEarnings({ now: from, deposit: dep, fund }).today;
+    const b = liveEarnings({ now: to, deposit: dep, fund }).today;
+    out.push({ date: isoDay(day), start: Math.round(a * 100) / 100, perSecond: Math.max(0, (b - a) / ((to - from) / 1000)) });
+  }
+  return out;
+}
