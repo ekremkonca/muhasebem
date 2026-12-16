@@ -30,6 +30,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".CollectReminder"
+            android:exported="false" />
+
+        <receiver
             android:name=".TourReminder$Boot"
             android:exported="true">
             <intent-filter>

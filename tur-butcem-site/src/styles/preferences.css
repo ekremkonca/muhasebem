@@ -192,3 +192,6 @@ body:has(.unified-settings.is-open) .qe-fab{opacity:0!important;pointer-events:n
   #root#root .header-tool-panel-backdrop{place-items:end stretch!important;padding:0!important}
   #root#root .header-tool-panel-backdrop>.header-tool-panel{width:100%!important;max-height:88dvh!important;border-radius:22px 22px 0 0!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;animation-name:sp-sheet}
 }
+/* Telefona yedek kartı: tam genişlik, altında son yedek zamanı. */
+#root#root .pf-panel .pf-tools .phone-backup-card{grid-column:1/-1!important}
+#root#root .pf-panel .pf-tools .system-shortcut-card span small{display:block!important;margin-top:2px!important;font-size:11.5px!important;font-weight:400!important;color:var(--pf-mute)!important}

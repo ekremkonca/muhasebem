@@ -19,7 +19,7 @@ export default function HeaderSettings({ children }) {
     const tool = (e) => {
       if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
       const card = e.target.closest?.('.system-shortcut-card');
-      if (card && ref.current?.contains(card)) setTimeout(() => setOpen(false), 0);
+      if (card && !card.classList.contains('stay-open') && ref.current?.contains(card)) setTimeout(() => setOpen(false), 0);
     };
     document.addEventListener('pointerdown', close);
     document.addEventListener('keydown', close);

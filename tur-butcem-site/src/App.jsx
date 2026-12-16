@@ -20,8 +20,8 @@ import { printMonthlyReport, printSeasonReport } from './reportPrint.js';
 import { SeasonView, AgencyView } from './SeasonInsights.jsx';
 import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
-import { ArchiveCard } from "./SettingsExtras.jsx";
-import { syncTourReminders } from "./nativeReminders.js";
+import { ArchiveCard, PhoneBackupCard } from "./SettingsExtras.jsx";
+import { collectSummary, savePhoneBackup, syncCollectReminder, syncTourReminders } from "./nativeReminders.js";
 import QuickEntry from "./QuickEntry.jsx";
 import FintechInsights, { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
@@ -1393,6 +1393,22 @@ function Dashboard({ onSignedOut }) {
     return () => clearTimeout(timer);
   }, [rows, loading]);
   useEffect(() => { if (!loading) syncTourReminders(calendarEvents); }, [calendarEvents, loading]);
+  // Android: her pazartesi 10:00 tahsilat hatırlatması için özet.
+  useEffect(() => {
+    if (loading) return;
+    syncCollectReminder(collectSummary(rows, {
+      isIncome,
+      outstandingTRY: (r) => convertAmount(Math.max(0, Number(r.amount || 0) - Number(r.paid_amount || 0)), r.currency, "TRY"),
+    }));
+  }, [rows, rates, loading]);
+  // Android: haftada bir en yeni yedeği telefona kaydet (sessizce, hata olursa sonra yine dener).
+  const phoneBackupTried = useRef(false);
+  useEffect(() => {
+    if (loading || phoneBackupTried.current) return;
+    phoneBackupTried.current = true;
+    const t = setTimeout(() => { savePhoneBackup({ loadBackups, exportBackup, createBackup }).catch(() => {}); }, 4000);
+    return () => clearTimeout(t);
+  }, [loading]);
   const accountingRows = useMemo(
     () =>
       rows.filter(
@@ -1875,7 +1891,8 @@ function Dashboard({ onSignedOut }) {
             <button className="system-shortcut-card" onClick={() => reloadSide("rates")} title="Kur güncellemesi"><Icon name="settings" /><span>Kur güncellemesi</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp kutusu</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
-            <ArchiveCard />
+            <ArchiveCard />
+            <PhoneBackupCard />
             <AppUpdateCard />
           </div></HeaderSettings>
 

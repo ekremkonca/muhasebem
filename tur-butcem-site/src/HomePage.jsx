@@ -1,6 +1,6 @@
 import HeaderSettings from './HeaderSettings.jsx';
 import AppUpdateCard from './AppUpdateCard.jsx';
-import { ArchiveCard } from './SettingsExtras.jsx';
+import { ArchiveCard, PhoneBackupCard } from './SettingsExtras.jsx';
 import React from 'react';
 import MarketTicker from './MarketTicker.jsx';
 import {logout,loadBackups,loadHistory,loadRecords,createBackup,restoreBackup,exportBackup,deleteBackup,deleteAllBackups,deleteHistory,deleteAllHistory,restoreRecord,permanentDeleteRecord,permanentDeleteAllTrash,changePin,logoutAllSessions} from './api.js';
@@ -51,7 +51,8 @@ export default function HomePage({children,contentClassName=''}){
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('İşlem geçmişi')} title="İşlem geçmişi"><Icon name="history"/><span>İşlem geçmişi</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Çöp kutusu')} title="Çöp kutusu"><Icon name="box"/><span>Çöp kutusu</span></button>
           <button className="system-shortcut-card" type="button" onClick={()=>openAccountingTool('Güvenlik')} title="Güvenlik"><Icon name="settings"/><span>Güvenlik</span></button>
-          <ArchiveCard/>
+          <ArchiveCard/>
+          <PhoneBackupCard/>
           <AppUpdateCard/>
         </div></HeaderSettings>
         <button className="btn secondary" type="button" onClick={()=>openAccountingTool('Aylık rapor')}><Icon name="report"/>Aylık rapor</button>

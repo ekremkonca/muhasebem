@@ -139,6 +139,7 @@ public final class TourReminder extends BroadcastReceiver {
             String action = intent == null ? "" : String.valueOf(intent.getAction());
             if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
                 schedule(context);
+                CollectReminder.schedule(context);
             }
         }
     }

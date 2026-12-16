@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
         updater = new AppUpdater(this);
 
         TourReminder.schedule(this);
+        CollectReminder.schedule(this);
         if (savedInstanceState == null) {
             webView.loadUrl(urlFor(getIntent()));
             updater.autoCheck();
@@ -436,6 +437,17 @@ public class MainActivity extends Activity {
         public void setTourPlan(final String json) {
             TourReminder.savePlan(getApplicationContext(), json);
             runOnUiThread(MainActivity.this::askNotificationPermissionOnce);
+        }
+
+        @JavascriptInterface
+        public void setCollectReminder(final String json) {
+            CollectReminder.saveSummary(getApplicationContext(), json);
+        }
+
+        /** Saves the weekly backup into Download/RehberlikMuhasebe; returns where, or "". */
+        @JavascriptInterface
+        public String saveBackupFile(final String fileName, final String base64) {
+            return BackupSaver.save(getApplicationContext(), fileName, base64);
         }
 
         @JavascriptInterface

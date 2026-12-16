@@ -10,6 +10,7 @@ export default function AppUpdateCard() {
   return (
     <button
       className="system-shortcut-card app-update-card"
+      data-local="1"
       type="button"
       onClick={() => { try { window.AndroidAuth.checkForUpdate(); } catch { /* bridge unavailable */ } }}
       title="Güncellemeleri kontrol et"

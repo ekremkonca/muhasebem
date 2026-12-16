@@ -26,7 +26,7 @@ export default function AssetsHeaderBridge(){
   const observer=new MutationObserver(sync);
   const goHome=e=>{
    const hit=e.target.closest?.('.v7-header .brand-mark,.v7-header .brand>strong');
-   if(!hit)return;
+   if(!hit||hit.dataset.local)return;
    if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
    e.preventDefault();
    navigateTo('/muhasebe/');
