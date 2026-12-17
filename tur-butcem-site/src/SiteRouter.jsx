@@ -14,7 +14,7 @@ import ScrollTopButton from "./ScrollTopButton.jsx";
 import SearchBridge from "./SearchBridge.jsx";
 import RouteBook from "./RouteBook.jsx";
 import SeasonArchive from "./SeasonArchive.jsx";
-import ComingSoon from "./ComingSoon.jsx";
+import TaxPage from "./TaxPage.jsx";
 import {
   createEvent,
   createRecord,
@@ -252,7 +252,7 @@ export default function SiteRouter() {
 
   // Keep the tab title in step with the page after in-app navigation.
   useEffect(() => {
-    const titles = { "/varliklar": "Varlıklar / Fon", "/takvim": "Muhasebe Takvimi", "/rota": "Rota Defteri", "/arsiv": "Sezon Arşivi", "/yakinda": "Yeni Sayfa" };
+    const titles = { "/varliklar": "Varlıklar / Fon", "/takvim": "Muhasebe Takvimi", "/rota": "Rota Defteri", "/arsiv": "Sezon Arşivi", "/vergi": "Vergi ve stopaj" };
     document.title = titles[path.replace(/\/index$/, "")] || "Rehberlik Muhasebe";
   }, [path]);
 
@@ -265,7 +265,7 @@ export default function SiteRouter() {
     if (path === "/takvim" || path === "/takvim/index") return <TakvimPage />;
     if (path === "/rota" || path === "/rota/index") return <RouteBook />;
     if (path === "/arsiv" || path === "/arsiv/index") return <SeasonArchive />;
-    if (path === "/yakinda" || path === "/yakinda/index") return <ComingSoon />;
+    if (path === "/vergi" || path === "/vergi/index" || path === "/yakinda" || path === "/yakinda/index") return <TaxPage />;
     return <RedirectHome />;
   }, [path]);
 
