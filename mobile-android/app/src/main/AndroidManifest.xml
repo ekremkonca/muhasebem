@@ -30,6 +30,26 @@
             android:exported="false" />
 
         <receiver
+            android:name=".CollectReminder"
+            android:exported="false" />
+
+        <receiver
+            android:name=".SmartNotice"
+            android:exported="false" />
+
+        <receiver
+            android:name=".SummaryWidget"
+            android:exported="true"
+            android:label="Rehberlik Muhasebe">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_summary_info" />
+        </receiver>
+
+        <receiver
             android:name=".TourReminder$Boot"
             android:exported="true">
             <intent-filter>
@@ -37,6 +57,23 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".CalendarWidget"
+            android:exported="true"
+            android:label="Rehberlik Takvim">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calendar_info" />
+        </receiver>
+
+        <service
+            android:name=".EarningsFlipService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <provider
             android:name=".SharedFileProvider"

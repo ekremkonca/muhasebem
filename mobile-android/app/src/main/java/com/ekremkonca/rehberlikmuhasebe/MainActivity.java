@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
@@ -16,7 +17,9 @@ import android.print.PrintManager;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -30,7 +33,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -68,6 +74,7 @@ public class MainActivity extends Activity {
     private ProgressBar progressBar;
     private FrameLayout root;
     private AppUpdater updater;
+    private View splash;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,12 +97,26 @@ public class MainActivity extends Activity {
         progressParams.gravity = Gravity.TOP;
         root.addView(progressBar, progressParams);
 
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        if (savedInstanceState == null) {
+            splash = buildSplash(night);
+            root.addView(splash, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            progressBar.setVisibility(View.GONE);
+            root.postDelayed(this::hideSplash, 8000); // never keep it longer than this
+        }
+
         setContentView(root);
-        applySystemBars(Color.rgb(243, 244, 246), false);
+        if (night) applySystemBars(Color.rgb(12, 13, 16), true);
+        else applySystemBars(Color.rgb(243, 244, 246), false);
         configureWebView();
         updater = new AppUpdater(this);
 
         TourReminder.schedule(this);
+        CollectReminder.schedule(this);
+        SmartNotice.scheduleAll(this);
         if (savedInstanceState == null) {
             webView.loadUrl(urlFor(getIntent()));
             updater.autoCheck();
@@ -108,6 +129,7 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT); // site files stay in the HTTP cache between launches
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -119,7 +141,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.4");
+        settings.setUserAgentString(settings.getUserAgentString() + " RehberlikMuhasebeAndroid/1.7");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -149,6 +171,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 CookieManager.getInstance().flush();
+                // Give React a moment to draw the first screen before the splash fades out.
+                root.postDelayed(MainActivity.this::hideSplash, 350);
             }
         });
 
@@ -156,7 +180,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
-                progressBar.setVisibility(newProgress >= 100 ? ProgressBar.GONE : ProgressBar.VISIBLE);
+                progressBar.setVisibility(newProgress >= 100 || splash != null ? ProgressBar.GONE : ProgressBar.VISIBLE);
             }
         });
 
@@ -188,6 +212,74 @@ public class MainActivity extends Activity {
 
     private void toast(String message) {
         Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    // ---- Splash ------------------------------------------------------------
+
+    private int dp(int value) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics());
+    }
+
+    private View buildSplash(boolean night) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundColor(night ? Color.rgb(12, 13, 16) : Color.rgb(243, 244, 246));
+        box.setClickable(true); // swallow touches while loading
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_logo);
+        LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(dp(84), dp(84));
+        box.addView(logo, logoParams);
+
+        TextView name = new TextView(this);
+        name.setText("Rehberlik Muhasebe");
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
+        name.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        name.setTextColor(night ? Color.rgb(243, 244, 246) : Color.rgb(18, 19, 22));
+        name.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nameParams.topMargin = dp(18);
+        box.addView(name, nameParams);
+
+        TextView hint = new TextView(this);
+        hint.setText("Hesapların hazırlanıyor…");
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        hint.setTextColor(night ? Color.rgb(141, 146, 156) : Color.rgb(128, 132, 141));
+        hint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hintParams.topMargin = dp(6);
+        box.addView(hint, hintParams);
+
+        ProgressBar spinner = new ProgressBar(this, null, android.R.attr.progressBarStyleSmall);
+        LinearLayout.LayoutParams spinParams = new LinearLayout.LayoutParams(dp(22), dp(22));
+        spinParams.topMargin = dp(22);
+        box.addView(spinner, spinParams);
+        return box;
+    }
+
+    private void hideSplash() {
+        final View view = splash;
+        if (view == null) return;
+        splash = null;
+        view.animate().alpha(0f).setDuration(260).withEndAction(() -> root.removeView(view)).start();
+    }
+
+    // ---- Haptics -----------------------------------------------------------
+
+    private void hapticNow(String kind) {
+        if (webView == null) return;
+        int effect;
+        if ("success".equals(kind)) {
+            effect = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS;
+        } else if ("warning".equals(kind)) {
+            effect = Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
+        } else {
+            effect = HapticFeedbackConstants.VIRTUAL_KEY;
+        }
+        webView.performHapticFeedback(effect);
     }
 
     // ---- System bars -------------------------------------------------------
@@ -439,6 +531,49 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setCollectReminder(final String json) {
+            CollectReminder.saveSummary(getApplicationContext(), json);
+        }
+
+        /** Saves the weekly backup into Download/RehberlikMuhasebe; returns where, or "". */
+        @JavascriptInterface
+        public String saveBackupFile(final String fileName, final String base64) {
+            return BackupSaver.save(getApplicationContext(), fileName, base64);
+        }
+
+        @JavascriptInterface
+        public void haptic(final String kind) {
+            runOnUiThread(() -> {
+                if (onAppPage()) hapticNow(kind == null ? "tick" : kind);
+            });
+        }
+
+        /** Texts for the home screen widget, already formatted (and masked) by the web app. */
+        @JavascriptInterface
+        public void setWidgetData(final String json) {
+            SummaryWidget.saveData(getApplicationContext(), json);
+        }
+
+        /** Busy days and upcoming tours for the calendar widget. */
+        @JavascriptInterface
+        public void setCalendarData(final String json) {
+            CalendarWidget.saveData(getApplicationContext(), json);
+        }
+
+        /** Today's-earnings plan for the widget's ticking counter. */
+        @JavascriptInterface
+        public void setEarningsPlan(final String json) {
+            SummaryWidget.saveEarningsPlan(getApplicationContext(), json);
+        }
+
+        /** Plans (or with an empty value cancels) a one-off notification such as the weekly summary. */
+        @JavascriptInterface
+        public void setNotice(final String id, final String json) {
+            SmartNotice.save(getApplicationContext(), id, json);
+            runOnUiThread(MainActivity.this::askNotificationPermissionOnce);
+        }
+
+        @JavascriptInterface
         public String getAppVersion() {
             return updater == null ? "" : updater.currentVersion();
         }
@@ -504,11 +639,22 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        if (!onAppPage()) {
+            // Offline page or similar: plain history back, else leave.
+            if (webView.canGoBack()) webView.goBack();
+            else moveTaskToBack(true);
+            return;
+        }
+        // The site closes an open window / settings first, then returns to Muhasebe.
+        webView.evaluateJavascript(
+            "(function(){try{return !!(window.__appBack&&window.__appBack());}catch(e){return false;}})()",
+            handled -> {
+                if (!"true".equals(handled)) moveTaskToBack(true);
+            });
     }
 
     @Override

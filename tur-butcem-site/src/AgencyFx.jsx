@@ -21,7 +21,7 @@ const THEMES = [
 ];
 const PAGES = [
   ['/muhasebe/', 'Muhasebe'], ['/varliklar/', 'Varlıklar'], ['/takvim/', 'Takvim'],
-  ['/rota/', 'Rota Defteri'], ['/yakinda/', 'Yeni Sayfa'], ['/arsiv/', 'Sezon Arşivi'],
+  ['/rota/', 'Rota Defteri'], ['/vergi/', 'Vergi ve stopaj'], ['/arsiv/', 'Sezon Arşivi'],
 ];
 
 const fold = (s) => String(s || '').toLocaleLowerCase('tr-TR')

@@ -13,7 +13,8 @@ export default defineConfig({
         takvim: resolve(process.cwd(), 'takvim/index.html'),
         rota: resolve(process.cwd(), 'rota/index.html'),
         arsiv: resolve(process.cwd(), 'arsiv/index.html'),
-        yakinda: resolve(process.cwd(), 'yakinda/index.html')
+        yakinda: resolve(process.cwd(), 'yakinda/index.html'),
+        vergi: resolve(process.cwd(), 'vergi/index.html')
       }
     }
   }

@@ -34,7 +34,7 @@ export default function AssetsHeaderBridge(){
   const routeHeaderTool=e=>{
    if(!isAssets())return;
    const hit=e.target.closest?.('.v7-header .system-shortcut-card,.v7-header .home-header-actions .btn.secondary');
-   if(!hit)return;
+   if(!hit||hit.dataset.local)return;
    const title=hit.getAttribute('title')||hit.textContent.trim();
    if(!title)return;
    e.preventDefault();

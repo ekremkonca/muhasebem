@@ -6,3 +6,7 @@
 
 /api/*
   Cache-Control: no-store
+
+# Vite dosyaları adında içerik özeti taşır; değişmedikçe tarayıcı ve uygulama önbellekten açar.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

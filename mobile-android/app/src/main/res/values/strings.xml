@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Bugünkü kazanç sayacı, bu ayın geliri, tahsil edilmeyen işlemler ve nakit akışı.</string>
+    <string name="calendar_widget_description">Bu ayın takvimi: tur olan günler ve sıradaki turlar.</string>
+</resources>

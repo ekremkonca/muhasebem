@@ -166,6 +166,8 @@ export async function deleteRecords(ids) {
 }
 
 export const loadSettings = () => request("/api/settings");
+export const loadTaxProfile = () => request("/api/tax-profile").then((d) => d.profile || {});
+export const saveTaxProfile = (profile) => request("/api/tax-profile", { method: "PUT", body: JSON.stringify({ profile }) }).then((d) => d.profile || {});
 export const loadHomeCash = () => request('/api/home-cash');
 export const saveHomeCash = (balances) => request('/api/home-cash',{method:'PUT',body:JSON.stringify({balances})});
 export const loadCashMovements = () => request('/api/cash-movements').then(data=>data.movements||[]);

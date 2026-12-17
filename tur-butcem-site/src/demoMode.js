@@ -161,6 +161,9 @@ function install() {
       case '/api/markets': return json({ quotes: db.markets, fetchedAt: new Date().toISOString() });
       case '/api/tefas': return json(db.tefas);
       case '/api/news': return json({ items: [] });
+      case '/api/tax-profile':
+        if (method === 'PUT') db.taxProfile = body?.profile || {};
+        return json({ profile: db.taxProfile || { startMonth: `${new Date().getFullYear()}-04`, bagkur: 12500, musavir: 3500, kira: 25000, evPayi: 25, elektrik: 3000, su: 1000, internet: 850, odaAidati: 15000 } });
       case '/api/history': return json({ history: [] });
       case '/api/backups': return json(method === 'GET' ? { backups: [] } : { ok: true });
       case '/api/month-closings': return json(method === 'GET' ? { closings: [] } : { ok: true, closing: body });

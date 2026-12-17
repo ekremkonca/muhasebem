@@ -17,8 +17,9 @@ html.ab-ui.zf.eg[data-theme]{
   --ab-ink:#121316;
   --ab-ink-2:#33363d;
   --ab-muted:#80848d;
-  --ab-accent:#5b5ef4;
-  --ab-accent-soft:#eef0ff;
+  /* Vurgu rengi Tercihler > Tema rengi ile değişir (--eg-hero, bölüm 7). */
+  --ab-accent:var(--eg-hero);
+  --ab-accent-soft:color-mix(in srgb,var(--eg-hero) 10%,#fff);
   --ab-blue:#3d5af1;--ab-blue-soft:#eaeefe;
   --ab-green:#1f9d4c;--ab-green-soft:#e6f6ec;
   --ab-orange:#f47b20;--ab-orange-soft:#fff1e6;
@@ -43,8 +44,8 @@ html.ab-ui.zf.eg[data-mode="dark"][data-theme]{
   --ab-ink:#f3f4f6;
   --ab-ink-2:#cfd2d8;
   --ab-muted:#8d929c;
-  --ab-accent:#8486ff;
-  --ab-accent-soft:#22234a;
+  --ab-accent:color-mix(in srgb,var(--eg-hero) 68%,#fff);
+  --ab-accent-soft:color-mix(in srgb,var(--eg-hero) 22%,#15171b);
   --ab-blue:#6b84ff;--ab-blue-soft:#1d2550;
   --ab-green:#3ccf74;--ab-green-soft:#14301f;
   --ab-orange:#ff9447;--ab-orange-soft:#3a2312;
@@ -105,7 +106,7 @@ html.ab-ui.zf.eg body:not(.ab-off) #root .ab-card-head :is(h2,h3){font-size:19px
   html.ab-ui.zf.eg body .ab-sidebar .ab-nav a:hover{background:var(--ab-card)!important;color:var(--ab-ink)!important}
   html.ab-ui.zf.eg body .ab-sidebar .ab-nav a.active,
   html.ab-ui.zf.eg body .ab-sidebar .ab-nav a[aria-current="page"]{
-    background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;font-weight:500!important;
+    background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;font-weight:500!important;
     box-shadow:0 2px 6px rgba(18,19,22,.18)!important;
   }
   html.ab-ui.zf.eg body .ab-sidebar .ab-logout{
@@ -184,9 +185,22 @@ html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-trend b{border-radius:9
 html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar{height:6px!important;border-radius:99px!important;margin-top:12px!important}
 html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi .ab-kpi-bar i{border-radius:99px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 55%,#fff),var(--tone))!important}
 
-/* ---------- 7. Highlight card (net balance ring) in warm orange ----------- */
+/* ---------- 7. Highlight card (net balance ring) in the theme accent ------ */
+html.ab-ui.zf.eg{--eg-hero:#1e8fd0}
+html.ab-ui.zf.eg[data-theme="ocean"]{--eg-hero:#1e8fd0}
+html.ab-ui.zf.eg[data-theme="emerald"]{--eg-hero:#12976a}
+html.ab-ui.zf.eg[data-theme="royal"]{--eg-hero:#4a62e6}
+html.ab-ui.zf.eg[data-theme="violet"]{--eg-hero:#8250e8}
+html.ab-ui.zf.eg[data-theme="fuchsia"]{--eg-hero:#d63c86}
+html.ab-ui.zf.eg[data-theme="coral"]{--eg-hero:#e8603f}
+html.ab-ui.zf.eg[data-theme="sunset"]{--eg-hero:#e07d10}
+html.ab-ui.zf.eg[data-theme="pearl"]{--eg-hero:#55657d}
+html.ab-ui.zf.eg[data-theme="neon"]{--eg-hero:#0899b8}
+/* Seçili menü, düğme ve hap seçiciler tema rengini taşır. */
+html.ab-ui.zf.eg{--eg-sel:var(--eg-hero);--eg-on-sel:#fff}
+html.ab-ui.zf.eg[data-mode="dark"]{--eg-sel:color-mix(in srgb,var(--eg-hero) 86%,#fff)}
 html.ab-ui.zf.eg body:not(.ab-off) #root .command-net{
-  background:linear-gradient(150deg,#ff7a3d 0%,#ff5a2c 100%)!important;border-color:transparent!important;color:#fff!important;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--eg-hero) 90%,#fff) 0%,color-mix(in srgb,var(--eg-hero) 80%,#000) 100%)!important;border-color:transparent!important;color:#fff!important;
   position:relative!important;overflow:hidden!important;
 }
 html.ab-ui.zf.eg body:not(.ab-off) #root .command-net::after{
@@ -211,12 +225,12 @@ html.ab-ui.zf.eg body:not(.ab-off) #root button.secondary{
 }
 html.ab-ui.zf.eg body:not(.ab-off) #root .btn.primary,
 html.ab-ui.zf.eg body:not(.ab-off) #root button.primary,
-html.ab-ui.zf.eg body .qe-fab{background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;border-color:transparent!important;border-radius:999px!important}
+html.ab-ui.zf.eg body .qe-fab{background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;border-color:transparent!important;border-radius:999px!important}
 html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-analytics-bar .ab-tabs){
   background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;
 }
 html.ab-ui.zf.eg body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-tabs) button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
-  background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;box-shadow:none!important;
+  background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;box-shadow:none!important;
 }
 html.ab-ui.zf.eg body:not(.ab-off) #root :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]){
   background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;border-radius:12px!important;
@@ -261,8 +275,8 @@ html.ab-ui.zf.eg body:not(.ab-off) #root :is(.progress,.ab-progress,.goal-bar,.s
   }
   html.ab-ui.zf.eg body .global-category-nav a{color:var(--ab-muted)!important;border-radius:18px!important;background:transparent!important}
   html.ab-ui.zf.eg body .global-category-nav a.active,
-  html.ab-ui.zf.eg body .global-category-nav a[aria-current="page"]{background:var(--eg-dark)!important;color:var(--eg-on-dark)!important;box-shadow:none!important}
-  html.ab-ui.zf.eg body .global-category-nav a.active :is(svg,.nav-icon){stroke:var(--eg-on-dark)!important;color:var(--eg-on-dark)!important}
+  html.ab-ui.zf.eg body .global-category-nav a[aria-current="page"]{background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;box-shadow:none!important}
+  html.ab-ui.zf.eg body .global-category-nav a.active :is(svg,.nav-icon){stroke:var(--eg-on-sel)!important;color:var(--eg-on-sel)!important}
 }
 @media (max-width:760px){
   html.ab-ui.zf.eg body:not(.ab-off) #root .ab-kpi-grid{grid-template-columns:1fr 1fr!important}
@@ -280,7 +294,7 @@ html.ab-ui.zf.eg body:not(.ab-off) #root :is(.progress,.ab-progress,.goal-bar,.s
 }
 
 /* ---------- 13. Dark mode: calmer highlight card ------------------------- */
-html.ab-ui.zf.eg[data-mode="dark"] body:not(.ab-off) #root .command-net{background:linear-gradient(150deg,#e8652f 0%,#c4441c 100%)!important}
+html.ab-ui.zf.eg[data-mode="dark"] body:not(.ab-off) #root .command-net{background:linear-gradient(150deg,color-mix(in srgb,var(--eg-hero) 82%,#000) 0%,color-mix(in srgb,var(--eg-hero) 60%,#000) 100%)!important}
 html.ab-ui.zf.eg[data-mode="dark"] body .ab-brand-mark img{filter:brightness(0)!important}
 
 /* ---------- 14. Entries collapsed: side cards use the full width --------- */

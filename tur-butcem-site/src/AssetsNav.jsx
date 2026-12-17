@@ -4,8 +4,9 @@ import {HeaderToolPanel} from './HomePage.jsx';
 import{adjustFundDailyMetrics}from'./fundCalendar.js';
 import FastCount from './FastCount.jsx';
 import { LiveEarningsPanel, SmoothMoney, useLiveEarnings } from './LiveEarnings.jsx';
-import { assetForecast, fundDayRate } from './liveEarnings.js';
+import { assetForecast, earningsPlan, fundDayRate } from './liveEarnings.js';
 import { printAssetReport } from './reportPrint.js';
+import { depositNotices, syncEarningsPlan, syncNotice } from './nativeReminders.js';
 import { AllocationDonut, CandleChart, InteractiveBars, InteractiveLine } from './AssetCharts.jsx';
 
 const DEFAULT_DEPOSIT={bank:'AKBANK',principal:2000000,annualRate:40.25,startDate:'2026-08-24',days:32,withholdingRate:17.5};
@@ -182,7 +183,11 @@ function AssetsDashboard(){
  const totalReady=assetsLoaded&&Boolean(fundMetrics?.priceKnown);
  const fundRate=fundMetrics?.fundRate||{};
  const live=useLiveEarnings({deposit:depositModel,fund:fundRate},totalReady);
+ // Android widget'ı: bugünkü kazanç sayacını uygulama kapalıyken de saniye saniye ilerletir.
+ useEffect(()=>{if(totalReady)syncEarningsPlan(earningsPlan({deposit:depositModel,fund:fundRate}))},[totalReady,depositModel.dailyNet,depositModel.elapsedDays,depositModel.days,depositModel.startDate,fundRate?.perDay,fundRate?.priceDate,fundRate?.lastGain]);
  const forecast=assetForecast({deposit:depositModel,fund:fundRate,today:todayIso()});
+ // Android: mevduat vadesinden 3 gün önce ve vade günü bildirim.
+ useEffect(()=>{if(!assetsLoaded)return;const list=depositNotices({bank:depositModel.bank,endDate:depositModel.endDate,total:depositModel.netEnd});for(const[id,n]of Object.entries(list))syncNotice(id,n)},[assetsLoaded,depositModel.bank,depositModel.endDate,depositModel.netEnd]);
  const liveTotal=generalTotal+live.extraOnTotal;
  return <main className="assets-fund-page"><section className="assets-fund-shell"><section className="ah-hero" aria-label="Genel toplam">
  <header className="ah-head">
