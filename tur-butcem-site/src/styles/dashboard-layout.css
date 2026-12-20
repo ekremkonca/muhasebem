@@ -1,23 +1,23 @@
-/* Muhasebe ana sayfası: Acente sıralaması (küçük) + Ev kasa / Döviz yan yana, eşit yükseklikte. */
-#root#root .ab-mid-grid{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-auto-flow:row!important;gap:var(--ab-gap,16px);margin-top:var(--ab-gap,16px);align-items:stretch}
+/* Muhasebe ana sayfası orta satırı: solda Komisyon + Bahşiş (alt alta, küçük), sağda Ev kasa + Döviz. */
+#root#root .ab-mid-grid{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;grid-auto-flow:row!important;gap:var(--ab-gap,16px);margin-top:var(--ab-gap,16px);align-items:stretch}
 #root#root .ab-mid-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0}
-#root#root .ab-mid-grid>.ab-viz-agencies{margin:0!important;height:auto;gap:10px;padding:16px 18px!important}
 #root#root .ab-mid-grid>.ab-actions-row{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;align-content:stretch!important;height:100%;margin:0!important}
 #root#root .ab-mid-grid>.ab-actions-row>*{height:100%!important;min-height:72px;display:flex!important;align-items:center!important}
 #root#root .ab-mid-grid>.ab-actions-row>.finance-tools>button{height:100%!important;width:100%!important}
 
-/* Kompakt acente listesi */
-#root#root .ab-viz-agencies .ab-viz-head{align-items:center;flex-wrap:wrap;min-height:0}
-#root#root .ab-viz-agencies .ab-viz-head small{margin-top:2px}
-#root#root .ab-seg.ab-seg-mini{padding:2px;border-radius:9px}
-#root#root .ab-seg.ab-seg-mini button{padding:4px 9px!important;font-size:11.5px!important;min-height:0!important;line-height:1.2!important}
-#root#root .ab-seg.ab-seg-mini button.on{background:var(--eg-sel,var(--ab-card));color:var(--eg-on-sel,var(--ab-ink))}
-#root#root .ab-viz-agencies .ab-bars{gap:1px}
-#root#root .ab-viz-agencies .ab-bars button{padding:6px 8px!important;min-height:0!important;row-gap:4px!important}
-#root#root .ab-viz-agencies .ab-bar-name{font-size:13px!important}
-#root#root .ab-viz-agencies .ab-bar-val{font-size:13px!important}
-#root#root .ab-viz-agencies .ab-bar-track{height:4px!important}
-#root#root .ab-viz-agencies .ab-bar-rank{width:20px!important;height:20px!important;font-size:11px!important}
+/* Komisyon + Bahşiş: tek kart, iki ince satır */
+#root#root .ab-fx-stack{display:block!important;margin:0!important;padding:0!important;height:100%}
+#root#root .ab-fx-stack .combined-currency-panel{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;height:100%!important;margin:0!important}
+#root#root .ab-fx-stack .combined-currency-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:10px 14px!important;min-height:0!important;cursor:pointer}
+#root#root .ab-fx-stack .combined-currency-row+.combined-currency-row{border-left:0!important;border-top:1px solid var(--ab-line)!important}
+#root#root .ab-fx-stack .ccr-title{flex:0 0 112px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;font-size:13.5px!important;margin:0!important}
+#root#root .ab-fx-stack .ccr-title i{width:28px!important;height:28px!important;border-radius:9px!important;font-size:14px!important}
+#root#root .ab-fx-stack .ccr-title small{display:none!important}
+#root#root .ab-fx-stack .currency-donuts{flex:1 1 auto!important;margin:0!important;gap:6px!important}
+#root#root .ab-fx-stack .currency-donut-item{padding:5px 4px!important;gap:3px!important;min-height:0!important}
+#root#root .ab-fx-stack .currency-donut-ring{width:30px!important;height:30px!important}
+#root#root .ab-fx-stack .currency-donut-ring *{font-size:7.5px!important}
+#root#root .ab-fx-stack .currency-donut-item b{font-size:12px!important;font-weight:700!important}
 
 /* Girdiler: "Yeni kayıt" başlıkta zaten var, araç çubuğundaki ikinciyi gizle */
 #root#root .rt-compact .rt-new{display:none!important}
@@ -25,4 +25,8 @@
 @media (max-width:900px){
   #root#root .ab-mid-grid{grid-template-columns:minmax(0,1fr)!important}
   #root#root .ab-mid-grid>.ab-actions-row{grid-auto-rows:auto!important}
+}
+@media (max-width:520px){
+  #root#root .ab-fx-stack .combined-currency-row{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+  #root#root .ab-fx-stack .ccr-title{flex:0 0 auto!important}
 }

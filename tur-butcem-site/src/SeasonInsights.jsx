@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
-import {seasonMonths,seasonTotals,agencyStats,speedTone} from './seasonStats.js';
+import {seasonMonths,seasonTotals,agencyStats,speedTone,rankAgencies,filterPeriod} from './seasonStats.js';
+import './styles/agency-rank.css';
 
 const COLORS={income:'var(--abc-1,#1ea4dc)',expense:'var(--abc-4,#e0457b)'};
 const SLICE=['var(--abc-1,#1ea4dc)','var(--abc-2,#e0900b)','var(--abc-3,#7c5cf0)','var(--abc-4,#e0457b)','#9ca3af'];
@@ -87,18 +88,31 @@ function ShareDonut({items,money,currency}){
  </div>;
 }
 
+const PERIODS=[['season','Sezon'],['90','Son 90 gün'],['month','Bu ay']];
+const PERIOD_LABEL={season:'Tüm sezon',90:'Son 90 gün',month:'Bu ay'};
 export function AgencyView({rows,convert,money,currency,onPdf}){
- const list=useMemo(()=>agencyStats(rows,convert),[rows,convert]);
- const [sort,setSort]=useState('total');
- if(!list.length)return <p className="ins-empty">Acenta bilgisi olan gelir kaydı yok.</p>;
+ const [period,setPeriod]=useState('season');
+ const list=useMemo(()=>agencyStats(filterPeriod(rows,period),convert),[rows,convert,period]);
+ const ranked=useMemo(()=>rankAgencies(list),[list]);
+ const [sort,setSort]=useState('score');
+ const periodBar=<div className="ins-seg ar-period" role="group" aria-label="Dönem">{PERIODS.map(([k,l])=><button key={k} type="button" aria-pressed={period===k} className={period===k?'on':''} onClick={()=>setPeriod(k)}>{l}</button>)}</div>;
+ if(!list.length)return <div className="ins"><div className="ins-head"><div><span>ACENTA PERFORMANSI</span><h3>Acentalar</h3></div>{periodBar}</div><p className="ins-empty">{period==='season'?'Acenta bilgisi olan gelir kaydı yok.':`${PERIOD_LABEL[period]} için acenta geliri yok.`}</p></div>;
  const rated=list.filter(a=>a.delays.length>=2);
  const fastest=rated.reduce((b,a)=>!b||a.avgDelay<b.avgDelay?a:b,null);
  const slowest=rated.reduce((b,a)=>!b||a.avgDelay>b.avgDelay?a:b,null);
  const pendingTotal=list.reduce((s,a)=>s+a.pending,0);
- const sorted=[...list].sort(sort==='speed'?(x,y)=>(x.avgDelay??1e9)-(y.avgDelay??1e9):sort==='pending'?(x,y)=>y.pending-x.pending:(x,y)=>y.total-x.total);
+ const sorted=sort==='score'?ranked:[...list].sort(sort==='speed'?(x,y)=>(x.avgDelay??1e9)-(y.avgDelay??1e9):sort==='pending'?(x,y)=>y.pending-x.pending:(x,y)=>y.total-x.total);
  const maxTotal=Math.max(1,...list.map(a=>a.total));
  return <div className="ins">
-  <div className="ins-head"><div><span>ACENTA PERFORMANSI</span><h3>{list.length} acenta</h3><p>Gelir, tur sayısı ve ödeme hızı</p></div>{onPdf&&<button type="button" className="btn primary" onClick={onPdf}>📄 PDF</button>}</div>
+  <div className="ins-head"><div><span>ACENTA PERFORMANSI</span><h3>{list.length} acenta</h3><p>{PERIOD_LABEL[period]} · gelir, tahsilat ve ödeme hızı</p></div><div className="ar-head-actions">{periodBar}{onPdf&&<button type="button" className="btn primary" onClick={()=>onPdf({period,label:PERIOD_LABEL[period],ranked})}>📄 PDF</button>}</div></div>
+  <div className="ar-podium" aria-label="En iyi 3 acenta">{[1,0,2].map(i=>ranked[i]).map((a,pos)=>a?<article key={a.key} className={`ar-step ar-step-${[2,1,3][pos]}`}>
+   <span className="ar-medal" aria-hidden="true">{a.medal}</span>
+   <strong title={a.name}>{a.name}</strong>
+   <b>{money(a.total,currency)}</b>
+   <span className="ar-score"><i style={{width:`${a.score}%`}}/><em>{a.score} puan</em></span>
+   <small>{a.tours} tur · %{Math.round(a.collectRate*100)} tahsil · {a.avgDelay===null?'hız ?':`~${days(a.avgDelay)}`}</small>
+  </article>:<article key={pos} className={`ar-step ar-step-${[2,1,3][pos]} ar-empty`} aria-hidden="true"/>)}</div>
+  <p className="ar-how">Puan: getirdiği gelir %50 · tahsil oranı %25 · ödeme hızı %25.</p>
   <div className="ins-kpis">
    <Kpi emoji="🏆" label="En çok getiren" value={list[0].name} sub={money(list[0].total,currency)}/>
    <Kpi emoji="⚡" label="En hızlı ödeyen" value={fastest?.name||'—'} sub={fastest?`ort. ${days(fastest.avgDelay)}`:'Yeterli veri yok'} tone="good"/>
@@ -112,9 +126,9 @@ export function AgencyView({rows,convert,money,currency,onPdf}){
    </div>
   </div>
   <div className="ins-card">
-   <div className="ins-card-head"><h4>Sıralama</h4><div className="ins-seg" role="tablist">{[['total','Gelir'],['speed','Hız'],['pending','Bekleyen']].map(([k,l])=><button key={k} type="button" role="tab" aria-selected={sort===k} className={sort===k?'on':''} onClick={()=>setSort(k)}>{l}</button>)}</div></div>
+   <div className="ins-card-head"><h4>Sıralama</h4><div className="ins-seg" role="tablist">{[['score','Puan'],['total','Gelir'],['speed','Hız'],['pending','Bekleyen']].map(([k,l])=><button key={k} type="button" role="tab" aria-selected={sort===k} className={sort===k?'on':''} onClick={()=>setSort(k)}>{l}</button>)}</div></div>
    <div className="ins-rank">{sorted.map((a,i)=><article key={a.key}>
-    <div className="ins-rank-top"><span className="ins-rank-n">{i+1}</span><strong>{a.name}</strong><b>{money(a.total,currency)}</b></div>
+    <div className="ins-rank-top"><span className="ins-rank-n">{sort==='score'&&a.medal?a.medal:i+1}</span><strong>{a.name}</strong>{Number.isFinite(a.score)&&<span className="ar-chip" title="En iyi acenta puanı">{a.score}</span>}<b>{money(a.total,currency)}</b></div>
     <div className="ins-rank-bar"><i style={{width:`${(a.total/maxTotal)*100}%`}}/><i className="col" style={{width:`${(a.collected/maxTotal)*100}%`}}/></div>
     <div className="ins-rank-meta"><span>🚌 {a.tours} tur</span>{a.tours>0&&<span>Tur başı {money(a.perTour,currency)}</span>}<span className={`speed ${speedTone(a.avgDelay)}`}>⏱ {a.avgDelay===null?'ödeme yok':`~${days(a.avgDelay)}`}</span>{a.pending>0&&<span className="due">⏳ {money(a.pending,currency)}{a.oldestWait!==null?` · en eski ${a.oldestWait} gün`:''}</span>}<span>%{Math.round(a.share*100)} pay</span></div>
    </article>)}</div>
