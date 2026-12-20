@@ -1,0 +1,37 @@
+/* Acentalar sekmesi: dönem seçici, kürsü (ilk 3) ve puan rozetleri */
+#root .ar-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#root .ar-period button{white-space:nowrap}
+#root .ar-period button.on{background:var(--eg-sel,var(--ab-card,#fff));color:var(--eg-on-sel,var(--ab-ink,#111827))}
+
+#root .ar-podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:10px;margin-top:4px}
+#root .ar-step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0;
+  padding:14px 12px 12px;border-radius:16px;border:1px solid var(--ab-line,#e5e7eb);background:var(--ab-card,#fff);
+  box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#root .ar-step-1{padding-top:20px;padding-bottom:18px;border-color:color-mix(in srgb,var(--eg-sel,#2563eb) 45%,var(--ab-line,#e5e7eb));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--eg-sel,#2563eb) 10%,var(--ab-card,#fff)),var(--ab-card,#fff))}
+#root .ar-step.ar-empty{visibility:hidden}
+#root .ar-medal{font-size:26px;line-height:1}
+#root .ar-step-1 .ar-medal{font-size:34px}
+#root .ar-step strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:var(--ab-ink,#111827)}
+#root .ar-step b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ab-ink,#111827)}
+#root .ar-step-1 b{font-size:18px}
+#root .ar-step small{font-size:11px;line-height:1.35;color:var(--ab-muted,#6b7280)}
+#root .ar-score{position:relative;display:block;width:100%;height:18px;margin-top:2px;border-radius:999px;background:var(--ab-soft,#f3f4f6);overflow:hidden}
+#root .ar-score i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--eg-sel,#2563eb);opacity:.22}
+#root .ar-score em{position:relative;display:block;font-style:normal!important;font-weight:700;font-size:11px;line-height:18px;color:var(--ab-ink,#111827)}
+#root .ar-how{margin:2px 0 0;font-size:11px;color:var(--ab-muted,#6b7280);text-align:center}
+#root .ar-chip{flex:0 0 auto;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--eg-sel,#2563eb) 12%,transparent);color:var(--ab-ink,#111827)}
+html[data-mode="dark"] #root .ar-step{box-shadow:none}
+
+@media (max-width:620px){
+  #root .ar-podium{gap:6px}
+  #root .ar-step{padding:10px 6px}
+  #root .ar-step-1{padding-top:14px;padding-bottom:14px}
+  #root .ar-step strong{font-size:12.5px}
+  #root .ar-step b{font-size:13px}
+  #root .ar-step-1 b{font-size:14.5px}
+  #root .ar-step small{display:none}
+  #root .ar-medal{font-size:22px}
+  #root .ar-step-1 .ar-medal{font-size:28px}
+}

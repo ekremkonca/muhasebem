@@ -18,7 +18,7 @@ import CategoryDonut from './CategoryDonut.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
-import { printMonthlyReport, printSeasonReport } from './reportPrint.js';
+import { printMonthlyReport, printSeasonReport, printAgencyReport } from './reportPrint.js';
 import { SeasonView, AgencyView } from './SeasonInsights.jsx';
 import { seasonMonths, seasonTotals, agencyStats } from './seasonStats.js';
 import AppUpdateCard from "./AppUpdateCard.jsx";
@@ -27,7 +27,7 @@ import { haptic } from "./haptics.js";
 import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncTourReminders, syncWidget, syncCalendarWidget, calendarWidgetData, weeklyNotice, widgetData } from "./nativeReminders.js";
 import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
-import FintechInsights, { Sparkline } from './FintechInsights.jsx';
+import { Sparkline } from './FintechInsights.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -604,7 +604,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
     "_Rehberlik Muhasebe ile hazırlandı_",
   ].join("\n");
   const printReport = () => printMonthlyReport({
-    month, monthLabel, currency, money, fmtDate, rows: monthRows, convert,
+    month, monthLabel, currency, money, fmtDate, rows: monthRows, convert, agencies: agencyStats(monthRows, convert),
     metrics: { income, expense, tips, commission, tourCount, pending },
   });
   const reportText = [
@@ -636,7 +636,7 @@ function ReportModal({ rows, currency, convert, onExcel, onPdf, onWhatsApp, onCl
           ))}
         </div>
         {view === "season" && <SeasonView rows={rows} convert={convert} metricsFor={metricsFor} money={money} currency={currency} onPdf={printSeason} />}
-        {view === "agency" && <AgencyView rows={rows} convert={convert} money={money} currency={currency} onPdf={printSeason} />}
+        {view === "agency" && <AgencyView rows={rows} convert={convert} money={money} currency={currency} onPdf={({ ranked, label }) => printAgencyReport({ ranked, label, currency, money })} />}
         {view === "month" && <>
         <div className="report-toolbar no-print">
           <input
@@ -1043,7 +1043,7 @@ function DailyGreeting({rows,currency,convert}){
  return <article className="daily-hello summary-greeting"><div><span className="eyebrow">GÜNÜN ÖZETİ</span><h2>{greeting}, Ekrem</h2><p>Bugün <b>{todayTours} tur</b> ve <b>{money(todayIncome,currency)}</b> kayıtlı kazanç var.</p></div><div className="daily-orbit"><i/><strong>{now.getDate()}</strong><small>{now.toLocaleDateString('tr-TR',{month:'short'}).toUpperCase()}</small></div></article>;
 }
 
-function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange }) {
+function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange, currencySlot }) {
   const [detail,setDetail]=useState(null);
   const [netReplay,setNetReplay]=useState(0);
   const [netProgress,setNetProgress]=useState(0);
@@ -1237,7 +1237,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
       </article>
       </div>
         <div className="ab-mid-grid">
-        <FintechInsights rows={rows} convert={convert} currency={currency} money={money} isIncome={isIncome} normalizeType={normalizeType} onDetail={setDetail} />
+        {currencySlot}
         <div className="command-pulse-actions ab-actions-row">
           <article className="pulse-cash-card home-cash-kasa-card">
             <span className="pulse-action-ring" aria-hidden="true">₺</span>
@@ -1915,7 +1915,7 @@ function Dashboard({ onSignedOut }) {
             <button className="system-shortcut-card" onClick={() => reloadSide("trash")} title="Çöp kutusu"><Icon name="box" /><span>Çöp</span></button>
             <button className="system-shortcut-card" onClick={() => reloadSide("security")} title="Güvenlik"><Icon name="settings" /><span>Güvenlik</span></button>
             <ArchiveCard />
-            <PhoneBackupCard />
+            <PhoneBackupCard />
             <AppUpdateCard />
           </div></HeaderSettings>
 
@@ -2004,8 +2004,8 @@ function Dashboard({ onSignedOut }) {
           rates={rates}
           cashMovements={cashMovements}
           onCashMovementsChange={setCashMovements}
-        />
-        <div className="accounting-currency-pair">
+          currencySlot={
+        <div className="accounting-currency-pair ab-fx-stack">
           <article className="accounting-currency-panel combined-currency-panel">
             <section className="combined-currency-row" onClick={() => { setTypeFilter("Komisyon"); setStatusFilter("Tümü"); }}>
               <span className="ccr-title"><i aria-hidden="true">🤝</i>Komisyon<small>Kayıtları süz →</small></span>
@@ -2017,6 +2017,8 @@ function Dashboard({ onSignedOut }) {
             </section>
           </article>
         </div>
+          }
+        />
           </div>
         </div>
         <div className="v7-layout unified-accounting-layout">

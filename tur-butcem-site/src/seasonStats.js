@@ -104,3 +104,36 @@ export function agencyStats(rows, convert, now = Date.now()) {
 }
 
 export const speedTone = (days) => (days === null || days === undefined ? 'none' : days <= 7 ? 'fast' : days <= 30 ? 'mid' : 'slow');
+
+/**
+ * "En iyi acenta" puanı (0–100): getirdiği gelir %50, tahsil oranı %25,
+ * ödeme hızı %25. Hızı bilinmeyen acenta hız puanının yarısını alır.
+ * Sonuç puana göre sıralı yeni bir dizi döner; her öğeye score ve medal eklenir.
+ */
+export function rankAgencies(list) {
+  const max = Math.max(0, ...list.map((a) => a.total));
+  const speedPart = (d) => (d === null || d === undefined ? 0.5 : Math.max(0, Math.min(1, 1 - d / 30)));
+  const scored = list.map((a) => {
+    const income = max > 0 ? a.total / max : 0;
+    const collect = Math.max(0, Math.min(1, a.collectRate || 0));
+    const score = Math.round((income * 0.5 + collect * 0.25 + speedPart(a.avgDelay) * 0.25) * 100);
+    return { ...a, score, scoreParts: { income: Math.round(income * 100), collect: Math.round(collect * 100), speed: Math.round(speedPart(a.avgDelay) * 100) } };
+  });
+  scored.sort((x, y) => y.score - x.score || y.total - x.total);
+  scored.forEach((a, i) => { a.medal = i < 3 ? ['🥇', '🥈', '🥉'][i] : ''; });
+  return scored;
+}
+
+/** Kayıtları dönem anahtarına göre süzer: 'season' | 'month' (bu ay) | '90' (son 90 gün). */
+export function filterPeriod(rows, period, now = new Date()) {
+  if (period === 'month') {
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    return rows.filter((r) => String(r.date || '').startsWith(key));
+  }
+  if (period === '90') {
+    const from = new Date(now); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 90);
+    const fromKey = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
+    return rows.filter((r) => String(r.date || '') >= fromKey);
+  }
+  return rows;
+}

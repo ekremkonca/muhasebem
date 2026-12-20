@@ -75,7 +75,7 @@ function donut(parts, money, currency) {
   return `<div class="donut"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="${r}" fill="none" stroke="#eef0f3" stroke-width="18"/>${arcs}<text x="70" y="66" text-anchor="middle" class="dk">Toplam</text><text x="70" y="84" text-anchor="middle" class="dv">${esc(compact(total))}</text></svg><ul>${legend}</ul></div>`;
 }
 
-export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate, rows, convert, metrics }) {
+export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate, rows, convert, metrics, agencies = [] }) {
   const { income, expense, tips, commission, tourCount, pending } = metrics;
   const net = income - expense;
   const [y, m] = month.split("-").map(Number);
@@ -114,6 +114,7 @@ export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate
       <div class="legend"><span><i style="background:${CAT.income}"></i>Gelir</span><span><i style="background:${CAT.expense}"></i>Masraf</span></div></div>
     <div class="card"><h2>Kategori dağılımı</h2>${donut(parts, money, currency)}</div>
   </div>
+  ${agencies.length ? `<div class="card section"><h2>Bu ayın acentaları</h2>${agencyTable(agencies, money, currency)}</div>` : ""}
   <div class="card section"><h2>Kayıtlar</h2>
     ${rows.length ? `<table><thead><tr><th>Tarih</th><th>Tur</th><th>Acente</th><th>Tür</th><th>Durum</th><th class="num">Tutar</th></tr></thead><tbody>${tableRows}</tbody></table>` : `<p class="empty">Bu ay kayıt yok.</p>`}
   </div>
@@ -121,6 +122,52 @@ export function printMonthlyReport({ month, monthLabel, currency, money, fmtDate
 </body></html>`;
 
   printHtml(html, `Muhasebe-${month}`);
+}
+
+const dayTxtA = (d) => (d === null || d === undefined ? "—" : `~${Math.round(d)} gün`);
+const AGENCY_CSS = `
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-top:12px}
+  .pod{border:1px solid #e9ebef;border-radius:14px;padding:12px 10px;text-align:center}
+  .pod.first{border-color:#c7d2fe;background:#eef2ff;padding:18px 10px}
+  .pod .m{font-size:24px;line-height:1}.pod.first .m{font-size:30px}
+  .pod b{display:block;font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pod strong{display:block;font-size:15px;margin-top:3px}.pod.first strong{font-size:18px}
+  .pod em{display:block;font-style:normal;font-size:10px;color:#6b7280;margin-top:4px}
+  .score{display:inline-block;min-width:26px;padding:1px 6px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:700;font-size:10px;text-align:center}
+  .bar{height:5px;border-radius:99px;background:#eef0f3;margin-top:3px;overflow:hidden}.bar i{display:block;height:100%;background:#4f46e5;border-radius:99px}
+`;
+function agencyTable(list, money, currency, withScore = false) {
+  const max = Math.max(1, ...list.map((a) => a.total));
+  const rows = list.map((a, i) => `<tr><td>${a.medal && withScore ? a.medal : `${i + 1}.`} ${esc(a.name)}<div class="bar"><i style="width:${Math.max(2, (a.total / max) * 100)}%"></i></div></td>${withScore ? `<td class="num"><span class="score">${a.score}</span></td>` : ""}<td class="num">${esc(money(a.total, currency))}</td><td class="num">${a.tours}</td><td class="num">${a.tours ? esc(money(a.perTour, currency)) : "—"}</td><td class="num">%${Math.round((a.collectRate || 0) * 100)}</td><td class="num">${dayTxtA(a.avgDelay)}</td><td class="num">${a.pending > 0 ? esc(money(a.pending, currency)) : "—"}</td></tr>`).join("");
+  return `<style>${AGENCY_CSS}</style><table><thead><tr><th>Acenta</th>${withScore ? '<th class="num">Puan</th>' : ""}<th class="num">Gelir</th><th class="num">Tur</th><th class="num">Tur başı</th><th class="num">Tahsil</th><th class="num">Ödeme</th><th class="num">Bekleyen</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** Acenta performans raporu: kürsü (ilk 3), özet kartları ve puanlı tam sıralama. */
+export function printAgencyReport({ ranked, label, currency, money }) {
+  const total = ranked.reduce((s, a) => s + a.total, 0);
+  const pending = ranked.reduce((s, a) => s + a.pending, 0);
+  const tours = ranked.reduce((s, a) => s + a.tours, 0);
+  const rated = ranked.filter((a) => a.delays && a.delays.length >= 2);
+  const fastest = rated.reduce((b, a) => (!b || a.avgDelay < b.avgDelay ? a : b), null);
+  const slowest = rated.reduce((b, a) => (!b || a.avgDelay > b.avgDelay ? a : b), null);
+  const pod = (a, cls) => (a ? `<div class="pod ${cls}"><div class="m">${a.medal}</div><b>${esc(a.name)}</b><strong>${esc(money(a.total, currency))}</strong><em>${a.score} puan · ${a.tours} tur · %${Math.round(a.collectRate * 100)} tahsil</em></div>` : '<div></div>');
+  const printed = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Rehberlik Muhasebe — Acenta raporu</title>
+<style>${BASE_CSS}${AGENCY_CSS}</style></head><body>
+  <div class="head"><div><small>REHBERLİK MUHASEBE · ACENTA RAPORU</small><h1>${esc(label)}</h1></div>
+  <div class="meta">${ranked.length} acenta · ${tours} tur<br>Para birimi: ${esc(currency)}</div></div>
+  <div class="kpis">
+    <div class="kpi"><span>💵 Toplam gelir</span><b>${esc(money(total, currency))}</b></div>
+    <div class="kpi"><span>⚡ En hızlı ödeyen</span><b>${fastest ? esc(fastest.name) : "—"}</b><em>${fastest ? dayTxtA(fastest.avgDelay) : "Yeterli veri yok"}</em></div>
+    <div class="kpi"><span>🐢 En geç ödeyen</span><b>${slowest && slowest !== fastest ? esc(slowest.name) : "—"}</b><em>${slowest && slowest !== fastest ? dayTxtA(slowest.avgDelay) : "Yeterli veri yok"}</em></div>
+    <div class="kpi"><span>⏳ Bekleyen tahsilat</span><b>${esc(money(pending, currency))}</b></div>
+  </div>
+  <div class="card section"><h2>En iyi 3 acenta</h2><div class="podium">${pod(ranked[1], "")}${pod(ranked[0], "first")}${pod(ranked[2], "")}</div></div>
+  <div class="card section"><h2>Tam sıralama</h2>${agencyTable(ranked, money, currency, true)}
+    <p style="color:#9ca3af;font-size:9px;margin:8px 0 0">Puan: getirdiği gelir %50 · tahsil oranı %25 · ödeme hızı %25. Ödeme süresi tahminidir; kaydın “Ödendi” yapıldığı zamana göre hesaplanır.</p></div>
+  <div class="foot"><span>Rehberlik Muhasebe</span><span>Oluşturulma: ${esc(printed)}</span></div>
+</body></html>`;
+  printHtml(html, "Muhasebe-Acenta-Raporu");
 }
 
 /**
