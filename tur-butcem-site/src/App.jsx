@@ -15,7 +15,6 @@ import IncomeTrend from './IncomeTrend.jsx';
 import PinAuth from './PinAuth.jsx';
 import { financeScore } from './financeScore.js';
 import CategoryDonut from './CategoryDonut.jsx';
-import CurrencyDonuts from './CurrencyDonuts.jsx';
 import TourCountDonut from './TourCountDonut.jsx';
 import CashflowChart from './CashflowChart.jsx';
 import { printMonthlyReport, printSeasonReport, printAgencyReport } from './reportPrint.js';
@@ -2005,18 +2004,26 @@ function Dashboard({ onSignedOut }) {
           cashMovements={cashMovements}
           onCashMovementsChange={setCashMovements}
           currencySlot={
-        <div className="accounting-currency-pair ab-fx-stack">
-          <article className="accounting-currency-panel combined-currency-panel">
-            <section className="combined-currency-row" onClick={() => { setTypeFilter("Komisyon"); setStatusFilter("Tümü"); }}>
-              <span className="ccr-title"><i aria-hidden="true">🤝</i>Komisyon<small>Kayıtları süz →</small></span>
-              <CurrencyDonuts totals={commissionTotals} money={money} fast />
-            </section>
-            <section className="combined-currency-row" onClick={() => { setTypeFilter("Bahşiş"); setStatusFilter("Tümü"); }}>
-              <span className="ccr-title"><i aria-hidden="true">🪙</i>Bahşiş<small>Kayıtları süz →</small></span>
-              <CurrencyDonuts totals={tipTotals} money={money} fast />
-            </section>
-          </article>
-        </div>
+            <div className="ab-fx-cards">
+              {[
+                { key: "Komisyon", label: "KOMİSYON", icon: "%", tone: "violet", totals: commissionTotals },
+                { key: "Bahşiş", label: "BAHŞİŞ", icon: "★", tone: "amber", totals: tipTotals },
+              ].map((card) => {
+                const parts = card.totals.filter((item) => item.amount > 0);
+                return (
+                  <button
+                    type="button" key={card.key} className={`ab-fx-card ab-fx-${card.tone}`}
+                    onClick={() => { setTypeFilter(card.key); setStatusFilter("Tümü"); document.querySelector(".workspace-records")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                    aria-label={`${card.key}: ${parts.length ? parts.map((item) => money(item.amount, item.code)).join(", ") : "henüz yok"}. Kayıtları göster`}
+                  >
+                    <span className="ab-fx-ring" aria-hidden="true">{card.icon}</span>
+                    <span className="ab-fx-copy"><small>{card.label}</small><b>{parts.length ? parts.map((item) => money(item.amount, item.code)).join(" · ") : "Henüz tahsil edilen yok"}</b></span>
+                    <span className="ab-fx-codes" aria-hidden="true">{card.totals.map((item) => <i key={item.code} className={item.amount > 0 ? "on" : ""}>{{ EUR: "€", GBP: "£", USD: "$", TRY: "₺" }[item.code]}</i>)}</span>
+                    <span className="ab-fx-go" aria-hidden="true">→</span>
+                  </button>
+                );
+              })}
+            </div>
           }
         />
           </div>
