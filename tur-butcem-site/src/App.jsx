@@ -9,6 +9,7 @@ import ServerWait from "./ServerWait.jsx";
 import { categoryTotals, currencyTotals, goalProgress, monthlyMetrics, seasonMetrics } from './accountingSummary.js';
 import './styles/accounting-refresh.css';
 import './styles/records-tools.css';
+import './styles/dashboard-layout.css';
 import FinanceScore from './FinanceScore.jsx';
 import IncomeTrend from './IncomeTrend.jsx';
 import PinAuth from './PinAuth.jsx';
@@ -1235,6 +1236,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
         <p>Daireye dokunarak yeniden oynat</p>
       </article>
       </div>
+        <div className="ab-mid-grid">
         <FintechInsights rows={rows} convert={convert} currency={currency} money={money} isIncome={isIncome} normalizeType={normalizeType} onDetail={setDetail} />
         <div className="command-pulse-actions ab-actions-row">
           <article className="pulse-cash-card home-cash-kasa-card">
@@ -1243,6 +1245,7 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
             <HomeCashEditor balances={homeCash} onSave={onSaveHomeCash} rates={rates}/>
           </article>
           <FinanceOperations rates={rates} movements={cashMovements} onMovementsChange={onCashMovementsChange}/>
+        </div>
         </div>
       {detail&&<div className="pulse-detail-backdrop" role="dialog" aria-modal="true" onMouseDown={e=>e.target===e.currentTarget&&setDetail(null)}><section className="pulse-detail"><header><div><span>FİNANS PULSU</span><h3>{detail.label}</h3><b>{money(detail.value,currency)}</b></div><button onClick={()=>setDetail(null)}>×</button></header><div className="pulse-detail-list">{[...detail.items].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map((item,index)=><article key={`${item.title}-${index}`}><time>{item.date==='Güncel'?'Güncel':fmtDate(item.date)}</time><span><b>{item.title}</b><small>{item.meta}</small></span><strong>{money(item.value,currency)}</strong></article>)}{!detail.items.length&&<p>Kayıt bulunamadı.</p>}</div></section></div>}
     </section>
