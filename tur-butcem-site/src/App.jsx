@@ -27,6 +27,7 @@ import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncT
 import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
 import { Sparkline } from './FintechInsights.jsx';
+import CurrencyDonuts from './CurrencyDonuts.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -2010,17 +2011,14 @@ function Dashboard({ onSignedOut }) {
                 { key: "Bahşiş", label: "BAHŞİŞ", icon: "★", tone: "amber", totals: tipTotals },
               ].map((card) => {
                 const parts = card.totals.filter((item) => item.amount > 0);
+                const show = () => { setTypeFilter(card.key); setStatusFilter("Tümü"); document.querySelector(".workspace-records")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
                 return (
-                  <button
-                    type="button" key={card.key} className={`ab-fx-card ab-fx-${card.tone}`}
-                    onClick={() => { setTypeFilter(card.key); setStatusFilter("Tümü"); document.querySelector(".workspace-records")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                    aria-label={`${card.key}: ${parts.length ? parts.map((item) => money(item.amount, item.code)).join(", ") : "henüz yok"}. Kayıtları göster`}
-                  >
+                  <article key={card.key} className={`ab-fx-card ab-fx-${card.tone}`} onClick={show}>
                     <span className="ab-fx-ring" aria-hidden="true">{card.icon}</span>
                     <span className="ab-fx-copy"><small>{card.label}</small><b>{parts.length ? parts.map((item) => money(item.amount, item.code)).join(" · ") : "Henüz tahsil edilen yok"}</b></span>
-                    <span className="ab-fx-codes" aria-hidden="true">{card.totals.map((item) => <i key={item.code} className={item.amount > 0 ? "on" : ""}>{{ EUR: "€", GBP: "£", USD: "$", TRY: "₺" }[item.code]}</i>)}</span>
-                    <span className="ab-fx-go" aria-hidden="true">→</span>
-                  </button>
+                    <CurrencyDonuts totals={card.totals} money={money} fast />
+                    <button type="button" className="ab-fx-go" onClick={(event) => { event.stopPropagation(); show(); }} aria-label={`${card.key} kayıtlarını göster`}>→</button>
+                  </article>
                 );
               })}
             </div>
