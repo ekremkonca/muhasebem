@@ -1489,8 +1489,8 @@ function Dashboard({ onSignedOut }) {
       .filter((event) => event.status !== "İptal" && String(event.date || "").slice(0, 10) >= (activeSeason.startDate||MIN_DATE))
       .reduce((sum, event) => sum + Math.max(0, Number(event.tourCount ?? 1)), 0),
     average = tourCount ? operatingNet / tourCount : 0;
-  const tipTotals = currencyTotals(seasonRows, 'Bahşiş', true);
-  const commissionTotals = currencyTotals(seasonRows, 'Komisyon', true);
+  const tipTotals = currencyTotals(accountingRows, 'Bahşiş', true);
+  const commissionTotals = currencyTotals(accountingRows, 'Komisyon', true);
   const cashFxTotals = homeCash.map((item) => ({ ...item }));
   const cashFxTryBreakdown = homeCash.map((item) => {
     const rate = Number(rates?.[item.code]) || 0;
