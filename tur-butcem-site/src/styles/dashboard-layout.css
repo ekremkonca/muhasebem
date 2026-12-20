@@ -1,23 +1,30 @@
 /* Muhasebe ana sayfası orta satırı: solda Komisyon + Bahşiş (alt alta, küçük), sağda Ev kasa + Döviz. */
 #root#root .ab-mid-grid{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;grid-auto-flow:row!important;gap:var(--ab-gap,16px);margin-top:var(--ab-gap,16px);align-items:stretch}
 #root#root .ab-mid-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0}
-#root#root .ab-mid-grid>.ab-actions-row{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;align-content:stretch!important;height:100%;margin:0!important}
+#root#root .ab-mid-grid>.ab-actions-row{transform:none!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;align-content:stretch!important;height:100%;margin:0!important}
 #root#root .ab-mid-grid>.ab-actions-row>*{height:100%!important;min-height:72px;display:flex!important;align-items:center!important}
 #root#root .ab-mid-grid>.ab-actions-row>.finance-tools>button{height:100%!important;width:100%!important}
 
-/* Komisyon + Bahşiş: tek kart, iki ince satır */
-#root#root .ab-fx-stack{display:block!important;margin:0!important;padding:0!important;height:100%}
-#root#root .ab-fx-stack .combined-currency-panel{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;height:100%!important;margin:0!important}
-#root#root .ab-fx-stack .combined-currency-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;padding:10px 14px!important;min-height:0!important;cursor:pointer}
-#root#root .ab-fx-stack .combined-currency-row+.combined-currency-row{border-left:0!important;border-top:1px solid var(--ab-line)!important}
-#root#root .ab-fx-stack .ccr-title{flex:0 0 112px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;font-size:13.5px!important;margin:0!important}
-#root#root .ab-fx-stack .ccr-title i{width:28px!important;height:28px!important;border-radius:9px!important;font-size:14px!important}
-#root#root .ab-fx-stack .ccr-title small{display:none!important}
-#root#root .ab-fx-stack .currency-donuts{flex:1 1 auto!important;margin:0!important;gap:6px!important}
-#root#root .ab-fx-stack .currency-donut-item{padding:5px 4px!important;gap:3px!important;min-height:0!important}
-#root#root .ab-fx-stack .currency-donut-ring{width:30px!important;height:30px!important}
-#root#root .ab-fx-stack .currency-donut-ring *{font-size:7.5px!important}
-#root#root .ab-fx-stack .currency-donut-item b{font-size:12px!important;font-weight:700!important}
+/* Komisyon + Bahşiş: Ev kasa / Döviz kartlarıyla aynı dilde iki ayrı kart */
+#root#root .ab-fx-cards{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:var(--ab-gap,16px);height:100%;margin:0}
+#root#root .ab-fx-card{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;height:100%;padding:14px 18px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--ab-ink);background:var(--ab-card);border:1px solid var(--ab-line);border-radius:var(--ab-radius,16px);box-shadow:var(--ab-shadow);
+  transition:border-color .18s ease,transform .18s ease}
+#root#root .ab-fx-card:hover{border-color:color-mix(in srgb,var(--fx) 40%,var(--ab-line))}
+#root#root .ab-fx-card:active{transform:scale(.995)}
+#root#root .ab-fx-card:focus-visible{outline:2px solid var(--ab-accent);outline-offset:2px}
+#root#root .ab-fx-violet{--fx:#8b5cf6}
+#root#root .ab-fx-amber{--fx:#f59e0b}
+#root#root .ab-fx-ring{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:16px;
+  color:var(--fx);background:color-mix(in srgb,var(--fx) 14%,var(--ab-card))}
+#root#root .ab-fx-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+#root#root .ab-fx-copy small{font-size:12px;font-weight:600;line-height:1;letter-spacing:.06em;color:var(--ab-muted)}
+#root#root .ab-fx-copy b{font-size:15px;font-weight:600;line-height:1.25;color:var(--ab-ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root#root .ab-fx-codes{display:flex;gap:8px;flex:0 0 auto}
+#root#root .ab-fx-codes i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:13px;font-weight:700;
+  color:var(--ab-muted);background:var(--ab-soft);border:1px solid var(--ab-line);opacity:.55}
+#root#root .ab-fx-codes i.on{opacity:1;color:var(--ab-ink)}
+#root#root .ab-fx-go{flex:0 0 auto;color:var(--ab-muted);font-size:16px;margin-left:4px}
 
 /* Girdiler: "Yeni kayıt" başlıkta zaten var, araç çubuğundaki ikinciyi gizle */
 #root#root .rt-compact .rt-new{display:none!important}
@@ -25,8 +32,9 @@
 @media (max-width:900px){
   #root#root .ab-mid-grid{grid-template-columns:minmax(0,1fr)!important}
   #root#root .ab-mid-grid>.ab-actions-row{grid-auto-rows:auto!important}
+  #root#root .ab-fx-cards{grid-auto-rows:auto}
 }
 @media (max-width:520px){
-  #root#root .ab-fx-stack .combined-currency-row{flex-direction:column!important;align-items:stretch!important;gap:8px!important}
-  #root#root .ab-fx-stack .ccr-title{flex:0 0 auto!important}
+  #root#root .ab-fx-codes{display:none}
+  #root#root .ab-fx-card{padding:12px 14px}
 }
