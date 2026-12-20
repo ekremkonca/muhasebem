@@ -1,0 +1,28 @@
+/* Muhasebe ana sayfası: Acente sıralaması (küçük) + Ev kasa / Döviz yan yana, eşit yükseklikte. */
+#root#root .ab-mid-grid{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-auto-flow:row!important;gap:var(--ab-gap,16px);margin-top:var(--ab-gap,16px);align-items:stretch}
+#root#root .ab-mid-grid>*{grid-column:auto!important;grid-row:auto!important;min-width:0}
+#root#root .ab-mid-grid>.ab-viz-agencies{margin:0!important;height:auto;gap:10px;padding:16px 18px!important}
+#root#root .ab-mid-grid>.ab-actions-row{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr!important;align-content:stretch!important;height:100%;margin:0!important}
+#root#root .ab-mid-grid>.ab-actions-row>*{height:100%!important;min-height:72px;display:flex!important;align-items:center!important}
+#root#root .ab-mid-grid>.ab-actions-row>.finance-tools>button{height:100%!important;width:100%!important}
+
+/* Kompakt acente listesi */
+#root#root .ab-viz-agencies .ab-viz-head{align-items:center;flex-wrap:wrap;min-height:0}
+#root#root .ab-viz-agencies .ab-viz-head small{margin-top:2px}
+#root#root .ab-seg.ab-seg-mini{padding:2px;border-radius:9px}
+#root#root .ab-seg.ab-seg-mini button{padding:4px 9px!important;font-size:11.5px!important;min-height:0!important;line-height:1.2!important}
+#root#root .ab-seg.ab-seg-mini button.on{background:var(--eg-sel,var(--ab-card));color:var(--eg-on-sel,var(--ab-ink))}
+#root#root .ab-viz-agencies .ab-bars{gap:1px}
+#root#root .ab-viz-agencies .ab-bars button{padding:6px 8px!important;min-height:0!important;row-gap:4px!important}
+#root#root .ab-viz-agencies .ab-bar-name{font-size:13px!important}
+#root#root .ab-viz-agencies .ab-bar-val{font-size:13px!important}
+#root#root .ab-viz-agencies .ab-bar-track{height:4px!important}
+#root#root .ab-viz-agencies .ab-bar-rank{width:20px!important;height:20px!important;font-size:11px!important}
+
+/* Girdiler: "Yeni kayıt" başlıkta zaten var, araç çubuğundaki ikinciyi gizle */
+#root#root .rt-compact .rt-new{display:none!important}
+
+@media (max-width:900px){
+  #root#root .ab-mid-grid{grid-template-columns:minmax(0,1fr)!important}
+  #root#root .ab-mid-grid>.ab-actions-row{grid-auto-rows:auto!important}
+}
