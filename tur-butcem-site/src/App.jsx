@@ -1045,7 +1045,9 @@ function DailyGreeting({rows,currency,convert}){
 }
 
 const isTourRow = (r) => normalizeType(r.type) === "Tur Geliri";
-function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange, currencySlot }) {
+function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange, currencySlot, tipRows = [], tipTotals = [], commissionTotals = [], nextEvent = null, onOpenCalendar }) {
+  const [lowerSlot, setLowerSlot] = useState(null);
+  useEffect(() => { setLowerSlot(document.getElementById("gr-lower-slot")); }, []);
   const [detail,setDetail]=useState(null);
   const [netReplay,setNetReplay]=useState(0);
   const [netProgress,setNetProgress]=useState(0);
@@ -1164,6 +1166,21 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
       pending: build(recent.map((m) => pendingBy.get(m.key) || 0)),
     };
   }, [cashflowMonths, rows, convert]);
+  const sym = { TRY: "₺", USD: "$", EUR: "€", GBP: "£" };
+  const extraOf = (type) => tipRows.filter((r) => normalizeType(r.type) === type && r.status !== "İade edildi");
+  const nativeOrConverted = (totals, type) => {
+    const parts = totals.filter((item) => item.amount > 0);
+    if (parts.length === 1) return money(Math.round(parts[0].amount), parts[0].code);
+    return money(Math.round(extraOf(type).reduce((sum, r) => sum + convert(r), 0)), currency);
+  };
+  const tipItems = [...extraOf("Bahşiş"), ...extraOf("Komisyon")].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const grCards = [
+    { key: "income", tone: "mint", label: "TUR GELİRİ", value: tourIncome, count: true, text: money(tourIncome, currency), sub: `${values[0].items.length} kayıt`, detail: values[0] },
+    { key: "cash", tone: "blue", label: "EV KASA", value: cashValue, count: true, text: money(cashValue, currency), sub: (homeCash || []).map((item) => sym[item.code] || item.code).join(" · ") || "Kasa boş", detail: values[1] },
+    { key: "extra", tone: "amber", label: "BAHŞİŞ · KOMİSYON", value: 0, count: false, text: `${nativeOrConverted(tipTotals, "Bahşiş")} · ${nativeOrConverted(commissionTotals, "Komisyon")}`, sub: `${tipItems.length} kayıt`,
+      detail: { label: "Bahşiş · Komisyon", value: tipItems.reduce((sum, r) => sum + convert(r), 0), items: tipItems.map((r) => ({ title: r.tour || r.agency || normalizeType(r.type), date: r.date, meta: `${normalizeType(r.type)} · ${money(r.amount, r.currency)}`, value: convert(r) })) } },
+    { key: "expense", tone: "pink", label: "MASRAF", value: values[3].value, count: true, text: money(values[3].value, currency), sub: `${values[3].items.length} kayıt · iade alınacak`, detail: values[3] },
+  ];
   const hello = useMemo(() => {
     const now = new Date();
     const hour = now.getHours();
@@ -1182,75 +1199,45 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
     expense: { badge: "İade alınacak", icon: <><path d="M4 7h16v12H4z"/><path d="M4 7l2-3h12l2 3M9 12h6"/></> },
   };
   return (
-    <section className="command-dashboard ab-dashboard" aria-label="Sezon özeti">
-      <div className="ab-hello">
-        <div>
-          <h2>{hello.greeting}, Ekrem <span className="ab-hello-wave" aria-hidden="true">👋</span></h2>
-          <p>{hello.dateLabel} · {hello.todayTours ? <>Bugün <b>{hello.todayTours} tur</b> kaydın var.</> : hello.pendingCount ? <><b>{hello.pendingCount} bekleyen</b> ödemeyi takip etmeyi unutma.</> : <>Bugün için kayıtlı tur yok, keyfine bak.</>}</p>
-        </div>
+    <section className="command-dashboard ab-dashboard gr-dash" aria-label="Sezon özeti">
+      <div className="ab-hello gr-topline">
+        <p><span>{hello.greeting}, Ekrem</span><i aria-hidden="true" />{hello.dateLabel}<i aria-hidden="true" />{hello.todayTours ? <b>Bugün {hello.todayTours} tur</b> : <b>{hello.pendingCount} bekleyen</b>}</p>
         <button type="button" className="ab-cmdk" onClick={() => window.dispatchEvent(new Event(PALETTE_EVENT))} aria-label="Komut paletini aç (Ctrl+K)">
           Hızlı komut <kbd>Ctrl K</kbd>
         </button>
       </div>
-      <RouteMapHero rows={rows} convert={convert} money={money} currency={currency} net={net * netProgress} pending={pending} tourCount={tourCount}
-        change={kpiTrends.income?.change} isTour={isTourRow} isIncome={isIncome} onDetail={setDetail} />
-      <div className="ab-kpi-grid" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
-        {values.map((item) => {
-          const meta = KPI_META[item.tone];
-          const share = Math.round((Math.abs(item.value) / max) * 100);
-          return <button type="button" onClick={()=>setDetail(item)} key={item.label} className={`ab-kpi ab-tone-${item.tone}`} aria-label={`${item.label}: ${money(item.value, currency)}. Detayları aç`}>
-            <span className="ab-kpi-top">
-              <span className="ab-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{meta.icon}</svg></span>
-              <span className="ab-badge">{meta.badge}</span>
-            </span>
-            <small className="ab-kpi-label">{item.label}</small>
-            <span className="ab-kpi-mid">
-              <strong className="ab-kpi-value"><CountUp value={item.value} format={(v) => money(v, currency)} /></strong>
-              {kpiTrends[item.tone] && <Sparkline values={kpiTrends[item.tone].values} label={`${item.label}: son ${kpiTrends[item.tone].values.length} ayın eğilimi`} />}
-            </span>
-            {Number.isFinite(kpiTrends[item.tone]?.change) && (() => {
-              const change = kpiTrends[item.tone].change;
-              const good = item.tone === "income" ? change >= 0 : change <= 0;
-              return <span className={`ab-kpi-trend ${good ? "good" : "bad"}`}><b aria-hidden="true">{change >= 0 ? "↑" : "↓"}</b> %{Math.abs(change)} <small>önceki aya göre</small></span>;
-            })()}
-            <span className="ab-kpi-foot">
-              <span className="ab-kpi-bar" aria-hidden="true"><i style={{ width: `${Math.max(item.value ? 4 : 0, share)}%` }} /></span>
-              <em>{item.items.length} kayıt</em>
-            </span>
-          </button>;
-        })}
-      </div>
-      <div className="ab-hero-grid">
-      <CashflowChart days={cashflowDays} currency={currency} money={money} />
-      <article className="command-net">
-        <header className="season-net-head">
-          <span>SEZON NET GELİR</span>
-          <button type="button" className="season-tour-counter" onClick={()=>setTourReplay(value=>value+1)} aria-label={`${tourCount} tur. Animasyonu yeniden başlat`} title="Tur sayacını yeniden oynat">
-            <svg viewBox="0 0 44 44" aria-hidden="true">
-              <circle className="season-tour-track" cx="22" cy="22" r="18" />
-              <circle className="season-tour-fill" cx="22" cy="22" r="18" pathLength="100" strokeDasharray="100" strokeDashoffset={100-tourProgress*100} />
-            </svg>
-            <span><strong>{Math.round(tourCount*tourProgress)}</strong><small>TUR</small></span>
+      <RouteMapHero rows={rows} convert={convert} money={money} currency={currency} net={net * netProgress} pending={pending} tourCount={Math.round(tourCount * tourProgress)}
+        change={kpiTrends.income?.change} isTour={isTourRow} isIncome={isIncome} onDetail={setDetail}
+        onPending={() => setDetail(values[2])} onNet={(event) => { setNetReplay((v) => v + 1); setTourReplay((v) => v + 1); celebrate(event.clientX, event.clientY); }}
+        nextEvent={nextEvent} onOpenCalendar={onOpenCalendar} />
+      <div className="gr-stats" aria-label="Sezon kalemleri">
+        {grCards.map((card) => (
+          <button type="button" key={card.key} className={`gr-stat gr-stat-${card.tone}`} onClick={() => setDetail(card.detail)} aria-label={`${card.label}: ${card.text}. Detayları aç`}>
+            <span className="gr-stat-label">{card.label}</span>
+            <strong className={`gr-stat-value${card.text.length > 15 ? " is-long" : ""}`}>{card.count ? <CountUp value={card.value} format={(v) => money(v, currency)} /> : card.text}</strong>
+            <span className="gr-stat-sub">{card.sub}</span>
           </button>
-        </header>
-        <button className="season-net-dial" onClick={(event)=>{setNetReplay(value=>value+1);celebrate(event.clientX,event.clientY)}} aria-label={`${money(net,currency)} sezon net geliri. Animasyonu yeniden başlat`} title="Dolumu yeniden başlat">
-          <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="season-net-track" cx="60" cy="60" r="50"/><circle className="season-net-fill" cx="60" cy="60" r="50" pathLength="100" strokeDasharray="100" strokeDashoffset={100-netProgress*100}/></svg>
-          <span aria-hidden="true"><strong>{money(net*netProgress,currency)}</strong><small>NET GELİR</small></span>
-        </button>
-        <p>Daireye dokunarak yeniden oynat</p>
-      </article>
+        ))}
       </div>
-        <div className="ab-mid-grid">
-        {currencySlot}
-        <div className="command-pulse-actions ab-actions-row">
-          <article className="pulse-cash-card home-cash-kasa-card">
-            <span className="pulse-action-ring" aria-hidden="true">₺</span>
-            <span className="pulse-action-copy"><small>EV KASA</small><b>{homeCash.map((item)=>money(item.amount,item.code)).join(' · ')}</b></span>
-            <HomeCashEditor balances={homeCash} onSave={onSaveHomeCash} rates={rates}/>
-          </article>
-          <FinanceOperations rates={rates} movements={cashMovements} onMovementsChange={onCashMovementsChange}/>
-        </div>
-        </div>
+      {(() => {
+        const lower = (
+          <section className="command-dashboard ab-dashboard gr-lower" aria-label="Nakit akışı ve kasa">
+            <CashflowChart days={cashflowDays} currency={currency} money={money} />
+            <div className="ab-mid-grid">
+            {currencySlot}
+            <div className="command-pulse-actions ab-actions-row">
+              <article className="pulse-cash-card home-cash-kasa-card">
+                <span className="pulse-action-ring" aria-hidden="true">₺</span>
+                <span className="pulse-action-copy"><small>EV KASA</small><b>{homeCash.map((item)=>money(item.amount,item.code)).join(' · ')}</b></span>
+                <HomeCashEditor balances={homeCash} onSave={onSaveHomeCash} rates={rates}/>
+              </article>
+              <FinanceOperations rates={rates} movements={cashMovements} onMovementsChange={onCashMovementsChange}/>
+            </div>
+            </div>
+          </section>
+        );
+        return lowerSlot ? createPortal(lower, lowerSlot) : lower;
+      })()}
       {detail&&<div className="pulse-detail-backdrop" role="dialog" aria-modal="true" onMouseDown={e=>e.target===e.currentTarget&&setDetail(null)}><section className="pulse-detail"><header><div><span>FİNANS PULSU</span><h3>{detail.label}</h3><b>{money(detail.value,currency)}</b></div><button onClick={()=>setDetail(null)}>×</button></header><div className="pulse-detail-list">{[...detail.items].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map((item,index)=><article key={`${item.title}-${index}`}><time>{item.date==='Güncel'?'Güncel':fmtDate(item.date)}</time><span><b>{item.title}</b><small>{item.meta}</small></span><strong>{money(item.value,currency)}</strong></article>)}{!detail.items.length&&<p>Kayıt bulunamadı.</p>}</div></section></div>}
     </section>
   );
@@ -1394,6 +1381,12 @@ function Dashboard({ onSignedOut }) {
     () => withTourPlans(events, seasonRows),
     [events, seasonRows],
   );
+  const nextCalendarEvent = useMemo(() => {
+    const key = today();
+    return calendarEvents
+      .filter((e) => e && e.status !== "İptal" && String(e.date || "") >= key)
+      .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`))[0] || null;
+  }, [calendarEvents]);
   // The server keeps records and calendar events in step; refresh the events
   // after any record change so "Yaklaşan etkinlikler" never shows stale plans.
   const eventsSynced = useRef(false);
@@ -2008,6 +2001,11 @@ function Dashboard({ onSignedOut }) {
           rates={rates}
           cashMovements={cashMovements}
           onCashMovementsChange={setCashMovements}
+          tipRows={accountingRows.filter((r) => ["Bahşiş", "Komisyon"].includes(normalizeType(r.type)))}
+          tipTotals={tipTotals}
+          commissionTotals={commissionTotals}
+          nextEvent={nextCalendarEvent}
+          onOpenCalendar={() => navigateTo("/takvim/")}
           currencySlot={
             <div className="ab-fx-cards">
               {[
@@ -2275,6 +2273,7 @@ function Dashboard({ onSignedOut }) {
             />
           </aside>
         </div>
+        <div id="gr-lower-slot" className="gr-lower-slot" />
       </main>
       <QuickEntry rows={rows} currency={currency} onSave={(r) => persist({ ...r, id: uid() })} onOpenFull={() => setModal({ currency })} />
       {modal && (
