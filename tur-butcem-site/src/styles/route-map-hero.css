@@ -1,0 +1,81 @@
+/* Gece rotası üst bölümü: her iki modda da gece kartı (imza öğe). */
+#root .gr-hero{
+  --gr-bg:#060b17;--gr-ink:#e6edff;--gr-muted:#7d8bb0;--gr-line:rgba(120,150,255,.16);
+  --gr-a1:var(--gr-accent,#7cf3d0);--gr-a2:#b48cff;--gr-amber:#ffcf6e;--gr-red:#ff7a9a;
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,2fr) 210px;gap:8px;align-items:stretch;
+  padding:26px 26px 22px;margin:0 0 var(--ab-gap,16px);border-radius:24px;color:var(--gr-ink);
+  background:
+    radial-gradient(700px 380px at 62% 40%,rgba(91,140,255,.16),transparent 70%),
+    radial-gradient(520px 300px at 10% 0%,color-mix(in srgb,var(--gr-a1) 14%,transparent),transparent 70%),
+    repeating-radial-gradient(ellipse at 30% 70%,transparent 0 26px,rgba(91,140,255,.07) 27px 28px),
+    var(--gr-bg);
+  border:1px solid var(--gr-line);
+  box-shadow:0 30px 70px -30px rgba(3,6,13,.8),inset 0 1px 0 rgba(255,255,255,.04);
+  font-family:var(--gr-font,var(--ab-font,inherit));
+}
+#root .gr-eyebrow{display:block;font:600 10.5px/1 var(--gr-mono,ui-monospace,monospace);letter-spacing:.28em;color:var(--gr-muted)}
+#root .gr-hero-copy{display:flex;flex-direction:column;min-width:0;padding-top:4px;z-index:2}
+#root .gr-hero-num{display:block;margin-top:12px;font:800 clamp(30px,3.3vw,50px)/1 var(--gr-font,inherit);letter-spacing:-.035em;white-space:nowrap;
+  background:linear-gradient(92deg,#fff 0%,#b9ccff 55%,var(--gr-a1) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+#root .gr-hero-sub{margin:12px 0 0;font:400 13.5px/1.5 var(--gr-font,inherit);color:#9aa9cc}
+#root .gr-hero-sub b{font-weight:700}#root .gr-hero-sub b.up{color:var(--gr-a1)}#root .gr-hero-sub b.down{color:var(--gr-red)}
+#root .gr-cities{list-style:none;margin:auto 0 0;padding:18px 0 0;display:grid;gap:2px}
+#root .gr-cities button{width:100%;display:grid;grid-template-columns:10px 1fr auto auto;align-items:center;gap:10px;padding:8px 10px;margin:0 -10px;border:0;border-radius:10px;background:transparent;color:var(--gr-ink);font:inherit;cursor:pointer;text-align:left}
+#root .gr-cities button:hover,#root .gr-cities button:focus-visible{background:rgba(120,150,255,.08);outline:none}
+#root .gr-cities i{width:8px;height:8px;border-radius:50%}
+#root .gr-cities span{font:600 13.5px var(--gr-font,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .gr-cities em{font:500 11.5px var(--gr-mono,monospace);font-style:normal;color:var(--gr-muted)}
+#root .gr-cities b{font:600 13px var(--gr-mono,monospace);font-variant-numeric:tabular-nums;min-width:70px;text-align:right}
+
+#root .gr-map{position:relative;min-width:0;display:grid;place-items:center}
+#root .gr-map svg{width:100%;height:auto;max-height:360px;overflow:visible;display:block}
+#root .gr-contours path{fill:none;stroke:rgba(91,140,255,.10);stroke-width:1}
+#root .gr-land{fill:url(#gr-land);stroke:#2d4680;stroke-width:1.3;stroke-linejoin:round}
+#root .gr-land-a{stop-color:#111d3a}#root .gr-land-b{stop-color:#0b1430}
+#root .gr-route{fill:none;stroke:var(--gr-a1);stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 4px var(--gr-a1));
+  stroke-dasharray:900;stroke-dashoffset:900;animation:gr-draw 1.6s cubic-bezier(.3,.7,.2,1) forwards}
+#root .gr-route:nth-child(2){stroke:var(--gr-a2);filter:drop-shadow(0 0 4px var(--gr-a2))}
+#root .gr-route:nth-child(3){stroke:var(--gr-amber);filter:drop-shadow(0 0 4px var(--gr-amber))}
+#root .gr-route.pend{stroke:var(--gr-red);filter:drop-shadow(0 0 4px var(--gr-red));stroke-dasharray:5 7;stroke-dashoffset:0;animation:gr-march 1.4s linear infinite}
+#root .gr-city{cursor:pointer;outline:none}
+#root .gr-glow{transform-box:fill-box;transform-origin:center;animation:gr-breathe 4.5s ease-in-out infinite}
+#root .gr-dot{fill:#fff;stroke:rgba(6,11,23,.9);stroke-width:1.5}
+#root .gr-hit{fill:transparent}
+#root .gr-city:hover .gr-dot,#root .gr-city:focus-visible .gr-dot{r:6}
+#root .gr-pend-ring{fill:none;stroke:var(--gr-red);stroke-width:1.6;stroke-dasharray:3 3;transform-box:fill-box;transform-origin:center;animation:gr-spin 8s linear infinite}
+#root .gr-label{font:600 16px var(--gr-font,sans-serif);fill:#e6edff;paint-order:stroke;stroke:rgba(6,11,23,.85);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#root .gr-label-sub{font:500 13px var(--gr-mono,monospace)}
+#root .gr-map-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;max-width:300px;text-align:center;font:500 13px/1.45 var(--gr-font,inherit);color:#9aa9cc;background:rgba(6,11,23,.72);padding:10px 14px;border-radius:12px;border:1px solid var(--gr-line)}
+#root .gr-tip{position:absolute;z-index:5;transform:translate(-50%,calc(-100% - 18px));pointer-events:none;min-width:150px;padding:10px 12px;border-radius:12px;
+  background:rgba(12,19,38,.94);border:1px solid var(--gr-line);box-shadow:0 12px 30px rgba(0,0,0,.45);display:grid;gap:3px;color:var(--gr-ink)}
+#root .gr-tip b{font:700 13.5px var(--gr-font,inherit)}#root .gr-tip span{font:600 12px var(--gr-mono,monospace)}
+#root .gr-tip em{font:600 11.5px var(--gr-mono,monospace);font-style:normal;color:var(--gr-red)}#root .gr-tip small{font:500 10.5px var(--gr-font,inherit);color:var(--gr-muted)}
+
+#root .gr-dial{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:18px;background:rgba(12,19,38,.6);border:1px solid var(--gr-line);z-index:2}
+#root .gr-dial svg{width:100%;max-width:190px;height:auto}
+#root .gr-dial-track{fill:none;stroke:rgba(120,150,255,.13)}
+#root .gr-dial-fill{fill:none;stroke-linecap:round;transition:stroke-dasharray 1.2s cubic-bezier(.3,.7,.2,1)}
+#root .gr-dial-pend{fill:none;stroke:var(--gr-amber);stroke-linecap:round}
+#root .gr-dial-num{font:800 34px var(--gr-font,sans-serif);fill:#fff;letter-spacing:-.02em}
+#root .gr-dial-cap{font:600 8.5px var(--gr-mono,monospace);fill:var(--gr-muted);letter-spacing:.24em}
+#root .gr-dial-sub{font:600 10px var(--gr-mono,monospace);fill:var(--gr-amber)}
+
+@keyframes gr-draw{to{stroke-dashoffset:0}}
+@keyframes gr-march{to{stroke-dashoffset:-24}}
+@keyframes gr-breathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes gr-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#root .gr-route,#root .gr-glow,#root .gr-pend-ring{animation:none!important;stroke-dashoffset:0}}
+
+@media (max-width:1180px){
+  #root .gr-hero{grid-template-columns:minmax(0,1fr) 200px;grid-template-areas:"copy dial" "map map"}
+  #root .gr-hero-copy{grid-area:copy}#root .gr-map{grid-area:map}#root .gr-dial{grid-area:dial}
+}
+@media (max-width:640px){
+  #root .gr-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "map" "dial";padding:20px 16px 16px;border-radius:20px}
+  #root .gr-hero-num{font-size:clamp(32px,10vw,44px)}
+  #root .gr-map svg{max-height:none;margin:0 -8px}
+  #root .gr-label{font-size:30px;stroke-width:5px}#root .gr-label-sub{font-size:24px}
+  #root .gr-dial{flex-direction:row;justify-content:flex-start;gap:14px;padding:12px}
+  #root .gr-dial svg{max-width:120px}
+}

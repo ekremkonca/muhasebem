@@ -27,6 +27,7 @@ import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncT
 import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
 import { Sparkline } from './FintechInsights.jsx';
+import RouteMapHero from './RouteMapHero.jsx';
 import CurrencyDonuts from './CurrencyDonuts.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
@@ -1043,6 +1044,7 @@ function DailyGreeting({rows,currency,convert}){
  return <article className="daily-hello summary-greeting"><div><span className="eyebrow">GÜNÜN ÖZETİ</span><h2>{greeting}, Ekrem</h2><p>Bugün <b>{todayTours} tur</b> ve <b>{money(todayIncome,currency)}</b> kayıtlı kazanç var.</p></div><div className="daily-orbit"><i/><strong>{now.getDate()}</strong><small>{now.toLocaleDateString('tr-TR',{month:'short'}).toUpperCase()}</small></div></article>;
 }
 
+const isTourRow = (r) => normalizeType(r.type) === "Tur Geliri";
 function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange, currencySlot }) {
   const [detail,setDetail]=useState(null);
   const [netReplay,setNetReplay]=useState(0);
@@ -1190,6 +1192,8 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           Hızlı komut <kbd>Ctrl K</kbd>
         </button>
       </div>
+      <RouteMapHero rows={rows} convert={convert} money={money} currency={currency} net={net * netProgress} pending={pending} tourCount={tourCount}
+        change={kpiTrends.income?.change} isTour={isTourRow} isIncome={isIncome} onDetail={setDetail} />
       <div className="ab-kpi-grid" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
         {values.map((item) => {
           const meta = KPI_META[item.tone];
