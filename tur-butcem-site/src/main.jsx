@@ -137,15 +137,6 @@ egUi.dataset.agencyUi = 'eg';
 document.head.appendChild(egUi);
 document.documentElement.classList.add('eg');
 
-// "Gece rotası" tasarım katmanı: gece laciverti zemin, cam kartlar, parlayan
-// vurgu. Yalnız görünüm; gr sınıfı kalkınca EG görünümü döner.
-const geceUi = document.createElement('link');
-geceUi.rel = 'stylesheet';
-geceUi.href = versioned('/gece-ui.css');
-geceUi.dataset.agencyUi = 'gr';
-document.head.appendChild(geceUi);
-document.documentElement.classList.add('gr');
-
 // V8 brand image is mounted as a real IMG so it cannot disappear behind CSS backgrounds.
 const headerBrandScript = document.createElement('script');
 headerBrandScript.src = versioned('/header-brand-v8.js');
