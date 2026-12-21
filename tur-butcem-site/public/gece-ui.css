@@ -1,0 +1,189 @@
+/* ==========================================================================
+   GECE ROTASI — tasarım katmanı (eg-ui.css'ten sonra yüklenir).
+   Gece laciverti zemin, topoğrafik çizgiler, cam kartlar, parlayan vurgu.
+   Açık modda "gündüz" karşılığı. Yalnız görünümü değiştirir; html.gr sınıfı
+   kalkınca önceki görünüm döner.
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap');
+
+/* ---------- 1. Tokenlar --------------------------------------------------- */
+html.ab-ui.zf.eg.gr,
+html.ab-ui.zf.eg.gr[data-theme]{
+  --ab-font:"Sora","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gr-font:"Sora","Inter",system-ui,sans-serif;
+  --gr-mono:"Geist Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --ab-bg:#eef2fa;--ab-card:#ffffff;--ab-soft:#f3f6fc;--ab-soft-2:#e8edf8;--ab-line:#dfe5f3;
+  --ab-ink:#0b1530;--ab-ink-2:#2c3a5c;--ab-muted:#6a7795;
+  --ab-accent:var(--eg-hero);--ab-accent-soft:color-mix(in srgb,var(--eg-hero) 12%,#fff);
+  --ab-blue:#3d63e0;--ab-blue-soft:#e9eefc;--ab-green:#0f9f6e;--ab-green-soft:#e3f6ee;
+  --ab-orange:#c97a06;--ab-orange-soft:#fff3dc;--ab-red:#e0446a;--ab-red-soft:#fde8ee;
+  --abc-1:#3d63e0;--abc-2:#c97a06;--abc-3:#0f9f6e;--abc-4:#e0446a;
+  --ab-radius:20px;--ab-radius-sm:12px;
+  --ab-shadow:0 1px 2px rgba(11,21,48,.05),0 14px 34px -26px rgba(11,21,48,.35);
+  --gr-topo:rgba(40,70,160,.055);--gr-glass:rgba(255,255,255,.82);
+  --gr-night:#060b17;--gr-night-line:rgba(120,150,255,.16);
+}
+html.ab-ui.zf.eg.gr[data-mode="dark"],
+html.ab-ui.zf.eg.gr[data-mode="dark"][data-theme]{
+  --ab-bg:#050912;--ab-card:#0b1224;--ab-soft:#101a33;--ab-soft-2:#16213f;--ab-line:#1a2547;
+  --ab-ink:#e6edff;--ab-ink-2:#b8c5e6;--ab-muted:#7d8bb0;
+  --ab-accent:var(--eg-hero);--ab-accent-soft:color-mix(in srgb,var(--eg-hero) 16%,#0b1224);
+  --ab-blue:#6f9bff;--ab-blue-soft:#14214a;--ab-green:#5ee6a0;--ab-green-soft:#0e2a24;
+  --ab-orange:#ffcf6e;--ab-orange-soft:#2e2413;--ab-red:#ff7a9a;--ab-red-soft:#33152a;
+  --abc-1:#6f9bff;--abc-2:#ffcf6e;--abc-3:#5ee6a0;--abc-4:#ff7a9a;
+  --ab-shadow:0 0 0 1px rgba(120,150,255,.02),0 24px 50px -34px rgba(0,0,0,.9);
+  --gr-topo:rgba(91,140,255,.06);--gr-glass:rgba(11,18,36,.78);
+  --eg-dark:#e6edff;--eg-on-dark:#050912;
+}
+/* Tema rengi: gecede parlak, gündüzde koyu ton. --gr-accent harita kartı içindir (her modda parlak). */
+html.ab-ui.zf.eg.gr{--gr-accent:#7cf3d0;--eg-hero:#0c9d80;--eg-sel:var(--eg-hero);--eg-on-sel:#fff}
+html.ab-ui.zf.eg.gr[data-theme="ocean"]{--gr-accent:#7cf3d0;--eg-hero:#0c9d80}
+html.ab-ui.zf.eg.gr[data-theme="emerald"]{--gr-accent:#5ee6a0;--eg-hero:#0f9f6e}
+html.ab-ui.zf.eg.gr[data-theme="royal"]{--gr-accent:#8aa4ff;--eg-hero:#3d5ee6}
+html.ab-ui.zf.eg.gr[data-theme="violet"]{--gr-accent:#b48cff;--eg-hero:#7b4ee0}
+html.ab-ui.zf.eg.gr[data-theme="fuchsia"]{--gr-accent:#ff7ac0;--eg-hero:#c8347c}
+html.ab-ui.zf.eg.gr[data-theme="coral"]{--gr-accent:#ff8a6b;--eg-hero:#df5a39}
+html.ab-ui.zf.eg.gr[data-theme="sunset"]{--gr-accent:#ffcf6e;--eg-hero:#c97a06}
+html.ab-ui.zf.eg.gr[data-theme="pearl"]{--gr-accent:#c3cde0;--eg-hero:#4c5b75}
+html.ab-ui.zf.eg.gr[data-theme="neon"]{--gr-accent:#5ee1ff;--eg-hero:#0889a6}
+html.ab-ui.zf.eg.gr[data-mode="dark"]{--eg-hero:var(--gr-accent);--eg-sel:var(--gr-accent);--eg-on-sel:#04101a}
+
+/* ---------- 2. Zemin: topoğrafik çizgiler --------------------------------- */
+html.ab-ui.zf.eg.gr,html.ab-ui.zf.eg.gr.abx{
+  background:
+    radial-gradient(1100px 600px at 75% -10%,color-mix(in srgb,var(--eg-hero) 10%,transparent),transparent 65%),
+    radial-gradient(900px 600px at -10% 110%,rgba(91,140,255,.08),transparent 65%),
+    repeating-radial-gradient(ellipse at 25% 65%,transparent 0 34px,var(--gr-topo) 35px 36px),
+    repeating-radial-gradient(ellipse at 90% 15%,transparent 0 44px,var(--gr-topo) 45px 46px),
+    var(--ab-bg)!important;
+  background-attachment:fixed!important;
+}
+html.ab-ui.zf.eg.gr body{background:transparent!important;font-family:var(--ab-font)!important;color:var(--ab-ink)}
+
+/* ---------- 3. Kartlar ----------------------------------------------------- */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(
+  .ab-card,.accounting-currency-panel,.workspace-records,.records,
+  .compact-receivables,.upcoming-panel,.calendar-panel,.planning-insights>article,
+  .planning-insights>.finance-score,.v7-filterbar,.pulse-cash-card,.finance-operations,
+  .finance-tools,.ah-hero,.ah-stat,.fund-side,.deposit-side,.compact-details-card,
+  .route-card,.coming-soon,.season-card,.archive-card,.ab-fx-card,.tx-card,.tx-stat,.tx-panel){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ab-ink) 2.5%,transparent),transparent 45%),var(--ab-card)!important;
+  border:1px solid var(--ab-line)!important;border-radius:var(--ab-radius)!important;box-shadow:var(--ab-shadow)!important;
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(h1,h2,h3,.ab-page-title){font-family:var(--gr-font)!important;letter-spacing:-.025em!important}
+/* Küçük büyük harf etiketler: tek aralıklı, geniş harf aralığı */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.ab-card-label,.pulse-action-copy small,.ab-fx-copy small,.records-head .eyebrow,.records-title-line+small,.season-net-head>span,.ins-head>div>span,.ccr-title small){
+  font-family:var(--gr-mono)!important;letter-spacing:.2em!important;font-weight:600!important;font-size:10.5px!important;text-transform:uppercase;color:var(--ab-muted)!important
+}
+
+/* ---------- 4. Geniş ekran üst menü: cam şerit ---------------------------- */
+@media (min-width:1100px){
+  html.ab-ui.zf.eg.gr body .ab-sidebar{
+    background:var(--gr-glass)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important;
+    border:1px solid var(--ab-line)!important;border-radius:20px!important;box-shadow:0 18px 40px -28px rgba(3,6,13,.6)!important;
+  }
+  html.ab-ui.zf.eg.gr body .ab-brand-mark{background:conic-gradient(from 210deg,var(--gr-accent),#6f9bff,#b48cff,var(--gr-accent))!important;border-radius:11px!important}
+  html.ab-ui.zf.eg.gr body .ab-brand-name{font-family:var(--gr-font)!important;font-weight:700!important}
+  html.ab-ui.zf.eg.gr body .ab-sidebar .ab-nav{background:var(--ab-soft)!important;border-color:var(--ab-line)!important}
+  html.ab-ui.zf.eg.gr body .ab-sidebar .ab-nav a{font:600 13.5px/1 var(--gr-font)!important;color:var(--ab-muted)!important}
+  html.ab-ui.zf.eg.gr body .ab-sidebar .ab-nav a:hover{background:color-mix(in srgb,var(--ab-ink) 6%,transparent)!important;color:var(--ab-ink)!important}
+  html.ab-ui.zf.eg.gr body .ab-sidebar .ab-nav a:is(.active,[aria-current="page"]){
+    background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--eg-sel) 40%,transparent),0 6px 18px -6px color-mix(in srgb,var(--eg-sel) 70%,transparent)!important
+  }
+  html.ab-ui.zf.eg.gr body .ab-sidebar .ab-logout,
+  html.ab-ui.zf.eg.gr.ab-has-sidebar body:not(.ab-off) #root .v7-header .header-actions :is(.icon-btn,.btn){background:var(--ab-card)!important;border-color:var(--ab-line)!important;color:var(--ab-ink)!important}
+}
+
+/* ---------- 5. Selam satırı ve kayan şerit --------------------------------- */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-hello h2{font:700 26px/1.2 var(--gr-font)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-cmdk{background:var(--ab-card)!important;border-color:var(--ab-line)!important;color:var(--ab-ink-2)!important;font-family:var(--gr-mono)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .market-ticker-host{background:var(--ab-card)!important;border-color:var(--ab-line)!important;font-family:var(--gr-mono)!important}
+
+/* ---------- 6. KPI: dört ayrı kart, altta renkli ışık çizgisi -------------- */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi.ab-tone-income{--tone:#6f9bff}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi.ab-tone-cash{--tone:#2fd39a}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi.ab-tone-pending{--tone:#f2b443}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi.ab-tone-expense{--tone:#ff6f91}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi-grid{gap:12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi{
+  overflow:hidden!important;border-radius:18px!important;padding:18px 18px 16px!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 7%,transparent),transparent 55%),var(--ab-card)!important;
+  border:1px solid var(--ab-line)!important;box-shadow:var(--ab-shadow)!important;
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi+.ab-kpi::after{display:none!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi::before{
+  content:""!important;position:absolute!important;left:14px!important;right:14px!important;bottom:0!important;height:2px!important;border-radius:2px!important;
+  background:var(--tone)!important;box-shadow:0 0 14px var(--tone),0 0 2px var(--tone)!important;display:block!important;opacity:.9
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi:hover{border-color:color-mix(in srgb,var(--tone) 45%,var(--ab-line))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 12%,transparent),transparent 60%),var(--ab-card)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-icon{background:color-mix(in srgb,var(--tone) 16%,transparent)!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-icon svg{stroke:var(--tone)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-label{font:600 10.5px/1.3 var(--gr-mono)!important;letter-spacing:.2em!important;text-transform:uppercase!important;color:var(--ab-muted)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-value{font:700 28px/1.05 var(--gr-font)!important;letter-spacing:-.03em!important;font-variant-numeric:tabular-nums}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-bar{background:color-mix(in srgb,var(--ab-ink) 8%,transparent)!important;height:4px!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-bar i{background:var(--tone)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-foot em{font-family:var(--gr-mono)!important;font-style:normal}
+
+/* ---------- 7. Sezon net gelir kartı: gece kartı, vurgu halkası ----------- */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net{
+  background:radial-gradient(420px 300px at 50% 55%,color-mix(in srgb,var(--gr-accent) 18%,transparent),transparent 70%),
+    repeating-radial-gradient(circle at 50% 55%,transparent 0 22px,rgba(91,140,255,.07) 23px 24px),var(--gr-night)!important;
+  border:1px solid var(--gr-night-line)!important;color:#e6edff!important;
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net::after{display:none!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net *{color:#e6edff!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net :is(small,p,em){color:#8fa0c6!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net :is(.season-net-track,.season-tour-track){stroke:rgba(120,150,255,.16)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net :is(.season-net-fill,.season-tour-fill){stroke:var(--gr-accent)!important;filter:drop-shadow(0 0 6px var(--gr-accent))!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .command-net .season-net-dial strong{font-family:var(--gr-font)!important;font-weight:800!important}
+
+/* ---------- 8. Düğmeler, seçiciler, girişler ------------------------------ */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.btn.primary,button.primary),html.ab-ui.zf.eg.gr body .qe-fab{
+  background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;font-weight:600!important;
+  box-shadow:0 8px 22px -10px color-mix(in srgb,var(--eg-sel) 80%,transparent)!important
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.btn.secondary,button.secondary){background:var(--ab-card)!important;border-color:var(--ab-line)!important;color:var(--ab-ink)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ins-seg){background:var(--ab-soft)!important;border-color:var(--ab-line)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ins-seg) button{color:var(--ab-muted)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.ab-seg,.segmented,.ab-range,.flow-range,.ab-tabs,.ins-seg) button:is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:var(--eg-sel)!important;color:var(--eg-on-sel)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]){
+  background:var(--ab-soft)!important;border-color:var(--ab-line)!important;color:var(--ab-ink)!important
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(input,select,textarea):focus{border-color:var(--eg-sel)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--eg-sel) 22%,transparent)!important;outline:none!important}
+
+/* ---------- 9. Kayıt tablosu ve rakamlar ----------------------------------- */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table thead th{background:var(--ab-soft)!important;color:var(--ab-muted)!important;font:600 10.5px/1 var(--gr-mono)!important;letter-spacing:.18em!important;text-transform:uppercase}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table tbody tr{transition:background .15s ease}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table tbody tr:hover{background:color-mix(in srgb,var(--eg-sel) 6%,transparent)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root :is(.records-table td:first-child,.amount,.money,.ab-bar-val,.ins-rank-top b){font-variant-numeric:tabular-nums}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table td:first-child{font-family:var(--gr-mono)!important;color:var(--ab-muted)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status{font-family:var(--gr-mono)!important;font-size:11px!important;letter-spacing:.06em!important;font-weight:600!important}
+
+/* ---------- 10. Pencereler --------------------------------------------- */
+html.ab-ui.zf.eg.gr body :is(.pulse-detail-backdrop,.modal-backdrop,.report-backdrop,.pf-backdrop){background:rgba(3,6,13,.6)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+html.ab-ui.zf.eg.gr body :is(.pulse-detail,.modal,.report-modal,.entry-modal){background:var(--ab-card)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink)!important}
+
+/* ---------- 11. Dar ekran: cam dock ------------------------------------- */
+@media (max-width:1099px){
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .v7-header{background:color-mix(in srgb,var(--ab-bg) 78%,transparent)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+  html.ab-ui.zf.eg.gr body .global-category-nav{
+    background:var(--gr-glass)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important;
+    border:1px solid var(--ab-line)!important;border-radius:24px!important;box-shadow:0 16px 40px -18px rgba(3,6,13,.7)!important;
+  }
+  html.ab-ui.zf.eg.gr body .global-category-nav a{color:var(--ab-muted)!important;border-radius:16px!important;font-family:var(--gr-font)!important}
+  html.ab-ui.zf.eg.gr body .global-category-nav a:is(.active,[aria-current="page"]){
+    background:var(--eg-sel)!important;color:var(--eg-on-sel)!important;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--eg-sel) 80%,transparent)!important
+  }
+  html.ab-ui.zf.eg.gr body .global-category-nav a:is(.active,[aria-current="page"]) :is(svg,.nav-icon){stroke:var(--eg-on-sel)!important;color:var(--eg-on-sel)!important}
+}
+@media (max-width:760px){
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi-grid{gap:10px!important}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi{border-radius:16px!important;border:1px solid var(--ab-line)!important;padding:14px 14px 14px!important}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-value{font-size:20px!important}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi .ab-kpi-label{letter-spacing:.1em!important;font-size:10px!important}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi:nth-child(even){border-left:1px solid var(--ab-line)!important}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-kpi:nth-child(n+3){border-top:1px solid var(--ab-line)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  html.ab-ui.zf.eg.gr body .ab-sidebar,html.ab-ui.zf.eg.gr body .global-category-nav{background:var(--ab-card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}

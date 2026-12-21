@@ -27,6 +27,8 @@ import { collectSummary, savePhoneBackup, syncCollectReminder, syncNotice, syncT
 import { privacyHidden } from "./privacy.js";
 import QuickEntry from "./QuickEntry.jsx";
 import { Sparkline } from './FintechInsights.jsx';
+import RouteMapHero from './RouteMapHero.jsx';
+import CurrencyDonuts from './CurrencyDonuts.jsx';
 import { RECORD_ADDED_EVENT, PALETTE_EVENT, celebrate, motionAllowed } from './fx.js';
 
 // Counts a number up/down to its new value (effects layer). With effects off or
@@ -1042,6 +1044,7 @@ function DailyGreeting({rows,currency,convert}){
  return <article className="daily-hello summary-greeting"><div><span className="eyebrow">GÜNÜN ÖZETİ</span><h2>{greeting}, Ekrem</h2><p>Bugün <b>{todayTours} tur</b> ve <b>{money(todayIncome,currency)}</b> kayıtlı kazanç var.</p></div><div className="daily-orbit"><i/><strong>{now.getDate()}</strong><small>{now.toLocaleDateString('tr-TR',{month:'short'}).toUpperCase()}</small></div></article>;
 }
 
+const isTourRow = (r) => normalizeType(r.type) === "Tur Geliri";
 function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIncome, tourCount, currency, rows, convert, homeCash, onSaveHomeCash, rates, cashMovements, onCashMovementsChange, currencySlot }) {
   const [detail,setDetail]=useState(null);
   const [netReplay,setNetReplay]=useState(0);
@@ -1189,6 +1192,8 @@ function DashboardCommandCenter({ net, pending, cashValue, cashBreakdown, tourIn
           Hızlı komut <kbd>Ctrl K</kbd>
         </button>
       </div>
+      <RouteMapHero rows={rows} convert={convert} money={money} currency={currency} net={net * netProgress} pending={pending} tourCount={tourCount}
+        change={kpiTrends.income?.change} isTour={isTourRow} isIncome={isIncome} onDetail={setDetail} />
       <div className="ab-kpi-grid" aria-label="Gelir, kasa, bekleyen ve masraf dağılımı">
         {values.map((item) => {
           const meta = KPI_META[item.tone];
@@ -1488,8 +1493,8 @@ function Dashboard({ onSignedOut }) {
       .filter((event) => event.status !== "İptal" && String(event.date || "").slice(0, 10) >= (activeSeason.startDate||MIN_DATE))
       .reduce((sum, event) => sum + Math.max(0, Number(event.tourCount ?? 1)), 0),
     average = tourCount ? operatingNet / tourCount : 0;
-  const tipTotals = currencyTotals(seasonRows, 'Bahşiş', true);
-  const commissionTotals = currencyTotals(seasonRows, 'Komisyon', true);
+  const tipTotals = currencyTotals(accountingRows, 'Bahşiş', true);
+  const commissionTotals = currencyTotals(accountingRows, 'Komisyon', true);
   const cashFxTotals = homeCash.map((item) => ({ ...item }));
   const cashFxTryBreakdown = homeCash.map((item) => {
     const rate = Number(rates?.[item.code]) || 0;
@@ -2010,17 +2015,14 @@ function Dashboard({ onSignedOut }) {
                 { key: "Bahşiş", label: "BAHŞİŞ", icon: "★", tone: "amber", totals: tipTotals },
               ].map((card) => {
                 const parts = card.totals.filter((item) => item.amount > 0);
+                const show = () => { setTypeFilter(card.key); setStatusFilter("Tümü"); document.querySelector(".workspace-records")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
                 return (
-                  <button
-                    type="button" key={card.key} className={`ab-fx-card ab-fx-${card.tone}`}
-                    onClick={() => { setTypeFilter(card.key); setStatusFilter("Tümü"); document.querySelector(".workspace-records")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
-                    aria-label={`${card.key}: ${parts.length ? parts.map((item) => money(item.amount, item.code)).join(", ") : "henüz yok"}. Kayıtları göster`}
-                  >
+                  <article key={card.key} className={`ab-fx-card ab-fx-${card.tone}`} onClick={show}>
                     <span className="ab-fx-ring" aria-hidden="true">{card.icon}</span>
                     <span className="ab-fx-copy"><small>{card.label}</small><b>{parts.length ? parts.map((item) => money(item.amount, item.code)).join(" · ") : "Henüz tahsil edilen yok"}</b></span>
-                    <span className="ab-fx-codes" aria-hidden="true">{card.totals.map((item) => <i key={item.code} className={item.amount > 0 ? "on" : ""}>{{ EUR: "€", GBP: "£", USD: "$", TRY: "₺" }[item.code]}</i>)}</span>
-                    <span className="ab-fx-go" aria-hidden="true">→</span>
-                  </button>
+                    <CurrencyDonuts totals={card.totals} money={money} fast />
+                    <button type="button" className="ab-fx-go" onClick={(event) => { event.stopPropagation(); show(); }} aria-label={`${card.key} kayıtlarını göster`}>→</button>
+                  </article>
                 );
               })}
             </div>

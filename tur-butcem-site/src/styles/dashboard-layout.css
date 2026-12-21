@@ -20,11 +20,13 @@
 #root#root .ab-fx-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
 #root#root .ab-fx-copy small{font-size:12px;font-weight:600;line-height:1;letter-spacing:.06em;color:var(--ab-muted)}
 #root#root .ab-fx-copy b{font-size:15px;font-weight:600;line-height:1.25;color:var(--ab-ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#root#root .ab-fx-codes{display:flex;gap:8px;flex:0 0 auto}
-#root#root .ab-fx-codes i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:13px;font-weight:700;
-  color:var(--ab-muted);background:var(--ab-soft);border:1px solid var(--ab-line);opacity:.55}
-#root#root .ab-fx-codes i.on{opacity:1;color:var(--ab-ink)}
-#root#root .ab-fx-go{flex:0 0 auto;color:var(--ab-muted);font-size:16px;margin-left:4px}
+#root#root .ab-fx-copy{flex:0 1 230px!important}
+#root#root .ab-fx-card .currency-donuts{flex:1 1 auto!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:0!important;min-width:0}
+#root#root .ab-fx-card .currency-donut-item{padding:5px 4px!important;gap:3px!important;min-height:0!important;border-radius:11px!important;background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important}
+#root#root .ab-fx-card .currency-donut-ring{width:34px!important;height:34px!important}
+#root#root .ab-fx-card .currency-donut-item b{font-size:12px!important;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#root#root .ab-fx-go{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ab-muted);font-size:16px;cursor:pointer}
+#root#root .ab-fx-go:hover{background:var(--ab-soft);color:var(--ab-ink)}
 
 /* Girdiler: "Yeni kayıt" başlıkta zaten var, araç çubuğundaki ikinciyi gizle */
 #root#root .rt-compact .rt-new{display:none!important}
@@ -34,7 +36,8 @@
   #root#root .ab-mid-grid>.ab-actions-row{grid-auto-rows:auto!important}
   #root#root .ab-fx-cards{grid-auto-rows:auto}
 }
-@media (max-width:520px){
-  #root#root .ab-fx-codes{display:none}
-  #root#root .ab-fx-card{padding:12px 14px}
+@media (max-width:1100px) and (min-width:901px), (max-width:620px){
+  #root#root .ab-fx-card{flex-wrap:wrap;padding:12px 14px}
+  #root#root .ab-fx-copy{flex:1 1 0!important}
+  #root#root .ab-fx-card .currency-donuts{flex:1 0 100%!important;order:3}
 }
