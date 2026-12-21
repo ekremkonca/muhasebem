@@ -187,3 +187,78 @@ html.ab-ui.zf.eg.gr body :is(.pulse-detail,.modal,.report-modal,.entry-modal){ba
 @media (prefers-reduced-transparency:reduce){
   html.ab-ui.zf.eg.gr body .ab-sidebar,html.ab-ui.zf.eg.gr body .global-category-nav{background:var(--ab-card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* ==========================================================================
+   12. Muhasebe: sahne düzeni (üst satır, 4 kart, alt bölüm, kayıt listesi)
+   ========================================================================== */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-dash{gap:16px!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .ab-hello.gr-topline{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;
+  margin:0!important;padding:2px 4px!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline p{margin:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font:600 11px/1.4 var(--gr-mono)!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--ab-muted)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline p span{color:var(--ab-ink)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline p b{color:var(--ab-orange)!important;font-weight:600!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline p i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;display:inline-block}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline .ab-cmdk{height:34px!important;padding:0 6px 0 14px!important;font:600 11px var(--gr-mono)!important;letter-spacing:.12em!important;text-transform:uppercase;gap:10px!important;display:inline-flex!important;align-items:center!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline .ab-cmdk kbd{font:600 10.5px var(--gr-mono)!important;padding:4px 8px!important;border-radius:999px!important;background:var(--ab-soft)!important;border:1px solid var(--ab-line)!important;color:var(--ab-ink-2)!important}
+
+/* 4 kart: altta parlayan renk çizgisi */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat{
+  all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-width:0;
+  padding:20px 22px 20px;border-radius:18px;background:var(--ab-card);border:1px solid var(--ab-line);box-shadow:var(--ab-shadow);
+  transition:transform .2s ease,border-color .2s ease
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-mint{--t:#2fd39a}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-blue{--t:#6f9bff}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-amber{--t:#f2b443}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-pink{--t:#ff6f91}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px;background:var(--t);box-shadow:0 0 16px var(--t),0 0 3px var(--t)}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat:hover,html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat:focus-visible{transform:translateY(-2px);border-color:color-mix(in srgb,var(--t) 45%,var(--ab-line))}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-label{font:600 10.5px/1 var(--gr-mono);letter-spacing:.26em;color:var(--ab-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-value{font:700 clamp(22px,2.1vw,30px)/1.05 var(--gr-font);letter-spacing:-.03em;color:var(--ab-ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-sub{font:400 13px/1.3 var(--gr-font);color:var(--ab-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Alt bölüm (kayıt listesinin altında): nakit akışı + kasa kartları */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-lower-slot:empty{display:none}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-lower-slot{margin-top:var(--ab-gap,16px)}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-lower{gap:16px!important}
+
+/* Kayıt listesi: "son rotalar" görünümü */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-title-line h2{font:600 11px/1 var(--gr-mono)!important;letter-spacing:.3em!important;color:var(--ab-muted)!important;text-transform:uppercase}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table thead th{background:transparent!important;border-bottom:1px solid var(--ab-line)!important;border-radius:0!important;padding-top:10px!important;padding-bottom:10px!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table tbody td{border-bottom:1px solid color-mix(in srgb,var(--ab-line) 70%,transparent)!important;background:transparent!important;padding-top:15px!important;padding-bottom:15px!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table tbody tr:last-child td{border-bottom:0!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table .record-date{font:600 12px var(--gr-mono)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--ab-muted)!important;white-space:nowrap}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table tbody td strong{font-family:var(--gr-font)!important;font-weight:600!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table td.right strong,
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .records-table td:nth-last-child(2) strong{font:700 15px var(--gr-mono)!important;letter-spacing:-.01em}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status{
+  padding:6px 10px!important;border-radius:7px!important;gap:0!important;
+  font:600 10.5px/1 var(--gr-mono)!important;letter-spacing:.14em!important;text-transform:uppercase!important
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status::before{display:none!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status.done{background:color-mix(in srgb,#2fd39a 14%,transparent)!important;color:var(--ab-green)!important;border-color:transparent!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status.open{background:color-mix(in srgb,#f2b443 16%,transparent)!important;color:var(--ab-orange)!important;border-color:transparent!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .record-overdue .status.open{background:color-mix(in srgb,#ff6f91 16%,transparent)!important;color:var(--ab-red)!important}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .status.refunded{background:var(--ab-soft)!important;color:var(--ab-muted)!important;border-color:transparent!important}
+
+/* Piyasa şeridi: ince, çerçevesiz */
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .market-ticker-host{background:transparent!important;border:0!important;border-top:1px solid var(--ab-line)!important;border-bottom:1px solid var(--ab-line)!important;border-radius:0!important;box-shadow:none!important;margin-bottom:14px!important}
+
+@media (max-width:1100px){
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stats{gap:10px}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat{padding:15px 14px 16px;gap:9px;border-radius:16px}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-label{font-size:9.5px;letter-spacing:.18em}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-value{font-size:19px}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-sub{font-size:12px}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline p{font-size:10px!important;letter-spacing:.1em!important;gap:7px}
+  html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-topline .ab-cmdk{display:none!important}
+}
+html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-value.is-long{font-size:clamp(18px,1.55vw,23px);line-height:1.35}
+@media (max-width:640px){html.ab-ui.zf.eg.gr body:not(.ab-off) #root .gr-stat-value.is-long{font-size:14.5px;white-space:normal;line-height:1.25}}
